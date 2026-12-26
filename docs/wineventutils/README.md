@@ -68,7 +68,7 @@ WinEvent. All properties are plain strings/numbers/handles and have an
 | `ProcessName` | `string` | Process image name (e.g. `"notepad"`), or null if unknown. |
 | `ProcessId` | `uint` | Owning process id. |
 | `ClassName` | `string` | Window class name (e.g. `"#32770"` for a dialog), or null. |
-| `Title` | `string` | Window title at capture time, or null. Destroyed-window events still carry this — enrichment happens inside the callback while the window still exists. |
+| `Title` | `string` | Window title at capture time, or null. A `WindowDestroyed` event has the last title that the component saw: see [Notes & Caveats](#notes--caveats). |
 | `State` | `string` | Normalized state for state-change events, e.g. `"Visible"`, `"Minimized"`. Null for every other event category. |
 
 | Method | Signature | Description |
@@ -335,7 +335,7 @@ process waits** — these are UI-event waits; a process that never creates a win
 | `SubscribeCategories` | `bool SubscribeCategories(bool? windows, bool? foreground, bool? dialogs, bool? titles, bool? states, bool? menus, bool? windowOps, bool? session, string filterJson, string subscriptionId, out string message)` | Same as `Subscribe`, but with one Boolean checkbox per category instead of a comma-separated, typo-prone string. Every flag is nullable — an unwired port is treated the same as an explicit `False`. Returns False if every flag is `false`/unset. Never throws. |
 | `Unsubscribe` | `bool Unsubscribe(string subscriptionId, out string message)` | Removes a subscription and drops its queue; a blocked `GetNextEvent` is woken and returns False with a message. Returns True if it existed; `message` is null on success, a reason otherwise. |
 | `GetNextEvent` | `bool GetNextEvent(string subscriptionId, int timeoutMs, out WinEventData eventData, out string message)` | Blocks up to `timeoutMs` for the next queued event — always exactly one, so it returns `WinEventData` directly. Returns True when an event was dequeued; False on a normal timeout with an empty queue (`message` null) or a real failure such as an unknown subscription (`message` set). |
-| `GetNextEvents` | `bool GetNextEvents(string subscriptionId, int maxCount, int drainMs, out WinEventData[] events, out string message)` | Drains up to `maxCount` events into `events`. Returns True on success; `message` is null on success, a reason otherwise. |
+| `GetNextEvents` | `bool GetNextEvents(string subscriptionId, int maxCount, int drainMs, out WinEventData[] events, out string message)` | Drains up to `maxCount` events into `events`, for at most `drainMs` milliseconds. With `drainMs` 0 it takes the events that are in the queue and does not wait. Returns True on success; `message` is null on success, a reason otherwise. |
 | `GetNextEventsJson` | `bool GetNextEventsJson(string subscriptionId, int maxCount, int drainMs, out string json, out string message)` | Same, as a JSON array (the same shape `DumpRecentEvents` produces), for designers without an `WinEventData[]` proxy. |
 | `HasEvents` | `bool HasEvents(string subscriptionId, out int count, out string message)` | Reports queued-event count. Returns True when the subscription exists; `message` is null on success, a reason otherwise (unknown subscription). |
 | `ClearQueue` | `bool ClearQueue(string subscriptionId, out string message)` | Drops all queued events. Returns True when the subscription exists; `message` is null on success, a reason otherwise. |
@@ -384,9 +384,21 @@ process waits** — these are UI-event waits; a process that never creates a win
   overload: `SetDebounce(WinEventName.ValueChanged, ms, out _)`).
 - **`EVENT_OBJECT_LOCATIONCHANGE` is never subscribed** in any category mask — it
   fires constantly (every move/resize of every window) and would flood the pump.
-- **Destroyed-window events still carry Title/ProcessName** — enrichment happens
-  inside the callback while the window still exists; after the callback returns
-  the window is gone.
+- **`WindowDestroyed` events carry the last known identity** — Windows reports the
+  end of a window after it happened, so the window is often gone already. The event
+  then has the `ClassName`, `Title`, `ProcessId` and `ProcessName` that the component
+  saw last. It knows every top-level window that was open at `Start`, and every
+  window that was still open when the component handled an event of it. For any
+  other window these fields can be empty, and a filter on them does not match:
+  a control inside a window that was open before `Start`, or a window that opened
+  and closed again within a moment. `hasButtonChildren` cannot match a window that is
+  gone.
+- **Only windows raise `WindowCreated`, `WindowDestroyed`, `WindowShown` and
+  `WindowHidden`** — the same Windows events for an object inside a window, such as
+  an item of a list, are not reported. Focus, title, state and value events of such
+  objects are.
+- **`Start` waits until the hook is installed** (at most 2 seconds), so an action
+  right after it is seen.
 - **The callback does near-zero work** — no UIA, OCR, file IO, or blocking calls.
   If the pump stalls, all system event delivery stalls.
 - **`Dispose()` is deterministic** — it unhooks and stops the pump thread even if

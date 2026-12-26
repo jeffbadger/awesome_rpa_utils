@@ -32,6 +32,15 @@ for that prefix. A `timeoutMs` of 0 or negative is also an immediate timeout.
 waits; use `commandlineutils`/`serviceutils` for those. `CancelWaits`
 releases every pending wait (each reports a timeout).
 
+`WaitForWindowDestroyed` returns the `ClassName`, `Title`, `ProcessId` and
+`ProcessName` that the component saw last, because the window is often gone when
+Windows reports its end. A filter on them works for every top-level window that
+was open at `Start`, and for every window that was still open when the component
+handled an event of it. For any other window they can be empty, and the filter
+does not match: a control inside a window that was open before `Start`, or a
+window that opened and closed again within a moment. The end of an object inside a window, such as an
+item of a list, does not count.
+
 `WasWindowCreated` folds its answer into the return value the same way:
 `True` means a matching event was found; `False` means either "not found"
 (normal — `message` is null) or an operational failure (`message` is set).
