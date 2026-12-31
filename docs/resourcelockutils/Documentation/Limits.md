@@ -9,10 +9,12 @@
 | Characters in a holder | 1 | 128 |
 | Characters in a lock folder path | 0 | 200 |
 | Locks and slots one component holds at a time | 0 | 1,000 |
+| Bytes in a lease file (a larger file is not a lease) | | 16,384 |
 
 - An input outside a limit fails the call with a message naming the rule, and nothing changes.
 - Resource names: ASCII letters, digits, `-`, `_` and `.`, starting with a letter or digit, not ending with a dot, not a Windows device name
-  (`CON`, `NUL`, `COM1`, `LPT1`, ...), compared ignoring case. Holders: no line breaks and no `|`.
+  (`CON`, `NUL`, `COM1`, `LPT1`, ...), compared ignoring case. Holders: no line breaks, no `|`, and none of
+  U+202A to U+202E, U+2066 to U+2069, U+2028 and U+2029.
 - At 1,000 held locks and slots, a component first stops counting leases that have already ended, then refuses new ones until some are released.
 
 ## Timings
@@ -22,9 +24,14 @@
 | Process scope: expired leases are swept at least every | 60 s |
 | Machine scope: a waiting acquire checks the lock files every | 50 ms, growing to 1 s |
 | Machine scope: a lease file still being written counts as held for | 10 s |
-| Machine scope: a lease file this account cannot read counts as held for up to | 86,400 s |
+| Machine scope: a lease file this account cannot read, or that another program holds open so that it cannot be read, counts as held for up to | 86,400 s |
+| Machine scope: a lease that ends later than this from now is forged and holds nothing | 172,800 s |
+| Machine scope: an unreadable or damaged lease file written later than this from now is forged and holds nothing | 86,400 s |
 | Machine scope: an old lease file is deleted once its successor is | 5 min old |
 | Machine scope: an acquire that takes longer than this between reading and creating starts over | 60 s |
+
+The last two rules leave room for a clock that is set back while a robot holds a lock. If it is set back by more than 24 hours, a live lock
+can count as free.
 
 ## Measured cost
 

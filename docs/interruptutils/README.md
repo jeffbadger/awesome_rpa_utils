@@ -24,6 +24,27 @@ instead of referencing WinEventUtils or
 DialogUtils: every component in this repo is
 fully standalone, with no project references between them.
 
+## Security: what a rule can press
+
+Read this before you write a rule that presses something.
+
+- **The other program decides what matches.** Title, message and button texts come from the program that shows the popup. Any program in the
+  session can show a popup with the text that your rule looks for, and the rule then presses its button.
+- **Write a narrow rule:** set `processName`, use a whole phrase that only this popup has, keep `exactButtonText` at `true`, and have the rule on
+  only while you need it. More in [Rules](Documentation/Rules.md#write-a-narrow-rule).
+- **A process is known by its file name only.** Any program with the name `ClaimsApp.exe` counts as ClaimsApp.
+- **The popup and the button are read again directly before the click.** If one of them does not match the rule any more, is disabled, or cannot be
+  read, nothing is pressed. This makes the gap small. It does not close it: a program can change after that read.
+- **A click that got no answer is never repeated.** The popup is watched for 10 more seconds, and then `PopupDismissFailed` comes.
+- **Checkboxes and options** are switched only by a rule with their whole text or their ID, and once for each popup. Windows cannot tell most
+  WinForms checkboxes from buttons: for these, a part of the text is still enough.
+- **A close rule with `className: "*"` can close any window that it matches**, also the main window of a program or a browser.
+- **"Dismissed" means: the popup is gone** after the click. It does not prove what the program did, or that the click was the reason.
+- **The log and the events hold text of other programs**, which can be personal data. Each text is cut at 1,000 characters. The JSON does not
+  escape `<` and `&`: do not put it into an HTML page without encoding it.
+- **Another program in the same Windows session can stop the watch**, or make a rule stop itself by showing its popup again and again. You then
+  get an `InterruptError`.
+
 ## Enums
 
 ### `InterruptButton`
@@ -51,18 +72,20 @@ Raised with `InterruptError`: `RuleName`, `Message`, `TimestampUtc`.
 
 ## Events
 
-All events are raised on a **worker thread, not the automation's thread**.
+Examples and limits: [Events](Documentation/Events.md)
+
+All events are raised on a **worker thread, not the automation's thread**
+(the `InterruptError` for a watch that another program stopped comes on another background thread).
 Handlers must be quick and thread-safe; an exception thrown by one subscriber
 is contained and never stops the others or the watch. See
-[Events](Documentation/Events.md), and [Results](#results) for reading the same
-information without an event.
+[Results](#results) for reading the same information without an event.
 
 | Event | Type | Description |
 |---|---|---|
 | `PopupDismissed` | `EventHandler<InterruptPopupEventArgs>` | A popup was dismissed by a rule. |
 | `PopupDismissFailed` | `EventHandler<InterruptPopupEventArgs>` | A popup matched a rule but could not be dismissed; `Detail` says why. |
 | `PopupDetected` | `EventHandler<InterruptPopupEventArgs>` | A popup matching a watch-only rule appeared (it is not touched). |
-| `InterruptError` | `EventHandler<InterruptErrorEventArgs>` | The handler has a problem, such as a rule that stopped itself for dismissing too many popups. |
+| `InterruptError` | `EventHandler<InterruptErrorEventArgs>` | The handler has a problem, such as a rule that stopped itself for dismissing too many popups, a watch that another program stopped, or a watch that runs without the instance guard. |
 
 ## Methods
 
@@ -71,15 +94,14 @@ explaining why on failure; `IsRunning` returns just the `bool`. None of them thr
 
 ### Rules
 
+Examples and limits: [Rules](Documentation/Rules.md)
+
 At least one of `titleContains`, `messageContains` and `processName` is required
 on every rule, so no rule can mean "click whatever dialog appears". Text is
 matched by case-insensitive substring (literally: no wildcards or regular expressions); every
-criterion you set must match. `messageContains` looks only at the first non-empty text control
-in the popup. While looking for a matching rule it is read only for a rule whose class, title and
-process already matched (reading it is a call into the popup's application), so set `titleContains`
-or `processName` as well; once a rule is chosen (and has not stopped itself for dismissing too many
-popups) it is also read for the events and the log, and again each time the popup is looked at. Rules are tried in the order added and the first match wins. See
-[Rules](Documentation/Rules.md).
+criterion you set must match. `messageContains` looks only at the
+[first non-empty text control](Documentation/Rules.md#how-messagecontains-reads-the-message) in the popup. Reading it is a call into
+the popup's application, so set `titleContains` or `processName` as well. Rules are tried in the order added and the first match wins.
 
 | Method | Signature | Description |
 |---|---|---|
@@ -87,22 +109,26 @@ popups) it is also read for the events and the log, and again each time the popu
 | `AddDismissRuleById` | `bool AddDismissRuleById(string ruleName, string titleContains, string messageContains, string processName, InterruptButton button, out string message, string className = null)` | Dismisses a matching popup by clicking a standard button (OK, Cancel, Yes...) by control ID; independent of the language of the button text. |
 | `AddCloseWindowRule` | `bool AddCloseWindowRule(string ruleName, string titleContains, string messageContains, string processName, out string message, string className = null)` | Dismisses a matching popup by closing its window, for a popup with no button to click. |
 | `AddWatchOnlyRule` | `bool AddWatchOnlyRule(string ruleName, string titleContains, string messageContains, string processName, out string message, string className = null)` | Only reports a matching popup (event and log); never touches it. |
-| `RemoveRule` | `bool RemoveRule(string ruleName, out string message)` | Removes a rule and its dismissal count. |
-| `ClearRules` | `bool ClearRules(out string message)` | Removes every rule. The log is kept. |
-| `SetRuleEnabled` | `bool SetRuleEnabled(string ruleName, bool enabled, out string message)` | Turns a rule off or on without removing it. Turning it on also clears a runaway stop, makes it look again at popups already open, and retries popups it had given up on; turning it off returns once any dismissal already under way has finished. |
+| `RemoveRule` | `bool RemoveRule(string ruleName, out string message)` | Removes a rule and its dismissal count. Returns once any dismissal already under way has finished; a click already issued can still take effect. |
+| `ClearRules` | `bool ClearRules(out string message)` | Removes every rule and its dismissal count. The log is kept. Returns once any dismissal already under way has finished; a click already issued can still take effect. |
+| `SetRuleEnabled` | `bool SetRuleEnabled(string ruleName, bool enabled, out string message)` | Turns a rule off or on without removing it. Turning it on also clears a runaway stop, makes it look again at popups already open, and retries popups it had given up on (not one whose click got no answer); turning it off returns once any dismissal already under way has finished, but a click already issued can still take effect. |
 | `ListRulesJson` | `bool ListRulesJson(out string rulesJson, out string message)` | Lists the rules with their state, whether each has stopped itself, and its dismissal count, as JSON. |
 
 ### Lifecycle
+
+Examples and limits: [Lifecycle](Documentation/Lifecycle.md)
 
 | Method | Signature | Description |
 |---|---|---|
 | `Start` | `bool Start(out string message, int sweepIntervalMs = 1000, int maxAttempts = 3, int maxDismissalsPerMinute = 20)` | Starts watching on background threads; returns once the window-event hooks are installed (normally milliseconds). Stops any other instance still running that has this guard, in this process or another, and waits up to about 5 s for it first. |
 | `Stop` | `bool Stop(out string message)` | Stops watching. Rules, counts and the log are kept. Succeeds when not running. |
 | `IsRunning` | `bool IsRunning()` | Whether watching is running. |
-| `Pause` | `bool Pause(out string message)` | Stops the handler touching popups until `Resume`, without stopping the watch. Returns once any dismissal already under way has finished. |
+| `Pause` | `bool Pause(out string message)` | Stops the handler touching popups until `Resume`, without stopping the watch. Returns once any dismissal already under way has finished; a click already issued can still take effect. |
 | `Resume` | `bool Resume(out string message)` | Lets the handler dismiss popups again. Popups that appeared meanwhile and are still open are then dealt with. |
 
 ### Results
+
+Examples and limits: [Results](Documentation/Results.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -115,46 +141,20 @@ popups) it is also read for the events and the log, and again each time the popu
 
 ## Notes & Caveats
 
+These notes are about the whole component. The limits of one member are at that member.
+
 - **Nothing runs on the automation's thread.** A hook thread receives window
   events and does almost nothing (a class check and a hand-off), because a stalled
   event pump stalls every event delivered to it. A separate worker thread does the
   reading, clicking and event-raising. `Start` returns as soon as the hooks are installed (normally a few
   milliseconds), not after any popup has been handled.
-- **A periodic scan backs up the events.** Every `sweepIntervalMs` (default 1 s) the
-  worker also checks every visible top-level window. That finds popups that were
-  already open when you called `Start`, popups whose applications do not raise
-  standard window events, and windows in the automation's own process, which the
-  event hook cannot see. Pass `0` to rely on events alone.
-- **A window announces itself before its controls exist.** So a popup is looked at
-  again at about 0, 150, 400, 1000 and 2000 ms after it is first seen, until a rule
-  matches, it is dismissed, or it goes away.
-- **A dismissal is only counted once the popup is gone.** After clicking, the worker
-  checks the window closed; if not, it retries up to `maxAttempts` times and then raises
-  `PopupDismissFailed`. A click on a disabled button is ignored by Windows, so a popup
-  whose button never enables ends as a failure, not a silent success.
 - **Popups owned by the automation's own process are never touched.** A step that
   drives its own dialog is safe from the handler by default. For the other case - a
   popup from another application that a step is deliberately driving, for example with
   [DialogUtils](../dialogutils/README.md) - use `Pause`/`Resume` or `SetRuleEnabled`.
-- **A popup that keeps coming back cannot loop forever.** A rule that has dismissed
-  `maxDismissalsPerMinute` popups in the last minute stops itself and raises
-  `InterruptError`; `SetRuleEnabled(rule, true)` turns it back on. While stopped it still claims
-  its popup (so a later rule does not act on it) and the popup stays counted by
-  `HasUnresolvedPopup`.
-- **Pause and switching a rule off are a hard stop.** They wait for a dismissal that is
-  already under way, so nothing the handler does can land after they return. That can take
-  a few seconds against a slow application.
-- **Rules can change while watching.** A rule you add or switch on takes effect on popups
-  that are already open, even with the periodic scan off. Removing a rule forgets what it
-  had decided about any popup it had matched.
 - **A rule is a decision.** Clicking Yes or No on a "Save changes?" popup changes what
   happens to your data. Write the rule for a popup you have decided how to answer;
   there is no "default button" guessing.
-- **Not every popup has buttons to click.** WinUI/UWP and custom-drawn popups have no
-  native `Button` controls; the failure message says so. Use a close rule, or
-  [KeyboardUtils](../keyboardutils/README.md) / [UIAutomationUtils](../uiautomationutils/README.md).
-  Message text is read from the popup's static text controls, so a popup that draws its
-  message itself can match on title or process but not on `messageContains`.
 - **Browser popups.** A JavaScript `alert`/`confirm`/`prompt` dialog or an in-page overlay
   (such as a cookie banner) inside a browser cannot be clicked from window handles; use
   [BrowserInterruptUtils](../browserinterruptutils/README.md), which reaches them through UI Automation.
@@ -168,7 +168,10 @@ popups) it is also read for the events and the log, and again each time the popu
 - **Clean-up.** Disposing the component (or `Stop`) unhooks the window events and ends
   both threads. It is safe to dispose while running.
 - **One watcher at a time.** `Start` stops any other instance that is still running and has this
-  guard, in this process or another in the same session, so an old instance that was never stopped
-  cannot keep dismissing popups. An older build without the guard cannot be found or stopped this
-  way and keeps running until its process is closed. The stopped instance keeps its rules and log and can be started again
-  (which stops the newer one). See [Lifecycle](Documentation/Lifecycle.md).
+  guard, in this process or another in the same session. An older build without the guard is not stopped. See
+  [Only one instance watches at a time](Documentation/Lifecycle.md#only-one-instance-watches-at-a-time).
+- **Members with their own limits.** Read them before you use the member:
+  - Events: [`PopupDismissed`](Documentation/Events.md#popupdismissed), [`PopupDismissFailed`](Documentation/Events.md#popupdismissfailed), [`PopupDetected`](Documentation/Events.md#popupdetected), [`InterruptError`](Documentation/Events.md#interrupterror)
+  - Rules: [`AddDismissRuleByText`](Documentation/Rules.md#adddismissrulebytext), [`AddDismissRuleById`](Documentation/Rules.md#adddismissrulebyid), [`AddCloseWindowRule`](Documentation/Rules.md#addclosewindowrule), [`AddWatchOnlyRule`](Documentation/Rules.md#addwatchonlyrule), [`RemoveRule`](Documentation/Rules.md#removerule), [`ClearRules`](Documentation/Rules.md#clearrules), [`SetRuleEnabled`](Documentation/Rules.md#setruleenabled)
+  - Lifecycle: [`Start`](Documentation/Lifecycle.md#start), [`Stop`](Documentation/Lifecycle.md#stop), [`IsRunning`](Documentation/Lifecycle.md#isrunning), [`Pause`](Documentation/Lifecycle.md#pause)
+  - Results: [`GetDismissalCount`](Documentation/Results.md#getdismissalcount), [`GetTotalDismissals`](Documentation/Results.md#gettotaldismissals), [`HasUnresolvedPopup`](Documentation/Results.md#hasunresolvedpopup), [`GetLastEventJson`](Documentation/Results.md#getlasteventjson), [`GetLogJson`](Documentation/Results.md#getlogjson)

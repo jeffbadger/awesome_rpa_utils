@@ -1,15 +1,24 @@
 # DPI & Physical Coordinates
 
-Working correctly on high-DPI monitors, where a process's logical coordinates
-can be scaled relative to true hardware pixels.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#dpi--physical-coordinates) · [All pages](README.md)
 
-`GetPhysicalCursorX`/`GetPhysicalCursorY` return `bool` (success) with an
-`out int` coordinate and `out string message` — neither throws.
-`IsProcessDpiAware` is unchanged (it never accepted a failure mode).
+Work correctly on monitors with a high DPI, where the coordinates of a program can be scaled and
+are not the real pixels of the screen.
 
-## `GetPhysicalCursorX()` / `GetPhysicalCursorY()`
+**On this page:** [GetPhysicalCursorX, GetPhysicalCursorY](#getphysicalcursorx-getphysicalcursory) · [IsProcessDpiAware](#isprocessdpiaware)
 
-**Scenario:** The automation runs on a 200%-scaled 4K monitor, but the process
+## GetPhysicalCursorX, GetPhysicalCursorY
+
+- `GetPhysicalCursorX`: Gets the cursor X in physical pixels (unaffected by DPI scaling).<br>
+  **In:** nothing<br>
+  **Out:** x
+- `GetPhysicalCursorY`: Gets the cursor Y in physical pixels (unaffected by DPI scaling).<br>
+  **In:** nothing<br>
+  **Out:** y
+
+The result is `true` or `false`. When it is `false`, `message` says why. The example skips `message` with `out _`.
+
+**Example.** The automation runs on a 200%-scaled 4K monitor, but the process
 hosting it is DPI-unaware. `GetX()`/`GetY()` report virtualized (scaled)
 coordinates, which don't match the physical pixel positions a screenshot tool
 reports. The automation uses the physical variants to correlate with a
@@ -21,9 +30,14 @@ mouse.GetPhysicalCursorY(out int physicalY, out _);
 CorrelateWithScreenshotCoordinates(physicalX, physicalY);
 ```
 
-## `IsProcessDpiAware()`
+## IsProcessDpiAware
 
-**Scenario:** A support engineer is diagnosing "clicks land in the wrong place
+Returns `true` if the process is DPI-aware (any level); `false` if DPI-unaware.
+
+**In:** nothing<br>
+**Out:** returns `true` when DPI-aware, **no message**
+
+**Example.** A support engineer is diagnosing "clicks land in the wrong place
 on this laptop" reports. The automation logs its DPI-awareness state at
 startup so the engineer can immediately tell whether the classic DPI-virtualization
 bug is in play before digging further.

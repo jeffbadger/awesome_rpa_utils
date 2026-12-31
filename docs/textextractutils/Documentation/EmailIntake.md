@@ -57,6 +57,8 @@ Notes:
 - The duplicate check covers only items still waiting or being worked. Once the first item is completed or rejected, the same invoice number
   makes a new item, so a worker that must never post twice should also check its own records (for example the ERP) by invoice number.
 - The payload is the result JSON, so the worker has every value, its `raw` text, and a reason for anything missing, without the email.
+- **Compare before you pay.** The sender wrote the whole email, also the labels. A complete result shows that the values have the right form, not that
+  they are true. Before a payment, compare the IBAN with your supplier record and the amount with the order. Send each difference to a person.
 - The payload contains data from the email; handle the queue like the mailbox.
 - Values that needed an OCR slip (`labelSlipped`) or that came from a text where a label appeared more than once can be routed to review too:
   both are in the result JSON.

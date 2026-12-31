@@ -96,6 +96,41 @@ It is checked with the IBAN checksum (mod 97), so a mistyped or misread digit is
 is in upper case without spaces: `DE89 3704 0044 0532 0130 00` gives `DE89370400440532013000`. An IBAN-shaped word that fails the check does
 not stop a valid IBAN later in the text.
 
+- Each country has one IBAN length, and only that length is accepted. So a reference after the IBAN (`... 0130 00 REF 1091`) is never taken as a
+  part of it. The lengths are those of the SWIFT IBAN registry (89 countries).
+- For a country that is not in that list, every length is tried. When more than one length passes the check, the value is `InvalidValue`.
+- **The check shows that an IBAN is well formed, not whose it is.** Before a payment, compare it with the IBAN in your own supplier record.
+
+## Characters that can change a value
+
+These rules apply to every type except `Text`. A person must look at such a value, so the result is `InvalidValue`, and `raw` shows the text.
+
+- **Raised, lowered and circled characters, and fractions.** `100¹` is not 1001, and `2½` is not 21. When such a character touches the value or is
+  inside it, the value is refused. This is also true for a footnote mark directly after a total. A fraction after a space (`100 ½`) is refused too.
+- A footnote mark after a space (`100 ¹`) or at a word (`net¹ 100`) does not touch the number: both give `100`.
+- **Table borders.** A `|` next to a digit can be a border or a misread 1. A pair of borders is not a part of the value: `|100|` gives `100`. A
+  single one (`100|`) is refused, and so is a number with a `|` between two digits (`100|200`, `2|6`).
+- **A letter at the edge of a number.** `100l` can be 1001, or 100 litres. A number that starts or ends with `I` or `l`, or ends with a small `o`
+  (it can be a degree sign), is refused.
+- **A dot at half height between two digits.** `100·50` can be 100.50, so it is refused. With spaces around the dot (`100 · 50`) the value is `100`.
+- **Two kinds of thousands separators in one number.** `1,234 567.00` can be two numbers, so it is refused.
+- **A letter that `Email` does not read.** `éric@example.com` is refused, because `ric@example.com` can be another person. This applies to each letter
+  outside `A` to `Z`, also when text in such letters touches the address (`邮箱a@example.com`), to a character that cannot be read (`�`), and to the
+  signs `'` `&` `#` `!` `$` `*` `^` `~` and the backtick inside the name (`o'brien@example.com`). Quotes around an address (`'john@example.com'`)
+  and `=` `|` `/` `:` `?` in front of it (`mailto:a@example.com`) are not a part of it.
+- **Digits that the screen shows in reverse order**, after the invisible character U+202E, are refused up to the end of the paragraph.
+- **Other invisible characters** are ignored: they do not split a number. `raw` keeps them.
+- **A character that cannot be read**, between two digits of a number, makes the number `InvalidValue`.
+
+A refused value ends the search: `100l 5.00` does not give `5.00`.
+
+**In a pattern field, your pattern decides where the value ends.** `(?<value>\d+)` still reads `100` from `100l`, and `(?<value>[a-z]+@[a-z.]+)`
+still reads `ric@example.com` from `éric@example.com`. Capture the whole text (`Total: (?<value>.+)`) to let the type see it. Raised characters,
+fractions, a single `|` and a dot at half height are seen also when the pattern stops in front of them.
+
+Full-width letters and digits, ligatures (`ﬁ`) and mathematical letters and digits are other ways to write the ordinary ones, and are read as these.
+A `Text` field is never refused: there `m²` gives `m2`.
+
 ## Rules shared by the number types
 
 These apply to `Integer`, `Decimal`, `Amount` and `Percentage`.
@@ -104,10 +139,13 @@ These apply to `Integer`, `Decimal`, `Amount` and `Percentage`.
   - `DotDecimal` (the default): `1,234.56`, grouping with `,`, a space or `'`.
   - `CommaDecimal`: `1.234,56`, grouping with `.`, a space or `'`.
 - Thousands must be groups of three. A number that only makes sense in the other style (`1.234,56` under `DotDecimal`) is `InvalidValue`,
-  never read as part of itself. A space followed by something other than three digits separates two numbers (`5 12/03` gives 5).
+  never read as part of itself. One number has one kind of separator. A space followed by something other than three digits separates two numbers (`5 12/03` gives 5).
 - The value must fit .NET's `decimal` exactly (up to about 29 significant digits and 28 decimals; leading and trailing zeros do not count).
-- **OCR repair** in numbers and dates: `O` is read as 0 and `I`, `l` or `|` as 1, but only right next to a real digit (`2O26` is 2026;
-  `ORDER 12` and `O 12` are not changed). `raw` keeps what OCR produced.
+- **A space before three digits is always grouping.** A quantity 2 and a price 100.00 next to each other (`2 100.00`) give `2100.00`. If your text can
+  have two numbers there, read them as columns of a [table](Tables.md), or compare the total with your order.
+- **OCR repair** in numbers and dates: `O` is read as 0 and `I` or `l` as 1, but only right next to a real digit (`2O26` is 2026;
+  `ORDER 12` and `O 12` are not changed). In a number, `I` or `l` must stand between its digits (`1l0` is 110; `100l` and `l00` are refused). `raw` keeps
+  what OCR produced.
 
 ## Examples
 
@@ -125,11 +163,21 @@ These apply to `Integer`, `Decimal`, `Amount` and `Percentage`.
 | `Amount` | `DotDecimal` | `12.00- USD` | `-12.00` |
 | `Amount` | `CommaDecimal` | `1.234,50 EUR` | `1234.50` |
 | `Amount` | `DotDecimal` | `EUR   12.00` | `12.00` |
+| `Amount` | `DotDecimal` | `\|100\|` | `100` |
+| `Amount` | `DotDecimal` | `100 ¹` | `100` |
+| `Amount` | `DotDecimal` | `net¹ 100` | `100` |
+| `Amount` | `DotDecimal` | `2 100.00` | `2100.00` |
+| `Amount` | `DotDecimal` | `100 · 50` | `100` |
+| `Integer` | `DotDecimal` | `1l0` | `110` |
+| `Integer` | `DotDecimal` | `2O26` | `2026` |
 | `Percentage` | `DotDecimal` | `12.5 %` | `12.5` |
 | `Date` | `dd/MM/yyyy` | `due 26/09/2026` | `2026-09-26` |
 | `Date` | `dd/MM/yyyy\|yyyy-MM-dd` | `2026-09-26` | `2026-09-26` |
 | `Email` | | `write to Jane.Doe@Example.COM` | `Jane.Doe@example.com` |
+| `Email` | | `mailto:a@example.com` | `a@example.com` |
+| `Email` | | `'john@example.com'` | `john@example.com` |
 | `Iban` | | `DE89 3704 0044 0532 0130 00` | `DE89370400440532013000` |
+| `Iban` | | `DE89 3704 0044 0532 0130 00 REF 1091` | `DE89370400440532013000` |
 
 ## Refused (InvalidValue)
 
@@ -143,3 +191,18 @@ These apply to `Integer`, `Decimal`, `Amount` and `Percentage`.
 | `Date` | `yyyy-MM-dd` | `26/09/2026` | not in the field's formats |
 | `Email` | | `jane@localhost` | no domain ending |
 | `Iban` | | `DE89 3704 0044 0532 0130 01` | the check digits do not match |
+| `Amount` | `DotDecimal` | `100¹` | a raised character touches the number |
+| `Amount` | `DotDecimal` | `2½` | a fraction |
+| `Amount` | `DotDecimal` | `100 ½` | a fraction after the number |
+| `Amount` | `DotDecimal` | `100\|` | a single border, or a misread 1 |
+| `Amount` | `DotDecimal` | `100\|200` | a border between two numbers, or a misread 1 |
+| `Integer` | `DotDecimal` | `2\|6` | a border, or a misread 1 |
+| `Amount` | `DotDecimal` | `100l` | a misread digit, or a unit |
+| `Amount` | `DotDecimal` | `100l 5.00` | the first number is refused, and the later one never takes its place |
+| `Integer` | `DotDecimal` | `l00` | a border, or a misread 1 |
+| `Amount` | `DotDecimal` | `100·50` | the dot can be a decimal sign |
+| `Amount` | `DotDecimal` | `1,234 567.00` | two kinds of thousands separators |
+| `Email` | | `éric@example.com` | a letter that `Email` does not read |
+| `Email` | | `o'brien@example.com` | a sign that `Email` does not read |
+| `Date` | `yyyy-MM-dd` | `2026-12-3¹` | a raised character in the date |
+| `Code` | | `INV-7¹` | a raised character touches the code |

@@ -1,16 +1,24 @@
 # Background Clicks (PostMessage)
 
-Posting click messages directly to a window handle without moving the real
-cursor or stealing focus — the window can even be covered by other windows.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#background-clicks-postmessage) · [All pages](README.md)
 
-Every method here returns `bool` (success) with an `out string message` explaining
-why on failure — none of them throw. The examples below discard `message` via
-`out _` where the failure reason isn't needed.
+Send a click directly to a window. The real cursor does not move, the window does not get the focus,
+and other windows can even cover it.
 
-## `ClickWindow(IntPtr hWnd, MouseButton button)`
+**For every method on this page**
 
-**Scenario:** A monitoring bot needs to click a "Refresh" button in a
-minimized/background diagnostics window every five minutes, without ever
+- The result is `true` or `false`. When it is `false`, `message` says why. The examples skip `message` with `out _`.
+
+**On this page:** [ClickWindow](#clickwindow) · [ClickWindowAtPoint](#clickwindowatpoint) · [ClickWindowAtClientPoint](#clickwindowatclientpoint) · [DoubleClickWindowAtClientPoint](#doubleclickwindowatclientpoint)
+
+## ClickWindow
+
+Posts a click to the center of a window handle without moving the cursor or stealing focus.
+
+**In:** hWnd, button
+
+**Example.** A monitoring bot needs to click a "Refresh" button in a
+background diagnostics window every five minutes, without ever
 disturbing whatever the operator is actively working on in the foreground.
 
 ```csharp
@@ -18,9 +26,20 @@ IntPtr diagnosticsWindow = FindWindowByTitle("Diagnostics Console");
 mouse.ClickWindow(diagnosticsWindow, MouseButton.Left, out _); // clicks its center point
 ```
 
-## `ClickWindowAtPoint(IntPtr hWnd, int screenX, int screenY, MouseButton button)`
+**Limits**
 
-**Scenario:** The automation already knows a button's location in screen
+- **Windows blocks the click on a program that runs as administrator** when your automation does not. Then the result is `false` with a message.
+- Browsers, DirectX games and other programs that read raw input often ignore these clicks. Use [`ClickAtClientPoint`](WindowRelativeTargeting.md#clickatclientpoint) for them.
+- Give the handle of the control itself, not of the top-level window.
+- Restore a minimized window first. Its center is calculated from the place that Windows gives a minimized window, so the click goes to a wrong point.
+
+## ClickWindowAtPoint
+
+Posts a click to a window at the given screen coordinates (converted to client coords).
+
+**In:** hWnd, screenX, screenY, button
+
+**Example.** The automation already knows a button's location in screen
 coordinates (from a prior `GetWindowRect`-based selector), but the target
 window is currently obscured behind other windows, so a real cursor click
 isn't reliable.
@@ -29,9 +48,19 @@ isn't reliable.
 mouse.ClickWindowAtPoint(hWnd, screenX: 1200, screenY: 640, MouseButton.Left, out _);
 ```
 
-## `ClickWindowAtClientPoint(IntPtr hWnd, int clientX, int clientY, MouseButton button)`
+**Limits**
 
-**Scenario:** A Spy++-style selector tool has already reported the target
+- **Windows blocks the click on a program that runs as administrator** when your automation does not. Then the result is `false` with a message.
+- Browsers, DirectX games and other programs that read raw input often ignore these clicks. Use [`ClickAtClientPoint`](WindowRelativeTargeting.md#clickatclientpoint) for them.
+- Give the handle of the control itself, not of the top-level window.
+
+## ClickWindowAtClientPoint
+
+Posts a click to a window at client-area coordinates (Spy++ style). Supports all buttons.
+
+**In:** hWnd, clientX, clientY, button
+
+**Example.** A Spy++-style selector tool has already reported the target
 button's client-area (window-relative) coordinates, which is the most stable
 way to target a control that a background service manages, since it works
 regardless of where the window currently sits on screen.
@@ -40,9 +69,19 @@ regardless of where the window currently sits on screen.
 mouse.ClickWindowAtClientPoint(hWnd, clientX: 84, clientY: 212, MouseButton.Left, out _);
 ```
 
-## `DoubleClickWindowAtClientPoint(IntPtr hWnd, int clientX, int clientY)`
+**Limits**
 
-**Scenario:** Opening a file entry inside a background file-manager window
+- **Windows blocks the click on a program that runs as administrator** when your automation does not. Then the result is `false` with a message.
+- Browsers, DirectX games and other programs that read raw input often ignore these clicks. Use [`ClickAtClientPoint`](WindowRelativeTargeting.md#clickatclientpoint) for them.
+- Give the handle of the control itself, not of the top-level window.
+
+## DoubleClickWindowAtClientPoint
+
+Posts a double-click sequence (DOWN/UP/DBLCLK/UP) to a window at client coordinates.
+
+**In:** hWnd, clientX, clientY
+
+**Example.** Opening a file entry inside a background file-manager window
 (one the automation is not allowed to bring to the foreground because doing so
 would interrupt the operator's current task) by posting a full double-click
 message sequence to it directly.
@@ -50,6 +89,12 @@ message sequence to it directly.
 ```csharp
 mouse.DoubleClickWindowAtClientPoint(fileManagerHandle, clientX: 120, clientY: 340, out _);
 ```
+
+**Limits**
+
+- **Windows blocks the click on a program that runs as administrator** when your automation does not. Then the result is `false` with a message.
+- Browsers, DirectX games and other programs that read raw input often ignore these clicks. For them, double-click with the real cursor: [`DoubleClickAt`](Clicks.md#doubleclickat).
+- Give the handle of the control itself, not of the top-level window.
 
 ## Checking why a background click failed
 
@@ -59,9 +104,3 @@ if (!mouse.ClickWindow(diagnosticsWindow, MouseButton.Left, out string message))
     Logger.Warn($"Background click failed: {message}");
 }
 ```
-
-> These methods are blocked by UIPI against windows running at a higher
-> integrity level, and are often ignored by browsers, DirectX games, and
-> frameworks that read raw input directly rather than the classic Win32 message
-> queue. For best results, target the raw child control handle rather than the
-> top-level window.

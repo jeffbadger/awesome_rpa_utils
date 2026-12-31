@@ -28,6 +28,9 @@ interrupt.Stop(out _);
 The wait does not need to know about the popup. The handler clicked it on a background
 thread while the automation's thread sat in `WaitForFileToExistSimple`.
 
+If the next step works with the same popup itself, use [`Pause`](Lifecycle.md#pause) or turn the rule off first. **A click already issued can still
+take effect** after `Pause`, `SetRuleEnabled`, `RemoveRule` and `ClearRules` return.
+
 ## Answer two popups differently
 
 A "Save changes?" prompt and a "Disk almost full" warning need different answers. Give each

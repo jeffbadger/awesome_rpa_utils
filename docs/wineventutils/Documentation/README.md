@@ -1,7 +1,10 @@
-# WinEventUtils worked examples
+# WinEventUtils documentation
 
-- [Lifecycle](Lifecycle.md) — initialize, start/stop, dispose
-- [Filters](Filters.md) — fluent, scalar, and raw-JSON filter construction
-- [WaitMethods](WaitMethods.md) — synchronous `WaitForX` calls
-- [Subscribe](Subscribe.md) — background subscriptions and queue draining
-- [Tuning](Tuning.md) — debounce, queue limits, and the recent-events ring buffer
+[Find a method](../../../CrossReference.md#wineventutils) · [Exact signatures](../README.md#methods)
+
+- [Lifecycle](Lifecycle.md) — `Initialize`, `Start`, `StartCategories`, `Stop`, and `Dispose`
+- [Filters](Filters.md) — `BuildFilterJson`, filter JSON keys, slow regex patterns, unnamed processes, and fluent filters
+- [WaitMethods](WaitMethods.md) — synchronous `WaitForX` calls, `IsWindow`/`IsDialog`/`IsMenu`, `WasWindowCreated`, and `CancelWaits`
+- [Subscribe](Subscribe.md) — background subscriptions, queue draining, `HasEvents`, `GetMissedEvents`, and `ClearQueue`
+- [Tuning](Tuning.md) — `SetDebounce`, `SetQueueLimits`, and `DumpRecentEvents`
+- [WorkedExamples](WorkedExamples.md) — end-to-end wait, guardian dialog watcher, and black-box exception dump examples

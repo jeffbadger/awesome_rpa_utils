@@ -5,7 +5,7 @@ a terminal screen. Describe it by its column headers and their types; each row c
 
 ## Defining a table
 
-`AddTableColumn(table, header, type, decimalStyle, dateFormats)` adds one column, creating the table when its name is new. Add the columns in the
+[`AddTableColumn(table, header, type, decimalStyle, dateFormats)`](Template.md#addtablecolumn) adds one column, creating the table when its name is new. Add the columns in the
 order you want them reported (usually left to right). A template can hold fields and tables together, or tables alone.
 
 ```csharp
@@ -55,7 +55,15 @@ In a JSON template the same table is:
    carry on. Text between the pages is read as rows unless something ends them first: a blank line, or a line holding a field's label. For a
    footer such as `Page 1 of 2`, add an optional label field for it (`AddLabelField("Page", "Page", SameLine, Text, …, required False, First)`),
    so its line ends the rows; there is no other footer detection.
-4. **Cells**: a row is split into cells at runs of two or more spaces (one space keeps `Red widget` together). Each column takes, left to right,
+4. **A table can end before its last row.** A blank line between two rows ends the rows. So does an item text with one of your field labels in it
+   (`Total care pack`, with the label `Total`). The rows after it are not read, `found` stays true, and no reason is given. So check the rows before
+   you use them:
+   - Read `firstUnreadLine` in the result JSON. It is the line number of the first line after the end of the rows that looks like one more row, or 0.
+     Such a line has a valid value for every column. It is not a header line, a rule, a line with a field's label or a row of any table.
+   - It is a hint. **0 does not prove that all rows were read**: a missed row with an empty or invalid cell does not count. And a table with only `Text`
+     columns can take an ordinary line for a row.
+   - Compare `rowCount` with the number of items, or the sum of the rows with the total of the document.
+5. **Cells**: a row is split into cells at runs of two or more spaces (one space keeps `Red widget` together). Each column takes, left to right,
    the first unused cell that overlaps its header, or else the first unused cell that lies between the previous column's header and the next one
    without touching either. Right-aligned numbers and values a little out of line therefore still land in their column, and a value under the
    next column's header is never taken by an empty column before it. A column with nothing under it is `MissingValue` for that row.
@@ -85,6 +93,8 @@ and the `Total` line both ends the table and is read as the `Total` field (136.5
 
 ## Reading rows
 
+An example and the limits are at [TryReadNextRow, GetRowValue](Results.md#tryreadnextrow-getrowvalue).
+
 ```text
 TryReadNextRow(table)      -> hasItem, rowNumber, rowJson        (the next row; hasItem False when there are no more)
 GetRowValue(column)        -> found, value, raw, reason          (one cell of the row TryReadNextRow read last)
@@ -105,7 +115,7 @@ GetRowValue(column)        -> found, value, raw, reason          (one cell of th
 ```
 
 - `GetResultJson` adds a `tables` array (only when the template has tables): each table's `name`, `found`, `reason`, `explanation`,
-  `headerLine` (the first header line, or 0), `rowCount` and its `rows`.
+  `headerLine` (the first header line, or 0), `rowCount`, `firstUnreadLine` (see [How a table is found](#how-a-table-is-found)) and its `rows`.
 - A table whose header line is not found has no rows; `TryReadNextRow` returns `True` with `hasItem` False, and the result JSON gives the reason
   `MissingLabel`. A table with more than 10,000 rows has no rows and the reason `TooManyRows`.
 - `TryReadNextRow` fails (`False`) for a table name the template does not have; `GetRowValue` fails before a row has been read, after the rows

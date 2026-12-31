@@ -1,19 +1,22 @@
 # Window-Relative Targeting
 
-Targeting real cursor clicks and coordinates relative to a specific window,
-instead of fixed absolute screen coordinates — and guarding against clicking
-the wrong place when the layout has shifted.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#window-relative-targeting) · [All pages](README.md)
 
-Every method here except `GetWindowAtPoint` returns `bool` (success) with an
-`out string message` explaining why on failure — none of them throw. The
-examples below discard `message` via `out _` where the failure reason isn't
-needed.
+Click with the real cursor at a point inside a window, not at a fixed point of the screen. And make
+sure that the click does not land in the wrong window when the layout has changed.
 
-## Producer → consumer: `WindowUtils.FindWindowByTitle` into a `MouseUtils` handle input
+**For every method on this page**
 
-None of the `IntPtr hWnd` inputs on this page are meant to be typed in by hand —
-they're meant to come from a window lookup earlier in the same automation, most
-often `WindowUtils.FindWindowByTitle`:
+- The result is `true` or `false`. When it is `false`, `message` says why. The examples skip `message` with `out _`. Only `GetWindowAtPoint` is different: it has **no message**.
+- **For a click, `true` means that Windows accepted the input, not that the program got it.** A program that runs as administrator can miss the click while the result is `true`. See [Clicks](Clicks.md).
+- A click at a point that is on no monitor returns `false`: no click is sent and the cursor does not move.
+
+**On this page:** [Where a window handle comes from](#where-a-window-handle-comes-from) · [GetWindowBoundsAsRectangle, GetWindowBounds](#getwindowboundsasrectangle-getwindowbounds) · [ClientPointToScreen](#clientpointtoscreen) · [ScreenPointToClient](#screenpointtoclient) · [ClickAtClientPoint](#clickatclientpoint) · [ClickAtRelativePosition](#clickatrelativeposition) · [GetWindowAtPoint](#getwindowatpoint) · [SafeClickAt](#safeclickat)
+
+## Where a window handle comes from
+
+Do not type the `hWnd` inputs on this page by hand. Get them from a step before in the same
+automation, most often `WindowUtils.FindWindowByTitle`:
 
 ```csharp
 IntPtr hWnd = windowUtils.FindWindowByTitle("Order Entry", exactMatch: true);
@@ -27,9 +30,17 @@ mouse.GetWindowBounds(hWnd, out int left, out int top, out int width, out int he
 mouse.ClickAtClientPoint(hWnd, clientX: width / 2, clientY: height - 20, MouseButton.Left, out _);
 ```
 
-## `GetWindowBoundsAsRectangle(IntPtr hWnd)`
+## GetWindowBoundsAsRectangle, GetWindowBounds
 
-**Scenario:** A flow needs to know how much room a resizable application
+- `GetWindowBoundsAsRectangle`: Gets the screen-space bounding rectangle of a window.<br>
+  **In:** hWnd<br>
+  **Out:** bounds
+- `GetWindowBounds`: Gets the position and size of a window on the screen, as four numbers, for designers that cannot
+  use a `Rectangle`. The example above uses it.<br>
+  **In:** hWnd<br>
+  **Out:** left, top, width, height
+
+**Example.** A flow needs to know how much room a resizable application
 window currently occupies before computing a click target inside it, since
 the operator (or a prior automation step) may have resized or moved it.
 
@@ -38,13 +49,14 @@ mouse.GetWindowBoundsAsRectangle(appWindowHandle, out System.Drawing.Rectangle b
 Logger.Info($"Target window is at {bounds.Location}, size {bounds.Size}");
 ```
 
-A `bool GetWindowBounds(IntPtr hWnd, out int left, out int top, out int width, out int height, out string message)`
-scalar overload is also available for designers without a `Rectangle` proxy — used
-in the producer → consumer example above.
+## ClientPointToScreen
 
-## `ClientPointToScreen(IntPtr hWnd, int clientX, int clientY, out int screenX, out int screenY)`
+Converts a point in a window's client area to screen coordinates.
 
-**Scenario:** A UI Automation library reports a control's bounds in
+**In:** hWnd, clientX, clientY<br>
+**Out:** screenX, screenY
+
+**Example.** A UI Automation library reports a control's bounds in
 client-relative coordinates, but `MouseUtils` needs absolute screen
 coordinates to move the real cursor there.
 
@@ -53,9 +65,14 @@ mouse.ClientPointToScreen(formHandle, clientX: 84, clientY: 212, out int screenX
 mouse.ClickAt(screenX, screenY, MouseButton.Left, out _);
 ```
 
-## `ScreenPointToClient(IntPtr hWnd, int screenX, int screenY, out int clientX, out int clientY)`
+## ScreenPointToClient
 
-**Scenario:** After clicking at a known screen coordinate, the automation
+Converts a screen coordinate to a point relative to a window's client area.
+
+**In:** hWnd, screenX, screenY<br>
+**Out:** clientX, clientY
+
+**Example.** After clicking at a known screen coordinate, the automation
 wants to record that click's position relative to the window for an audit
 log entry that stays meaningful even if the window later moves.
 
@@ -64,9 +81,14 @@ mouse.ScreenPointToClient(formHandle, screenX: 640, screenY: 480, out int client
 AuditLog.Record($"Clicked at client offset ({clientX},{clientY}) within the Order form.");
 ```
 
-## `ClickAtClientPoint(IntPtr hWnd, int clientX, int clientY, MouseButton button)`
+## ClickAtClientPoint
 
-**Scenario:** The existing PostMessage-based `ClickWindowAtClientPoint` is
+Moves the real cursor to a point inside the window and clicks there. Works where background clicks
+are ignored (WPF, Electron, Chromium).
+
+**In:** hWnd, clientX, clientY, button
+
+**Example.** The existing PostMessage-based `ClickWindowAtClientPoint` is
 being ignored by a modern Electron-based application that reads raw input
 instead of the classic Win32 message queue. Switching to a real cursor click
 at the same client-relative coordinate makes the click register.
@@ -75,19 +97,20 @@ at the same client-relative coordinate makes the click register.
 mouse.ClickAtClientPoint(electronAppHandle, clientX: 300, clientY: 150, MouseButton.Left, out _);
 ```
 
-It returns `false`, with a message, and sends no click when:
+**Limits**
 
-- the window is hidden or minimized, or is a control inside a minimized window (restore
-  the window first)
-- the point is on no monitor, for example because the window is partly off the screen
+- **It does not check which window is on top at the point.** Use [`SafeClickAt`](#safeclickat) when that matters.
+- When the window is hidden or minimized, or is a control inside a minimized window, the result is `false` with a message and no click is sent. Restore the window first.
+- When the point is on no monitor, for example because the window is partly off the screen, the result is also `false` and no click is sent.
+- A point outside the client area is accepted when it is on a monitor. For example, a small negative `clientY` clicks the title bar.
 
-A point outside the client area is accepted when it is on a monitor. For example, a
-small negative `clientY` clicks the title bar. The method does not check which window is
-on top at that point; use `SafeClickAt` when that matters.
+## ClickAtRelativePosition
 
-## `ClickAtRelativePosition(IntPtr hWnd, double xFraction, double yFraction, MouseButton button)`
+Clicks at a fraction of the window, such as 0.5 and 0.9, so that it still fits when the window has another size.
 
-**Scenario:** The same automation needs to run unmodified on both a
+**In:** hWnd, xFraction, yFraction, button
+
+**Example.** The same automation needs to run unmodified on both a
 1920×1080 workstation and a 1366×768 laptop. Instead of hardcoding a pixel
 coordinate for the "Next" button (which sits in different absolute positions
 on each), the automation clicks at a fraction of the window's client area
@@ -97,14 +120,20 @@ that stays correct regardless of resolution.
 mouse.ClickAtRelativePosition(wizardWindowHandle, xFraction: 0.9, yFraction: 0.95, MouseButton.Left, out _); // bottom-right "Next" button
 ```
 
-`0.0` is the first pixel of the client area and `1.0` is the last one, so every fraction
-stays inside the window. The method refuses a hidden or minimized window and an
-off-screen point in the same way as `ClickAtClientPoint`, and also a window with an
-empty client area.
+**Limits**
 
-## `GetWindowAtPoint(int x, int y)`
+- `xFraction` and `yFraction` must be 0.0 to 1.0. `NaN` and infinity are refused too. `0.0` is the first pixel of the client area and `1.0` is the last one, so every fraction stays inside the window.
+- When the window is hidden or minimized, is a control inside a minimized window, or has an empty client area, the result is `false` with a message and no click is sent.
+- When the point is on no monitor, the result is also `false` and no click is sent.
 
-**Scenario:** Before clicking a coordinate computed from a cached screen
+## GetWindowAtPoint
+
+Gets the handle of the window at the given screen point (`WindowFromPoint`).
+
+**In:** x, y<br>
+**Out:** returns the window handle, **no message**
+
+**Example.** Before clicking a coordinate computed from a cached screen
 layout, the automation double-checks which window is actually there now, to
 catch the case where a dialog popped up and shifted everything underneath it.
 
@@ -118,9 +147,13 @@ if (actual != expectedFormHandle)
 mouse.ClickAt(640, 480, MouseButton.Left, out _);
 ```
 
-## `SafeClickAt(int x, int y, MouseButton button, IntPtr expectedWindowHandle)`
+## SafeClickAt
 
-**Scenario:** A high-stakes "Approve Payment" click must never land on the
+Clicks only if the expected window is under the point.
+
+**In:** x, y, button, expectedWindowHandle
+
+**Example.** A high-stakes "Approve Payment" click must never land on the
 wrong window if an unexpected dialog (like a Windows Update prompt) has
 stolen focus and shifted the screen layout in the moment between computing
 the click target and executing it. `SafeClickAt` refuses the click instead of
@@ -142,23 +175,13 @@ What it does, in order:
    operator cannot get between them.
 5. After 20 ms it checks the window again, and always releases the button.
 
-**A very short gap remains.** Another window can still appear between the check in
-step 3 and the batch in step 4. Windows has no call that checks and clicks in one step.
-For a high-stakes action, also confirm the result in the application.
+**Limits**
 
-**`false` does not always mean "not clicked".** If the window changes in step 5, the
-button down was already sent, and the `message` says so. The click possibly worked: a
-button that closes its window on button *down* gives this result. Check the application
-before you retry, because a retry can click twice.
-
-`SafeClickAt` also refuses the click, with no button press, when:
-
-- the point is on no monitor
-- the cursor is not at the point after the move, for example because the operator moved
-  the mouse, a cursor clip is active, or the monitors have different scales and the
-  process is not DPI-aware
-- a popup (a tooltip or a menu) opens over the point when the cursor hovers there
-
-For every real click on this page, `true` means that Windows accepted the input, not that
-the target received it. An application that runs as administrator can miss the click while
-the method returns `true` - see [Clicks](Clicks.md).
+- **`false` does not always mean "not clicked".** If the window changes while the button is down, the button is released and the result is `false`. `message` says that the button down was already sent. The click possibly worked: a button that closes its window on button *down* gives this result. Check the program before you try again, because a retry can click twice.
+- **A gap remains** between the last check and the click. It is usually much less than 1 ms, but it is longer on a busy machine: 12 to 34 ms was measured on a small virtual machine under load. A window that appears in that gap can get the button down. Then the result is `false`, and `message` says that the button down was already sent. Windows has no call that checks and clicks in one step.
+- For an important action, also check the result in the program.
+- `expectedWindowHandle` is the top-level window that you expect at the point. It does not have to be the exact control: a control inside that window is accepted too.
+- Zero is refused as `expectedWindowHandle`. An empty desktop also gives zero, so a click on nothing would be allowed.
+- It refuses the click, and presses no button, when the cursor is not at the point after the move. Reasons are: the operator moved the mouse, the cursor is confined to an area, or the monitors have different scales and the process is not DPI-aware.
+- It also refuses the click when a popup, such as a tooltip or a menu, opens over the point while the cursor is there.
+- It also refuses the click when the point is on no monitor.

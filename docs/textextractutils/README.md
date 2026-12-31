@@ -11,9 +11,10 @@ sees it (the labels in front of it, where the value sits and what type it is) an
 
 ## Documentation
 
-The [Documentation](Documentation/README.md) folder has the [QuickStart](Documentation/QuickStart.md), [Labels](Documentation/Labels.md),
-[Types](Documentation/Types.md), [Results](Documentation/Results.md), [Tables](Documentation/Tables.md), [Patterns](Documentation/Patterns.md), [Limits](Documentation/Limits.md) and a
-worked [EmailIntake](Documentation/EmailIntake.md) example with `LocalQueueUtils`.
+The [Documentation](Documentation/README.md) folder has the [QuickStart](Documentation/QuickStart.md), an example and the limits of each method
+([Template](Documentation/Template.md), [Results](Documentation/Results.md)), a worked [EmailIntake](Documentation/EmailIntake.md) example with
+`LocalQueueUtils`, and these pages: [Labels](Documentation/Labels.md), [Types](Documentation/Types.md), [Tables](Documentation/Tables.md),
+[Patterns](Documentation/Patterns.md) and [Limits](Documentation/Limits.md).
 
 ## Templates
 
@@ -31,52 +32,26 @@ stable label) is found by a regular expression with a named group `value`.
 }
 ```
 
-- **Labels** are alternatives (`Invoice No|Invoice Number` in the builder methods). Each has a letter or digit, no line break, at most 128 characters; up to 20 per field.
-- **Position**: `SameLine` (default), `NextLine` or `Below`. **Occurrence** when a label appears more than once: `RequireUnique` (default, reported as ambiguous), `First` or `Last`.
-- **Type** decides what a valid value is: `Text`, `Code`, `Integer`, `Decimal`, `Amount`, `Date`, `Email`, `Iban`, `Percentage`.
-- **Decimal style** (a drop-down) for `Integer`, `Decimal`, `Amount` and `Percentage` fields: `DotDecimal` (1,234.56, the default) or `CommaDecimal` (1.234,56).
-  One style per field: `1,234` means a thousand and more in one style and just over one in the other, so it is never guessed. Text that mixes both
-  styles needs two templates (or two fields with different labels). The builder methods ignore it for other types; a JSON template
-  may not give them one.
-- **Date formats** for `Date` fields: one or more formats, tried in order (`dd/MM/yyyy|yyyy-MM-dd` in the builder methods), built from `yyyy`, `MM`,
-  `dd` and separators; `yyyy-MM-dd` when none are given. Every other type must be given none. Never the machine culture.
-- A **table** (see [Tables](Documentation/Tables.md)) reads fixed-width rows under a header line: add its columns with `AddTableColumn` (header
-  text, type, decimal style, date formats) and read each row with `TryReadNextRow` and `GetRowValue`. At most 20 tables of 50 columns and 10,000 rows.
-- Field names are unique ignoring case. A template has at most 200 fields and, as saved by `GetTemplateJson`, at most 256,000 characters, so
-  anything accepted can be saved and loaded again. Unknown or repeated properties, wrong types and numeric enum values are errors.
+- **Labels** are alternatives (`Invoice No|Invoice Number` in the builder methods). The value is on the same line (`SameLine`, the default), on the
+  next line (`NextLine`) or under the label (`Below`): see [Labels](Documentation/Labels.md).
+- **Occurrence** when a label appears more than once: `RequireUnique` (default, never guesses between two values), `First` or `Last`: see
+  [Repeated labels](Documentation/Results.md#repeated-labels-occurrence).
+- **Type** decides what a valid value is: `Text`, `Code`, `Integer`, `Decimal`, `Amount`, `Date`, `Email`, `Iban`, `Percentage`: see
+  [Types](Documentation/Types.md).
+- **Decimal style** (a drop-down) for numbers: `DotDecimal` (1,234.56, the default) or `CommaDecimal` (1.234,56). One style per field, never guessed.
+- **Date formats** for `Date` fields: `yyyy-MM-dd` when none are given. Never the machine culture.
+- A **table** reads fixed-width rows under a header line: see [Tables](Documentation/Tables.md).
 
-## Extracting and reading results
+The rules and limits of each setting are at the methods: see [Template](Documentation/Template.md).
 
-```text
-ExtractFromText(text)                      -> foundCount, missingRequiredCount
-GetField(name)                             -> found, value, raw, reason, lineNumber
-TryReadNextField()                         -> hasItem, name, value, raw, reason, lineNumber   (every field, in template order)
-TryReadNextRow(table)                      -> hasItem, rowNumber, rowJson                      (every row of a table, in order)
-GetRowValue(column)                        -> found, value, raw, reason                        (one cell of the current row)
-GetResultJson()                            -> everything, including the label that matched, the currency and the number of occurrences
-```
-
-- `value` is normalized and culture-independent (`1234.50`, `2026-09-26`, an IBAN without spaces); `raw` is exactly the text it was read from.
-- `reason` is null when the field was found. Otherwise: `MissingLabel` (no label or pattern match), `MissingValue` (the label is there, the value is
-  not), `InvalidValue` (text is there but is not a valid value of the type; `raw` shows it), `AmbiguousValue` (the label appears more than once with
-  different values under `RequireUnique`; the same value repeated is fine), `PatternTimeout` or `TooManyMatches`. Explanations in the result JSON never
-  quote the text.
-- Pattern fields run on the original text with .NET regular expressions (use inline options such as `(?i)` or `(?m)`; with `(?m)`, lines of Windows
-  text end in `\r\n`, so write `\r?$`). Each match attempt stops after 100 ms and each field's matches after 1 s in all (`PatternTimeout`); a match
-  whose `value` group is empty is not an occurrence; a `First` field stops at its first match; more than 10,000 matches is `TooManyMatches`. `AddPatternField` makes a
-  `RequireUnique` pattern field; to make one `First` or `Last`, set `occurrence` in a JSON template. A slow or
-  flooding pattern never affects the other fields.
-- `lineNumber` is the 1-based line of the value, or of the label when the value is missing, or 0.
-- `First` and `Last` take that occurrence as it is; `RequireUnique` never guesses between two different values.
-- Every accepted template change, `ClearResults` and every extraction attempt (even one that fails) discards the previous results and cursor; a
-  refused change and the read methods keep them. Before an extraction, every reader fails with a message saying to run `ExtractFromText` first.
-
-## Method reference
+## Methods
 
 All 17 methods and their signatures. On any failure a method sets every output to its failure value (null strings, 0 counts and line
 numbers and row numbers, `False` flags) and returns a message naming the operation; success has no message.
 
 ### Template
+
+Examples and limits: [Template](Documentation/Template.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -92,11 +67,15 @@ numbers and row numbers, `False` flags) and returns a message naming the operati
 
 ### Run
 
+Examples and limits: [Results](Documentation/Results.md#extractfromtext)
+
 | Method | Signature | Description |
 |---|---|---|
 | `ExtractFromText` | `bool ExtractFromText(string text, out int foundCount, out int missingRequiredCount, out string message)` | Extracts every field and table of the template from the text. True means the extraction ran, even when fields were not found; foundCount and missingRequiredCount summarize the fields, GetField reads each field and TryReadNextRow each table row. |
 
 ### Results
+
+Examples and limits: [Results](Documentation/Results.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -107,3 +86,26 @@ numbers and row numbers, `False` flags) and returns a message naming the operati
 | `TryReadNextRow` | `bool TryReadNextRow(string table, out bool hasItem, out int rowNumber, out string rowJson, out string message)` | Reads the next row of a table from the last extraction. hasItem is False when there are no more rows (or the table's header was not found). rowNumber is 1-based within the table; rowJson holds every cell; GetRowValue then reads one cell of this row. |
 | `GetRowValue` | `bool GetRowValue(string column, out bool found, out string value, out string raw, out string reason, out string message)` | Reads one cell (by column header, ignoring case) of the row TryReadNextRow read last: found, the normalized value, the text as it appeared, and a reason (MissingValue or InvalidValue) when it was not found. |
 | `ClearResults` | `bool ClearResults(out string message)` | Discards the last extraction's results. Succeeds even when there are none. |
+
+## Notes & Caveats
+
+These notes are about text from outside, and about the whole component. The limits of one method are at that method.
+
+- **The sender controls the whole text, also the labels.** The component checks the form of a value, not whether it is true. Before a payment, compare
+  the IBAN with your supplier record and the amount with the order (see [Labels](Documentation/Labels.md#text-from-outside)).
+- **A value that a character in it or next to it could change is `InvalidValue`**: `100¹`, `2½`, `100l`, `100·50`, `100|200`, `éric@example.com`, or a
+  single border `100|`. A pair of borders `|100|` gives `100` (see [Types](Documentation/Types.md#characters-that-can-change-a-value)).
+- **A damaged number, date or IBAN stops a `RequireUnique` field**, also when another label has a valid value (see
+  [Results](Documentation/Results.md#repeated-labels-occurrence)).
+- A table can end before its last row, without a reason. `firstUnreadLine` in the result JSON is a hint that rows are missing (see [Tables](Documentation/Tables.md#how-a-table-is-found)).
+- `raw` and `Text` values can hold formulas for Excel and invisible characters (see [Results](Documentation/Results.md)).
+- **`true` does not mean that a value was found.** `ExtractFromText` returns `True` also when it finds nothing: read `missingRequiredCount`, and the
+  `reason` of each field (see [Reason codes](Documentation/Results.md#reason-codes)).
+- **Results belong to one text and one template.** Every accepted template change, `ClearResults` and every extraction attempt (even one that fails)
+  discards the previous results and cursor; a refused change and the read methods keep them. Before an extraction, every reader fails with a message
+  saying to run `ExtractFromText` first (see [What discards results](Documentation/Results.md#what-discards-results)).
+- **Use one instance per automation flow.** While an extraction runs, a call from another thread to the same component waits until it ends.
+- **Methods with their own limits.** Read them before you use the method:
+  - Template: [`ClearTemplate`](Documentation/Template.md#cleartemplate), [`AddLabelFieldSimple`](Documentation/Template.md#addlabelfieldsimple-addlabelfield), [`AddLabelField`](Documentation/Template.md#addlabelfieldsimple-addlabelfield), [`AddPatternField`](Documentation/Template.md#addpatternfield), [`AddTableColumn`](Documentation/Template.md#addtablecolumn), [`LoadTemplateJson`](Documentation/Template.md#loadtemplatejson), [`ValidateTemplateJson`](Documentation/Template.md#validatetemplatejson), [`ConfigureLimits`](Documentation/Template.md#configurelimits)
+  - Run: [`ExtractFromText`](Documentation/Results.md#extractfromtext)
+  - Results: [`GetField`](Documentation/Results.md#getfield), [`GetResultJson`](Documentation/Results.md#getresultjson), [`ResetFieldCursor`](Documentation/Results.md#resetfieldcursor-tryreadnextfield), [`TryReadNextField`](Documentation/Results.md#resetfieldcursor-tryreadnextfield), [`TryReadNextRow`](Documentation/Results.md#tryreadnextrow-getrowvalue), [`GetRowValue`](Documentation/Results.md#tryreadnextrow-getrowvalue)

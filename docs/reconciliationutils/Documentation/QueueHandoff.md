@@ -50,4 +50,9 @@ Notes:
   the payload, or store `GetResultJson` output. Queue payloads then contain your data: apply the same care as for
   the source rows.
 - `keyJson` is null for an `InvalidRecord` (it has no usable key); use `leftRow`/`rightRow` to find it in the source.
-- Check `exceptionCount` first: 0 means there is nothing to hand off.
+- Check the return value of the run first, then `exceptionCount`. It is `-1` when the run failed: nothing was compared, so do not treat that as "nothing to hand
+  off". `0` after a `True` means there is nothing to hand off, but check the row counts too when an empty input would be wrong
+  ([Before you trust a zero](ResultsAndCounts.md#before-you-trust-a-zero)).
+- `GetResultJson` refuses a text over the output limit (`ConfigureOutputLimit`), for example for a key that is repeated in very many rows. Check its return
+  value; the kind and the key are still in the exception that you read.
+- A worker that shows the payload in HTML, Excel or CSV must encode the values: see [Values from someone else](ResultsAndCounts.md#values-from-someone-else).

@@ -1,8 +1,8 @@
 # Long-wait recipes
 
 These are the same patterns as the [InterruptUtils long-wait recipes](../../interruptutils/Documentation/LongWaitRecipes.md),
-applied to popups inside a browser. They describe the designed behaviour; it has not yet been run
-against a real browser, so confirm the names and roles with a watch-only rule first (see
+applied to popups inside a browser. Edge, Chrome and Firefox were measured with local test pages, not with your site, so confirm the names
+and roles with a watch-only rule first (see
 [Rules](Rules.md#watch-only-find-out-what-a-real-page-shows)).
 
 ## A `confirm()` during a long report
@@ -13,9 +13,11 @@ Stay signed in?")` box. The wait step is blocked, so nothing else in the automat
 
 ```csharp
 // Once, before the long step:
-browserInterrupt.AddNativeDialogDismissRuleByName(
-    "stay-signed-in", nameContains: "", messageContains: "stay signed in", processName: "chrome",
-    targetElementName: "OK", out _);
+// Edge and Chrome name the dialog after the site. The rule answers OK to every JavaScript dialog of that site.
+browserInterrupt.AddPageOverlayDismissRuleByName(
+    "stay-signed-in", nameContains: "intranet.example says", messageContains: "", processName: "chrome",
+    targetElementName: "OK", out _, roleContains: "dialog");
+browserInterrupt.SetRuleSites("stay-signed-in", "intranet.example", out _);   // http://intranet.example if the site has no https
 browserInterrupt.Start(out string message);
 
 // The long step - this thread is blocked here, but the dialog is still dismissed:
@@ -52,15 +54,16 @@ proceed until it is dismissed.
 
 ## Answer two dialogs differently
 
-A "Discard unsaved changes?" `confirm()` and a "Refresh needed" `alert()` need different answers.
-Give each its own rule; the first match wins, so put the more specific one first.
+A "Discard unsaved changes?" dialog and a "Refresh needed" dialog of the page need different answers.
+Give each its own rule; the first match wins, so put the more specific one first. This works for dialogs that the page draws itself. It
+does not work for `confirm()` and `alert()`: a rule sees only the site's name there, not the question.
 
 ```csharp
-browserInterrupt.AddNativeDialogDismissRuleByName("discard-changes", "", "unsaved changes", "chrome", "OK", out _);
-browserInterrupt.AddNativeDialogDismissRuleByName("ack-refresh", "", "refresh needed", "chrome", "OK", out _);
+browserInterrupt.AddPageOverlayDismissRuleByName("discard-changes", "Discard unsaved changes", "", "chrome", "Keep editing", out _, roleContains: "dialog");
+browserInterrupt.AddPageOverlayDismissRuleByName("ack-refresh", "Refresh needed", "", "chrome", "OK", out _, roleContains: "dialog");
 ```
 
-Choosing OK on a discard prompt is a decision about the page's data: add the rule only if that is what
+Choosing Discard on such a prompt is a decision about the page's data: add the rule only if that is what
 you want whenever it appears.
 
 ## Find out what appears before choosing how to answer

@@ -49,12 +49,18 @@ instant rule, which parse the text with an explicit format (a date rule given a 
 `double` and `float` carry binary rounding, so a value such as `0.1` computed in floating point may differ from a decimal
 `0.1` by a hair. If exactness matters, load the column as `decimal` or as text.
 
+**A floating-point column can also make two different numbers equal**, because the digits are lost before the component sees them: a `double` holds about 15
+digits (9007199254740993 becomes 9007199254740992) and a `float` about 7 (16777217 becomes 16777216). Use `decimal` or text for account numbers, long IDs and
+large amounts.
+
 ## Rows
 
 - A row's index in results is its position among the table's rows that are not deleted. A row with `RowState` `Deleted`
   is not part of the data and is skipped.
 - The tables are read, never modified, and are read once at the start of the run: changing a table afterwards does not
   change published results.
+- **Do not change a table while the run reads it.** The run can fail or read rows from different times. Even a successful run can report a value that was never in the cell. For example, a decimal read can combine parts of the old and new numbers. Finish edits before starting and keep both tables unchanged until the call returns.
+- A row in edit (`BeginEdit` without `EndEdit`) is read with the value being edited.
 
 ## Limits
 

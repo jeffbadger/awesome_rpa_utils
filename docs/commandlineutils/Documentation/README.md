@@ -1,13 +1,14 @@
 # CommandLineUtils Documentation
 
-Real-world usage examples for every method on the `CommandLineUtils`
-component, organized by the same categories used in the source code and the
-top-level [README](../README.md).
+[Find a method](../../../CrossReference.md#commandlineutils) · [Exact signatures](../README.md#methods) · [Notes about the whole component](../README.md#notes--caveats)
 
-- [Run](Run.md) — running a command directly or through the shell and capturing its output
-- [Elevated](Elevated.md) — running a command with a UAC elevation prompt
-- [Fire and Forget](FireAndForget.md) — starting a background process without waiting
+An example for every method on the `CommandLineUtils` component, with its limits. The pages follow the groups of the
+[README](../README.md).
+
+- [Run](Run.md) — run a program or a shell command and get its output, the rules of `allowedPrograms`, timeouts, and output that is missing
+- [Elevated](Elevated.md) — run a program with admin rights
+- [Fire and Forget](FireAndForget.md) — start a program without waiting for it
 
 All examples assume a `CommandLineUtils` instance named `cmd`, as it would
 appear dropped onto a Pega Robot Studio automation's design surface (or
-instantiated directly: `var cmd = new CommandLineUtils();`).
+instantiated directly: `var cmd = new CommandLineUtils();`). `Logger` stands for your own log.

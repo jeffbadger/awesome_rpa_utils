@@ -4,126 +4,209 @@ A single searchable index of every **PME** — Property, Method, and Event —
 exposed by every component in this repository. Use it to answer "does
 anything in this library already do X" without opening 27 different
 READMEs: `Ctrl+F` for a method name, a keyword from what you're trying to
-do, or a parameter/return type, or jump straight to a component from the
+do, or a parameter name, or jump straight to a component from the
 quick-reference table below.
 
 Each component is a self-contained Pega Robot Studio `.csproj` (see the
 [root README](README.md) for how they fit together, and each component's
 own README/Documentation folder for full usage scenarios and examples).
-Nearly every method follows this repository's never-throws convention —
-`bool` return (success) plus an `out string message` (human-readable
-failure reason) — noted per-method below only where it isn't the case.
+
+## How to read this page
+
+- **A method returns `true` or `false`, has a `message` that says why it failed, and never throws.** Where a method is different, its row says so.
+- **no message**: the method does not tell you why it failed. **Outputs** then says what it returns.
+- **Inputs**: `[ ]` is optional. `[steps, delay]` in one bracket: give both or none. `[durationMs = 500]`: it is 500 when you leave it out. **or** starts another way to call the same method.
+- **Outputs** names what you get besides the result and `message`. A dash means: nothing else.
+- **Can throw:** this property can stop the automation with an error. The text after it says when.
+- **Has limits**: open the member and read its limits before you use it.
+
+The name of a member opens its example and its limits. The exact C# signatures are in the README of each component.
 
 ## Quick Reference
 
 | Component | Assembly | Methods | Props | Events | What it does |
 |---|---|---|---|---|---|
-| [ArchiveUtils](#archiveutils) | `ArchiveAutomation` | 21 | 0 | 0 | Creates, extracts, inspects, and validates ZIP archives, with zip-slip/zip-bomb protection and CRC-32 verification. |
-| [BrowserInterruptUtils](#browserinterruptutils) | `BrowserInterruptAutomation` | 22 | 0 | 4 | Watches for known popups inside a web browser (JavaScript `alert`/`confirm`/`prompt` dialogs and in-page overlays such as cookie banners) and dismisses them via UI Automation while the automation is busy. |
-| [ClipboardUtils](#clipboardutils) | `ClipboardAutomation` | 32 | 1 | 0 | Saves and restores everything on the clipboard (all formats), pastes text without destroying what was there, waits for the clipboard to change, reads or sets a file list, and keeps a searchable history of the last N copies. |
+| [ArchiveUtils](#archiveutils) | `ArchiveAutomation` | 18 (21 rows) | 0 | 0 | Creates, extracts, inspects, and validates ZIP archives, with zip-slip/zip-bomb protection and CRC-32 verification. |
+| [BrowserInterruptUtils](#browserinterruptutils) | `BrowserInterruptAutomation` | 23 | 0 | 4 | Watches for known popups inside a web browser (JavaScript `alert`/`confirm`/`prompt` dialogs and in-page overlays such as cookie banners) and dismisses them via UI Automation while the automation is busy. |
+| [ClipboardUtils](#clipboardutils) | `ClipboardAutomation` | 33 | 1 | 0 | Saves and restores everything on the clipboard (all formats), pastes text without destroying what was there, waits for the clipboard to change, reads or sets a file list, and keeps a searchable history of the last N copies. |
 | [CommandLineUtils](#commandlineutils) | `CommandLineAutomation` | 7 | 0 | 0 | Runs external commands/processes and captures exit code, stdout, and stderr — including elevated and fire-and-forget launches. |
-| [DataContractUtils](#datacontractutils) | `DataContractAutomation` | 36 | 6 | 0 | A typed named-value contract defined at initialization, then sealed, with strict scalar getters/setters at runtime. |
+| [DataContractUtils](#datacontractutils) | `DataContractAutomation` | 36 | 7 | 0 | A typed named-value contract defined at initialization, then sealed, with strict scalar getters/setters at runtime. |
 | [DialogUtils](#dialogutils) | `DialogAutomation` | 21 | 0 | 0 | Finds and dismisses native dialogs by button text/control ID via `BM_CLICK`, and fills them in: text boxes, check boxes, radio buttons, drop-downs, and Open/Save As file dialogs. |
-| [EventLogUtils](#eventlogutils) | `EventLogAutomation` | 20 | 0 | 0 | Reads, queries, waits for, writes, and exports/imports Windows Event Log entries. |
+| [EventLogUtils](#eventlogutils) | `EventLogAutomation` | 21 | 0 | 0 | Reads, queries, waits for, writes, and exports/imports Windows Event Log entries. |
 | [FileWatchUtils](#filewatchutils) | `FileWatchAutomation` | 28 | 0 | 5 | Waits for file existence/deletion/change/stability/unlock, watches for filesystem events, and atomically moves/replaces/claims files. |
 | [InterruptUtils](#interruptutils) | `InterruptAutomation` | 19 | 0 | 4 | Watches for known popups on background threads and dismisses them while the automation is busy, such as during a long wait. |
-| [JsonUtils](#jsonutils) | `JsonAutomation` | 24 | 0 | 0 | Reads, updates, validates, and transforms JSON via real JSONPath. |
-| [KeyboardUtils](#keyboardutils) | `KeyboardAutomation` | 15 (16 rows) | 0 | 0 | Injects keyboard input via `SendInput` — key presses, combos, typed text — and queries key/modifier state. |
-| [LocalQueueUtils](#localqueueutils) | `LocalQueueAutomation` | 21 | 0 | 0 | A persistent, machine-local work queue with a lease/process/complete loop, for variable-count work without a Pega collection proxy. |
+| [JsonUtils](#jsonutils) | `JsonAutomation` | 24 | 3 | 0 | Reads, updates, validates, and transforms JSON via real JSONPath. |
+| [KeyboardUtils](#keyboardutils) | `KeyboardAutomation` | 16 (17 rows) | 0 | 0 | Injects keyboard input via `SendInput` — key presses, combos, typed text — and queries key/modifier state. |
+| [LocalQueueUtils](#localqueueutils) | `LocalQueueAutomation` | 21 | 3 | 0 | A persistent, machine-local work queue with a lease/process/complete loop, for variable-count work without a Pega collection proxy. |
 | [MouseUtils](#mouseutils) | `MouseAutomation` | 92 (99 rows) | 0 | 0 | Moves, clicks, drags, and scrolls the mouse; controls cursor appearance, visibility, and confinement. |
 | [OcrUtils](#ocrutils) | `OcrAutomation` | 11 | 0 | 0 | Recognizes text from the screen or an image file via `Windows.Media.Ocr`. |
 | [ReconciliationUtils](#reconciliationutils) | `ReconciliationAutomation` | 31 | 0 | 0 | Reconciles two JSON datasets or DataTables by business key and reports matches, differences, records missing on one side, duplicate keys and unusable rows, with exact decimal, text, Boolean, currency-gated money and explicit-format date and instant comparison and scalar results for routing. |
 | [ResourceLockUtils](#resourcelockutils) | `ResourceLockAutomation` | 11 | 0 | 0 | Locks on named resources (a legacy login, a license seat, a shared workbook) that any thread can release and that every robot on a machine shares, including Server Bots under other Windows accounts: token-owned leases that end on their own if a holder crashes or hangs, single locks or pools with a capacity. |
-| [ScreenCaptureUtils](#screencaptureutils) | `ScreenCaptureAutomation` | 28 (34 rows) | 0 | 0 | Captures the screen/region/window to file or clipboard; compares against a baseline; annotates/redacts saved screenshots. |
-| [ServiceUtils](#serviceutils) | `ServiceAutomation` | 24 (25 rows) | 0 | 0 | Queries, starts, stops, restarts, pauses/resumes, and configures the startup type of Windows services. |
+| [ScreenCaptureUtils](#screencaptureutils) | `ScreenCaptureAutomation` | 28 (34 rows) | 1 | 0 | Captures the screen/region/window to file or clipboard; compares against a baseline; annotates/redacts saved screenshots. |
+| [ServiceUtils](#serviceutils) | `ServiceAutomation` | 26 (27 rows) | 0 | 0 | Queries, starts, stops, restarts, pauses/resumes, and configures the startup type of Windows services. |
 | [SessionUtils](#sessionutils) | `SessionAutomation` | 31 | 0 | 0 | Reports on and acts on Windows session/workstation state — identity, kind, connect state, lock, idle time. |
 | [StackUtils](#stackutils) | `StackAutomation` | 13 | 1 | 0 | An instance-local, in-memory LIFO stack for variable-count RPA work. |
-| [StateMachineUtils](#statemachineutils) | `StateMachineAutomation` | 27 | 4 | 5 | Models a process as states, triggers, and guarded transitions declared in JSON or method calls, with events on every state change and optional crash-safe persistence. |
-| [TerminalUtils](#terminalutils) | `TerminalAutomation` | 11 | 0 | 0 | Reads a console app's live screen buffer and injects keystrokes into it, for terminal UIs normal UI automation can't see. |
+| [StateMachineUtils](#statemachineutils) | `StateMachineAutomation` | 29 | 4 | 5 | Models a process as states, triggers, and guarded transitions declared in JSON or method calls, with events on every state change and optional crash-safe persistence. |
+| [TerminalUtils](#terminalutils) | `TerminalAutomation` | 12 | 0 | 0 | Reads a console app's live screen buffer and injects keystrokes into it, for terminal UIs normal UI automation can't see. |
 | [TextExtractUtils](#textextractutils) | `TextExtractAutomation` | 17 | 0 | 0 | Extracts labelled, typed fields (invoice numbers, totals, dates, IBANs) and fixed-width tables from email, OCR or screen text without writing regular expressions, with OCR-tolerant labels, exact culture-independent values and a reason for every field it cannot read. |
-| [UIAutomationUtils](#uiautomationutils) | `UIAutomation` | 53 (55 rows) | 0 | 0 | Finds and drives modern (WinUI3/UWP/WPF/browser-hosted) UI via Windows UI Automation. |
-| [ValueStoreUtils](#valuestoreutils) | `ValueStoreAutomation` | 49 | 1 | 0 | A freeform key/value bag with forgiving typed conversion and dot-notation access into JSON-shaped values. |
-| [WindowUtils](#windowutils) | `WindowAutomation` | 37 | 0 | 0 | Enumerates, locates, moves/resizes, activates, and closes windows via Win32 window APIs. |
-| [WinEventUtils](#wineventutils) | `WinEventAutomation` | 29 (32 rows) | 0 | 0 | Watches Windows UI events via `SetWinEventHook` and delivers them instantly — synchronous waits or background subscriptions. |
+| [UIAutomationUtils](#uiautomationutils) | `UIAutomation` | 55 (57 rows) | 0 | 0 | Finds and drives modern (WinUI3/UWP/WPF/browser-hosted) UI via Windows UI Automation. |
+| [ValueStoreUtils](#valuestoreutils) | `ValueStoreAutomation` | 49 | 2 | 0 | A freeform key/value bag with forgiving typed conversion and dot-notation access into JSON-shaped values. |
+| [WindowUtils](#windowutils) | `WindowAutomation` | 38 | 0 | 0 | Enumerates, locates, moves/resizes, activates, and closes windows via Win32 window APIs. |
+| [WinEventUtils](#wineventutils) | `WinEventAutomation` | 30 (33 rows) | 0 | 0 | Watches Windows UI events via `SetWinEventHook` and delivers them instantly — synchronous waits or background subscriptions. |
 
-*"Methods" counts distinct method names; "rows" (where different) includes
-every overload, each listed as its own row in that component's table below.*
+*"Methods" counts the names. "Rows" (where different) counts every overload, as in the README of the component. On this page, all overloads of a method share one row.*
 
 ---
 
 ## ArchiveUtils
 
-Pega Robot Studio-ready component for handling ZIP archives: creating/extracting archives, listing contents before extraction, extracting a single matching entry, validating CRC-32 checksums, detecting encrypted entries, building diagnostic/failure bundles, mutating an existing archive, merging two archives, and creating/extracting password-protected archives.
+Creates, reads, changes, merges and extracts ZIP archives, with or without a password. Protects against archives that write outside your folder or fill your disk.
 
 **Namespace:** `ArchiveAutomation` | **Assembly:** `ArchiveAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/archiveutils/README.md) · [Examples and limits](docs/archiveutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddOrReplaceFilesInArchive` | `bool AddOrReplaceFilesInArchive(string archivePath, string sourceFilePathsCsv, string entryNamesCsv, out string message)` | Adds files to an existing archive, replacing any existing entry of the same name. Never throws. |
-| `CreateArchive` | `bool CreateArchive(string sourceDirectoryPath, string archivePath, bool overwrite, bool includeBaseDirectory, bool normalizeTimestamps, string normalizedTimestampUtcIso8601, out string message)` | Creates a ZIP archive from a directory's contents, published atomically only once fully built. Never throws. |
-| `CreateDiagnosticBundle` | `bool CreateDiagnosticBundle(string sourceFilePathsCsv, string outputArchivePath, bool overwrite, string manifestText, out string message)` | Creates a diagnostic/failure bundle by zipping a list of files, with an optional manifest entry, built atomically. Never throws. |
-| `CreateDiagnosticBundleSimple` | `bool CreateDiagnosticBundleSimple(string sourceFilePathsCsv, string outputDirectoryPath, out string createdArchivePath, out string message)` | Same as `CreateDiagnosticBundle`, auto-naming the archive with a timestamp and returning its resolved path. Never throws. |
-| `CreateEncryptedArchive` | `bool CreateEncryptedArchive(string sourceDirectoryPath, string archivePath, string password, bool overwrite, bool includeBaseDirectory, bool useLegacyZipCrypto, out string message)` | Creates a password-protected ZIP archive from a directory's contents, using AES-256 by default. `useLegacyZipCrypto: true` uses ZipCrypto, which is weak and cannot detect tampering: only for compatibility with old tools. Never throws. |
-| `ExtractArchive` | `bool ExtractArchive(string archivePath, string destinationDirectoryPath, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, bool preserveTimestamps, out string message)` | Extracts a ZIP archive to a directory, failing closed up front if declared sizes/ratios exceed the given limits or it has more than 10,000 entries. A limit of `0` means the default (1 GiB, 100:1); `-1` means no limit. Never throws. |
-| `ExtractArchive` | `bool ExtractArchive(string archivePath, string destinationDirectoryPath, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, int maxEntryCount, bool preserveTimestamps, out string message)` | Same, with the entry-count limit as an input (`0`: 10,000; `-1`: no limit). Never throws. |
-| `ExtractArchiveSimple` | `bool ExtractArchiveSimple(string archivePath, string destinationDirectoryPath, bool overwrite, out string message)` | Same as `ExtractArchive`, defaulting to a 1 GiB total-expanded-size limit, a 100:1 compression-ratio limit, a 10,000-entry limit, and preserved timestamps. Never throws. |
-| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, out string message)` | Extracts a password-protected ZIP archive to a directory, with the same size/ratio/entry-count pre-check and zip-slip guard as `ExtractArchive`. Rejects an archive with a ZipCrypto entry. Never throws. |
-| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, int maxEntryCount, out string message)` | Same, with the entry-count limit as an input. Still rejects ZipCrypto. Never throws. |
-| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, bool allowLegacyZipCrypto, out string message)` | Same, but `allowLegacyZipCrypto: true` accepts ZipCrypto entries, which are not protected against tampering. Uses the default limit of 10,000 entries (a ZipCrypto archive of more entries cannot be extracted). Never throws. |
-| `ExtractFirstMatchingFile` | `bool ExtractFirstMatchingFile(string archivePath, string entryNamePattern, string destinationDirectoryPath, bool overwrite, long maxExpandedSizeBytes, double maxCompressionRatio, out string matchedEntryName, out string message)` | Extracts the first entry whose name matches a glob pattern, guarded against path traversal and zip-bomb limits. Never throws. |
-| `ExtractSingleFile` | `bool ExtractSingleFile(string archivePath, string entryFullName, string destinationDirectoryPath, bool overwrite, long maxExpandedSizeBytes, double maxCompressionRatio, out string message)` | Extracts one entry from a ZIP archive by its exact name, guarded against path traversal and zip-bomb limits. Never throws. |
-| `HasEncryptedEntries` | `bool HasEncryptedEntries(string archivePath, out bool hasEncryptedEntries, out string message)` | Scans a ZIP archive for any encrypted entry, stopping at the first one found (detection only, no password). Never throws. |
-| `ListArchiveContentsJson` | `bool ListArchiveContentsJson(string archivePath, out string json, out string message)` | Lists every entry in a ZIP archive as a JSON array, without extracting anything. Never throws. |
-| `MergeArchives` | `bool MergeArchives(string firstArchivePath, string secondArchivePath, string outputArchivePath, bool overwrite, out string message)` | Builds a new archive containing every entry from two existing archives, without modifying either input. Never throws. |
-| `RemoveArchiveEntry` | `bool RemoveArchiveEntry(string archivePath, string entryFullName, out string message)` | Removes one named entry from an existing archive. Never throws. |
-| `RenameArchiveEntry` | `bool RenameArchiveEntry(string archivePath, string entryFullName, string newEntryName, out string message)` | Renames one entry in an existing archive, preserving its content and timestamp. Never throws. |
-| `TryGetArchiveMetadata` | `bool TryGetArchiveMetadata(string archivePath, out int entryCount, out long totalUncompressedBytes, out long totalCompressedBytes, out bool hasEncryptedEntries, out string message)` | Gets summary metadata for a ZIP archive: entry count, total declared sizes, and whether any entry is encrypted. Never throws. |
-| `ValidateArchiveCrc` | `bool ValidateArchiveCrc(string archivePath, out bool allEntriesValid, out string message)` | Verifies every non-encrypted entry's actual decompressed content against its declared CRC-32 checksum. Never throws. |
-| `ValidateArchiveCrcJson` | `bool ValidateArchiveCrcJson(string archivePath, out string json, out string message)` | Same as `ValidateArchiveCrc`, but reports a JSON array with each entry's declared/computed CRC-32 and status. Never throws. |
+**An archive from another party can be damaged, encrypted or malicious.** Read [Extraction safety](docs/archiveutils/Documentation/ExtractionSafety.md) before you extract one.
+
+**Jump to:** [Create & Publish](#archiveutils-create--publish) · [Create Encrypted](#archiveutils-create-encrypted) · [Extract](#archiveutils-extract) · [Extract — Single File](#archiveutils-extract--single-file) · [Extract Encrypted](#archiveutils-extract-encrypted) · [Inspect](#archiveutils-inspect) · [Validate](#archiveutils-validate) · [Diagnostic Bundles](#archiveutils-diagnostic-bundles) · [Update Existing Archive](#archiveutils-update-existing-archive) · [Merge](#archiveutils-merge)
+
+### ArchiveUtils: Create & Publish
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CreateArchive`](docs/archiveutils/Documentation/CreateExtract.md#createarchive) | sourceDirectoryPath, archivePath, overwrite, includeBaseDirectory, normalizeTimestamps, normalizedTimestampUtcIso8601 | – | Creates a ZIP archive from the content of a folder. The archive appears only when it is complete. **Has limits.** |
+
+### ArchiveUtils: Create Encrypted
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CreateEncryptedArchive`](docs/archiveutils/Documentation/CreateExtract.md#createencryptedarchive) | sourceDirectoryPath, archivePath, password, overwrite, includeBaseDirectory, useLegacyZipCrypto | – | Creates a ZIP archive with a password from the content of a folder, with AES-256. **`useLegacyZipCrypto: true` is weak and cannot detect changes:** only for old tools. **Has limits.** |
+
+### ArchiveUtils: Extract
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ExtractArchive`](docs/archiveutils/Documentation/CreateExtract.md#extractarchive) | archivePath, destinationDirectoryPath, overwrite, maxTotalExpandedSizeBytes, maxCompressionRatio [maxEntryCount], preserveTimestamps | – | Extracts an archive to a folder. Extracts nothing when the archive declares more than a limit. **`0` is the default limit (1 GiB, 100:1, 10,000 entries), and `-1` is no limit.** Without `maxEntryCount`, the limit is 10,000 entries. **Has limits.** |
+| [`ExtractArchiveSimple`](docs/archiveutils/Documentation/CreateExtract.md#extractarchivesimple) | archivePath, destinationDirectoryPath, overwrite | – | The same, with the default limits: 1 GiB, 100:1 and 10,000 entries. Keeps the times of the files. **Has limits.** |
+
+### ArchiveUtils: Extract — Single File
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ExtractSingleFile`](docs/archiveutils/Documentation/CreateExtract.md#extractsinglefile) | archivePath, entryFullName, destinationDirectoryPath, overwrite, maxExpandedSizeBytes, maxCompressionRatio | – | Extracts one entry by its exact name, with the same protection. **`0` is the default limit (1 GiB, 100:1), and `-1` is no limit.** **Has limits.** |
+| [`ExtractFirstMatchingFile`](docs/archiveutils/Documentation/CreateExtract.md#extractfirstmatchingfile) | archivePath, entryNamePattern, destinationDirectoryPath, overwrite, maxExpandedSizeBytes, maxCompressionRatio | matchedEntryName | Extracts the first entry whose name matches a pattern such as `*.csv`, with the same protection. **`0` is the default limit (1 GiB, 100:1), and `-1` is no limit.** **Has limits.** |
+
+### ArchiveUtils: Extract Encrypted
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ExtractArchiveWithPassword`](docs/archiveutils/Documentation/CreateExtract.md#extractarchivewithpassword) | archivePath, destinationDirectoryPath, password, overwrite, maxTotalExpandedSizeBytes, maxCompressionRatio [maxEntryCount]<br>**or** archivePath, destinationDirectoryPath, password, overwrite, maxTotalExpandedSizeBytes, maxCompressionRatio, allowLegacyZipCrypto | – | Extracts an archive with a password, with the same protection as `ExtractArchive`. **Refuses ZipCrypto, unless `allowLegacyZipCrypto` is `true`: then nothing protects those entries against changes.** No way to call it has both this input and `maxEntryCount`, so a ZipCrypto archive of more than 10,000 entries cannot be extracted. **`0` is the default limit (1 GiB, 100:1, 10,000 entries), and `-1` is no limit.** **Has limits.** |
+
+### ArchiveUtils: Inspect
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ListArchiveContentsJson`](docs/archiveutils/Documentation/Inspect.md#listarchivecontentsjson) | archivePath | json | Lists every entry as a JSON array, without extracting anything. **Has limits.** |
+| [`TryGetArchiveMetadata`](docs/archiveutils/Documentation/Inspect.md#trygetarchivemetadata) | archivePath | entryCount, totalUncompressedBytes, totalCompressedBytes, hasEncryptedEntries | Gives the number of entries, the total sizes that the archive declares, and if any entry is encrypted. |
+
+### ArchiveUtils: Validate
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ValidateArchiveCrc`](docs/archiveutils/Documentation/Validate.md#validatearchivecrc) | archivePath | allEntriesValid | Compares the content of every entry that is not encrypted with its CRC-32. **`true` means that the check ran:** `allEntriesValid` has the answer. It is also `true` when encrypted entries were skipped. **Has limits.** |
+| [`ValidateArchiveCrcJson`](docs/archiveutils/Documentation/Validate.md#validatearchivecrcjson) | archivePath | json | The same, with both CRC-32 values and the status of each file as JSON. **`true` means that the check ran:** `json` has the answer. **Has limits.** |
+| [`HasEncryptedEntries`](docs/archiveutils/Documentation/Validate.md#hasencryptedentries) | archivePath | hasEncryptedEntries | Looks for an encrypted entry, and stops at the first one. Needs no password. **`true` means that the check ran:** `hasEncryptedEntries` has the answer. **Has limits.** |
+
+### ArchiveUtils: Diagnostic Bundles
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CreateDiagnosticBundle`](docs/archiveutils/Documentation/DiagnosticBundles.md#creatediagnosticbundle) | sourceFilePathsCsv, outputArchivePath, overwrite, manifestText | – | Zips a list of files, with an optional text as `manifest.txt` (numbering any colliding source file). The bundle appears only when it is complete. **Has limits.** |
+| [`CreateDiagnosticBundleSimple`](docs/archiveutils/Documentation/DiagnosticBundles.md#creatediagnosticbundlesimple) | sourceFilePathsCsv, outputDirectoryPath | createdArchivePath | The same, without a manifest. The file name gets the date and time, and you get its path. **Has limits.** |
+
+### ArchiveUtils: Update Existing Archive
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`AddOrReplaceFilesInArchive`](docs/archiveutils/Documentation/UpdateMerge.md#addorreplacefilesinarchive) | archivePath, sourceFilePathsCsv, entryNamesCsv | – | Adds files to an archive that exists. Any existing file entry that extracts to the same file is replaced under the new name. Refuses updates that risk damaging other encrypted files. **Has limits.** |
+| [`RemoveArchiveEntry`](docs/archiveutils/Documentation/UpdateMerge.md#removearchiveentry) | archivePath, entryFullName | – | Removes one entry from an archive, by its exact name. Refuses updates that risk damaging other encrypted files. **Has limits.** |
+| [`RenameArchiveEntry`](docs/archiveutils/Documentation/UpdateMerge.md#renamearchiveentry) | archivePath, entryFullName, newEntryName | – | Renames one entry. Its content and time stay the same. Refuses a target that extracts to the same file as another entry, and refuses updates that risk damaging other encrypted files. **Has limits.** |
+
+### ArchiveUtils: Merge
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`MergeArchives`](docs/archiveutils/Documentation/UpdateMerge.md#mergearchives) | firstArchivePath, secondArchivePath, outputArchivePath, overwrite | – | Makes a new archive with every entry of two archives, numbering file-name collisions using extraction's same-file rule, and does not change those two. **Has limits.** |
 
 ## BrowserInterruptUtils
 
-Watches for known popups inside a web browser on its own background threads and dismisses them while the automation is busy: JavaScript `alert`/`confirm`/`prompt`/`beforeunload` dialogs (scope `NativeDialog`) and in-page overlays such as cookie banners (scope `PageOverlay`), which `InterruptUtils` cannot see. Describe each popup with a rule (name, message text, role, owning process, plus the element to click), `Start`, and carry on; outcomes are reported through events and a queryable log. Uses UI Automation; headless browsers are unsupported, and real-browser behavior is not yet verified.
+Watches for known popups inside a web browser on its own background threads and dismisses them while the automation is busy, for example during a long wait. `InterruptUtils` cannot see these popups. Describe each popup with a rule (name, message text, role, owning process, plus the element to click), `Start`, and carry on; outcomes are reported through events and a queryable log.
 
 **Namespace:** `BrowserInterruptAutomation` | **Assembly:** `BrowserInterruptAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/browserinterruptutils/README.md) · [Examples and limits](docs/browserinterruptutils/Documentation/README.md)
 
-| Method | Signature | Description |
+**The page decides what matches.** Any page, advertisement or iframe can show a popup with the text that your rule looks for, and the rule then presses its button. Without a list of sites, a rule works on each site. Read [Security: what a rule can press](docs/browserinterruptutils/README.md#security-what-a-rule-can-press) before you write a rule.
+
+**There are two kinds of popup, with their own rules:**
+
+- `AddPageOverlay...` (scope `PageOverlay`): an element in the page. That is a JavaScript `alert`, `confirm` or `prompt`, a cookie banner, or a dialog that the page draws itself.
+- `AddNativeDialog...` (scope `NativeDialog`): a window of its own, such as the *Leave site?* question (`beforeunload`) of Edge and Chrome.
+
+It uses UI Automation. Headless browsers are not supported. The main behavior was measured in Edge 159, Chrome 159 and Firefox 162 with local test pages, not on real web sites or in Robot Studio: see [Notes & Caveats](docs/browserinterruptutils/README.md#notes--caveats).
+
+**Jump to:** [Events](#browserinterruptutils-events) · [Rules](#browserinterruptutils-rules) · [Lifecycle](#browserinterruptutils-lifecycle) · [Results](#browserinterruptutils-results)
+
+### BrowserInterruptUtils: Events
+
+Every event is raised in the background, on a worker thread, and **never on the automation's thread**. One error comes on another background thread: see `InterruptError`. To read the same information without an event, use the methods under [Results](#browserinterruptutils-results).
+
+| Event | When | Data that it carries |
 |---|---|---|
-| `AddNativeDialogCloseRule` | `bool AddNativeDialogCloseRule(string ruleName, string nameContains, string messageContains, string processName, out string message, string roleContains = null)` | Adds a rule that dismisses a matching native dialog by closing its window. Returns True if added; never throws. |
-| `AddNativeDialogDismissRuleByAutomationId` | `bool AddNativeDialogDismissRuleByAutomationId(string ruleName, string nameContains, string messageContains, string processName, string targetAutomationId, out string message, string roleContains = null)` | Adds a rule that dismisses a matching native dialog by invoking the descendant element with the given automation ID. Returns True if added; never throws. |
-| `AddNativeDialogDismissRuleByName` | `bool AddNativeDialogDismissRuleByName(string ruleName, string nameContains, string messageContains, string processName, string targetElementName, out string message, bool exactTargetElementName = true, string roleContains = null)` | Adds a rule that dismisses a matching native dialog by invoking the named descendant element. Returns True if added; never throws. |
-| `AddNativeDialogWatchOnlyRule` | `bool AddNativeDialogWatchOnlyRule(string ruleName, string nameContains, string messageContains, string processName, out string message, string roleContains = null)` | Adds a rule that only reports a matching native dialog and never touches it. Returns True if added; never throws. |
-| `AddPageOverlayDismissRuleByAutomationId` | `bool AddPageOverlayDismissRuleByAutomationId(string ruleName, string nameContains, string messageContains, string processName, string targetAutomationId, out string message, string roleContains = null, string automationIdContains = null)` | Adds a rule that dismisses a matching in-page overlay by invoking the descendant element with the given automation ID. Returns True if added; never throws. |
-| `AddPageOverlayDismissRuleByName` | `bool AddPageOverlayDismissRuleByName(string ruleName, string nameContains, string messageContains, string processName, string targetElementName, out string message, bool exactTargetElementName = true, string roleContains = null, string automationIdContains = null)` | Adds a rule that dismisses a matching in-page overlay by invoking the named descendant element. Returns True if added; never throws. |
-| `AddPageOverlayWatchOnlyRule` | `bool AddPageOverlayWatchOnlyRule(string ruleName, string nameContains, string messageContains, string processName, out string message, string roleContains = null, string automationIdContains = null)` | Adds a rule that only reports a matching in-page overlay and never touches it. Returns True if added; never throws. |
-| `ClearLog` | `bool ClearLog(out string message)` | Empties the log. Counts are kept. Returns True on success; never throws. |
-| `ClearRules` | `bool ClearRules(out string message)` | Removes every rule. No new dismissal starts once it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. Returns True on success; never throws. |
-| `GetDismissalCount` | `bool GetDismissalCount(string ruleName, out int count, out string message)` | How many popups a rule has dismissed. Returns True on success; never throws. |
-| `GetLastEventJson` | `bool GetLastEventJson(out string eventJson, out string message)` | The most recent log entry as JSON ({} if none). Returns True on success; never throws. |
-| `GetLogJson` | `bool GetLogJson(int maxEntries, out string logJson, out string message)` | The most recent log entries as a JSON array, oldest first (the log keeps the last 500). Returns True on success; never throws. |
-| `GetTotalDismissals` | `bool GetTotalDismissals(out int total, out string message)` | How many popups all rules have dismissed together. Returns True on success; never throws. |
-| `HasUnresolvedPopup` | `bool HasUnresolvedPopup(out bool hasUnresolvedPopup, out string message)` | Whether a popup matched by a dismiss rule is still open (being retried, or given up on). Returns True on success; never throws. |
-| `IsRunning` | `bool IsRunning()` | Returns True while watching for browser popups is running. Never throws. |
-| `ListRulesJson` | `bool ListRulesJson(out string rulesJson, out string message)` | Lists the rules with their state and dismissal counts as JSON. Returns True on success; never throws. |
-| `Pause` | `bool Pause(out string message)` | Stops the handler touching popups until Resume, without stopping the watch. No new dismissal starts once it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. Returns True on success; never throws. |
-| `RemoveRule` | `bool RemoveRule(string ruleName, out string message)` | Removes a rule. No new dismissal starts once it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. Returns True if it existed; never throws. |
-| `Resume` | `bool Resume(out string message)` | Lets the handler dismiss popups again after Pause. Returns True on success; never throws. |
-| `SetRuleEnabled` | `bool SetRuleEnabled(string ruleName, bool enabled, out string message)` | Turns a rule off or on. Turning off starts no new dismissal, but one already issued may still take effect; it waits for a call under way, so a hung browser can delay it. Turning on also clears a runaway stop. Returns True on success; never throws. |
-| `Start` | `bool Start(out string message, int sweepIntervalMs = 1000, int overlaySweepIntervalMs = 2000, int maxAttempts = 3, int maxDismissalsPerMinute = 20, int maxOverlayNodes = 5000, int maxOverlayDepth = 50)` | Starts watching for browser popups in the background and dismissing those that match a rule. Stops any other instance still watching (one that has this guard), in this process or another, and waits a few seconds for it. Returns True on success; never throws. |
-| `Stop` | `bool Stop(out string message)` | Stops watching for browser popups. No new UI Automation invoke or close call starts once it returns; it waits for a call under way, so a hung browser can delay it. An action already issued may still take effect, and a dismissal result or discovery pass may raise events after it returns. Rules and the log are kept. Returns True on success, including when not running; never throws. |
+| [`PopupDismissed`](docs/browserinterruptutils/Documentation/Events.md#popupdismissed) | A popup was dismissed by a rule: it is gone. On a worker thread. **Has limits.** | RuleName, Scope, Name, MessageText, Role, ProcessName, ProcessId, TargetInvoked, Attempts, TimestampUtc, Detail |
+| [`PopupDismissFailed`](docs/browserinterruptutils/Documentation/Events.md#popupdismissfailed) | A popup matched a rule but could not be dismissed. `Detail` says why. On a worker thread. **Has limits.** | RuleName, Scope, Name, MessageText, Role, ProcessName, ProcessId, TargetInvoked, Attempts, TimestampUtc, Detail |
+| [`PopupDetected`](docs/browserinterruptutils/Documentation/Events.md#popupdetected) | A popup matching a watch-only rule appeared. It is not touched. On a worker thread. **Has limits.** | RuleName, Scope, Name, MessageText, Role, ProcessName, ProcessId, TargetInvoked, Attempts, TimestampUtc, Detail |
+| [`InterruptError`](docs/browserinterruptutils/Documentation/Events.md#interrupterror) | The handler has a problem, such as a rule that stopped itself because it dismissed too many popups, or a watch that another program stopped. On a worker thread; for a stopped watch, on another background thread. **Has limits.** | RuleName, Message, TimestampUtc |
 
-### Events
+### BrowserInterruptUtils: Rules
 
-| Event | Type | Description |
-|---|---|---|
-| `InterruptError` | `EventHandler<BrowserInterruptErrorEventArgs>` | Raised on a worker thread when the handler has a problem, such as a rule that stopped for dismissing too many popups. |
-| `PopupDetected` | `EventHandler<BrowserPopupEventArgs>` | Raised on a worker thread when a popup that matches a watch-only rule appears. |
-| `PopupDismissed` | `EventHandler<BrowserPopupEventArgs>` | Raised on a worker thread after a popup was dismissed. |
-| `PopupDismissFailed` | `EventHandler<BrowserPopupEventArgs>` | Raised on a worker thread when a popup matched a rule but could not be dismissed. |
+Each rule needs `processName` (such as `chrome`, `msedge` or `firefox`) and at least one more criterion. Every one that you set must match, and the first rule that matches wins.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`AddNativeDialogDismissRuleByName`](docs/browserinterruptutils/Documentation/Rules.md#addnativedialogdismissrulebyname) | ruleName, nameContains, messageContains, processName, targetElementName [exactTargetElementName = true] [roleContains = null] | – | Dismisses a matching dialog window by pressing the element with this name. Not for `alert`, `confirm` or `prompt`. **Has limits.** |
+| [`AddNativeDialogDismissRuleByAutomationId`](docs/browserinterruptutils/Documentation/Rules.md#addnativedialogdismissrulebyautomationid) | ruleName, nameContains, messageContains, processName, targetAutomationId [roleContains = null] | – | Dismisses a matching dialog window by pressing the element with this automation ID. Not for `alert`, `confirm` or `prompt`. **Has limits.** |
+| [`AddNativeDialogCloseRule`](docs/browserinterruptutils/Documentation/Rules.md#addnativedialogcloserule) | ruleName, nameContains, messageContains, processName [roleContains = null] | – | Dismisses a matching dialog window by closing it. Not for `alert`, `confirm` or `prompt`. **Has limits.** |
+| [`AddNativeDialogWatchOnlyRule`](docs/browserinterruptutils/Documentation/Rules.md#addnativedialogwatchonlyrule) | ruleName, nameContains, messageContains, processName [roleContains = null] | – | Only reports a matching dialog window (event and log). Never touches it. Not for `alert`, `confirm` or `prompt`. **Has limits.** |
+| [`AddPageOverlayDismissRuleByName`](docs/browserinterruptutils/Documentation/Rules.md#addpageoverlaydismissrulebyname) | ruleName, nameContains, messageContains, processName, targetElementName [exactTargetElementName = true] [roleContains = null] [automationIdContains = null] | – | Dismisses a matching popup in the page, also an `alert`, `confirm` or `prompt`, by pressing the element with this name. **Has limits.** |
+| [`AddPageOverlayDismissRuleByAutomationId`](docs/browserinterruptutils/Documentation/Rules.md#addpageoverlaydismissrulebyautomationid) | ruleName, nameContains, messageContains, processName, targetAutomationId [roleContains = null] [automationIdContains = null] | – | Dismisses a matching popup in the page by pressing the element with this automation ID. **Has limits.** |
+| [`AddPageOverlayWatchOnlyRule`](docs/browserinterruptutils/Documentation/Rules.md#addpageoverlaywatchonlyrule) | ruleName, nameContains, messageContains, processName [roleContains = null] [automationIdContains = null] | – | Only reports a matching popup in the page (event and log). Never touches it. **Has limits.** |
+| [`RemoveRule`](docs/browserinterruptutils/Documentation/Rules.md#removerule) | ruleName | – | Removes a rule and its dismissal count. No new dismissal starts after it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. **Has limits.** |
+| [`ClearRules`](docs/browserinterruptutils/Documentation/Rules.md#clearrules) | – | – | Removes every rule and its dismissal count. The log is kept. No new dismissal starts after it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. **Has limits.** |
+| [`SetRuleEnabled`](docs/browserinterruptutils/Documentation/Rules.md#setruleenabled) | ruleName, enabled | – | Turns a rule off or on. Off: no new dismissal starts after it returns, but one already issued may still take effect; it waits for a call under way, so a hung browser can delay it. On: also clears the stop of a rule that stopped itself. **Has limits.** |
+| [`SetRuleSites`](docs/browserinterruptutils/Documentation/Rules.md#setrulesites) | ruleName, sites | – | Limits a rule to named sites, such as `shop.example`, `*.shop.example` or `http://intranet.example`, with commas between them. Empty removes the limit. Without `http://` an entry is only for `https` pages. Waits for a call under way, so a hung browser can delay it. **Has limits.** |
+| [`ListRulesJson`](docs/browserinterruptutils/Documentation/Rules.md#listrulesjson) | – | rulesJson | Lists the rules as JSON, with their state, whether each has stopped itself, its dismissal count and its sites. |
+
+### BrowserInterruptUtils: Lifecycle
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Start`](docs/browserinterruptutils/Documentation/Lifecycle.md#start) | [sweepIntervalMs = 1000] [overlaySweepIntervalMs = 2000] [maxAttempts = 3] [maxDismissalsPerMinute = 20] [maxOverlayNodes = 5000] [maxOverlayDepth = 50] | – | Starts watching in the background and dismissing popups that match a rule. Stops any other instance that still watches and has this guard, in this process or another, and first waits up to about 5 s for it. **Has limits.** |
+| [`Stop`](docs/browserinterruptutils/Documentation/Lifecycle.md#stop) | – | – | Stops watching. Rules, counts and the log are kept. No new click or close starts after it returns, but one already issued may still take effect, and events may still come. Waits for a call under way, so a hung browser can delay it. Also `true` when it was not running. **Has limits.** |
+| [`IsRunning`](docs/browserinterruptutils/Documentation/Lifecycle.md#isrunning) | – | returns `true` while watching, **no message** | Tells if the handler is watching. Another program can stop the watch. **Has limits.** |
+| [`Pause`](docs/browserinterruptutils/Documentation/Lifecycle.md#pause) | – | – | Stops the handler from touching popups until `Resume`, without stopping the watch. No new dismissal starts after it returns, but one already issued may still take effect. Waits for a call under way, so a hung browser can delay it. **Has limits.** |
+| [`Resume`](docs/browserinterruptutils/Documentation/Lifecycle.md#resume) | – | – | Lets the handler dismiss popups again after `Pause`, also those that appeared meanwhile and are still open. |
+
+### BrowserInterruptUtils: Results
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetDismissalCount`](docs/browserinterruptutils/Documentation/Results.md#getdismissalcount) | ruleName | count | Gives how many popups a rule has dismissed. **Has limits.** |
+| [`GetTotalDismissals`](docs/browserinterruptutils/Documentation/Results.md#gettotaldismissals) | – | total | Gives how many popups all rules have dismissed together. **Has limits.** |
+| [`HasUnresolvedPopup`](docs/browserinterruptutils/Documentation/Results.md#hasunresolvedpopup) | – | hasUnresolvedPopup | Tells if a popup that a dismiss rule matched is still open: being retried, or given up on. **Has limits.** |
+| [`GetLastEventJson`](docs/browserinterruptutils/Documentation/Results.md#getlasteventjson) | – | eventJson | Gives the most recent log entry as JSON, or `{}` when there is none. **Has limits.** |
+| [`GetLogJson`](docs/browserinterruptutils/Documentation/Results.md#getlogjson) | maxEntries | logJson | Gives the most recent log entries as a JSON array, the oldest first. The log keeps the last 500. **Has limits.** |
+| [`ClearLog`](docs/browserinterruptutils/Documentation/Results.md#clearlog) | – | – | Empties the log. Dismissal counts are kept. |
 
 ## ClipboardUtils
 
@@ -131,236 +214,431 @@ Saves and restores everything on the Windows clipboard (every format, not just t
 
 **Namespace:** `ClipboardAutomation` | **Assembly:** `ClipboardAutomation`
 
-### Properties
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/clipboardutils/README.md) · [Examples and limits](docs/clipboardutils/Documentation/README.md)
 
-| Property | Type | Description |
-|---|---|---|
-| `MaximumClipboardMegabytes` | `int` | Gets or sets the most clipboard data one read will take and that all saved snapshots together will hold (valid range 1 through 1,024; default 128). |
+**`true` from `PasteText` and `PasteTextToWindow` does not prove that the text arrived.** When the paste returns `false` because only the restore failed, the text is in the field already: read the field before a second try. Both are said at the methods.
 
-### Methods
+**"Nothing there" is a success for the reads:** no text (`textAvailable` = `false`), no file list (`count` = 0), no item (`index` = -1), no copy (`exists` = `false`). But `DiscardSnapshot`, `RestoreClipboard` and the history methods with an index return `false` when the copy or item does not exist.
 
-| Method | Signature | Description |
-|---|---|---|
-| `ClearClipboard` | `bool ClearClipboard(out string message)` | Empties the clipboard. |
-| `ClearClipboardHistory` | `bool ClearClipboardHistory(out string message)` | Removes every item. |
-| `ClearSnapshots` | `bool ClearSnapshots(out string message)` | Discards every saved clipboard copy, overwriting its bytes in memory. |
-| `DiscardClipboardHistoryItem` | `bool DiscardClipboardHistoryItem(int index, out string message)` | Removes one item, overwriting the bytes it kept (its text and file paths are dropped, not overwritten; see the notes). |
-| `DiscardSnapshot` | `bool DiscardSnapshot(string snapshotName, out string message)` | Discards a saved clipboard copy, overwriting its bytes in memory. |
-| `FindClipboardHistoryIndex` | `bool FindClipboardHistoryIndex(string searchText, out int index, out string message, bool matchCase = false, int startIndex = 0)` | The index of the newest item whose text or file paths contain the text (-1 if none). |
-| `GetClipboardHistoryCount` | `bool GetClipboardHistoryCount(out int count, out string message)` | How many items are kept. |
-| `GetClipboardHistoryJson` | `bool GetClipboardHistoryJson(int maxEntries, out string historyJson, out string message, bool includeText = false)` | Lists the newest items as JSON. Text is left out unless asked for. |
-| `GetClipboardHistoryStatusJson` | `bool GetClipboardHistoryStatusJson(out string statusJson, out string message)` | Whether it is running, its settings, and counts (recorded, skipped, failed, last error). |
-| `GetClipboardHistoryText` | `bool GetClipboardHistoryText(int index, out string text, out bool textAvailable, out string message)` | The text of one item. |
-| `GetClipboardSequenceNumber` | `bool GetClipboardSequenceNumber(out long sequenceNumber, out string message)` | Reads the clipboard's sequence number, which changes whenever its contents change. |
-| `GetClipboardText` | `bool GetClipboardText(out string text, out bool textAvailable, out string message)` | Reads the clipboard's text. An empty clipboard is a success with `textAvailable` false. |
-| `GetFileDropListJson` | `bool GetFileDropListJson(out string pathsJson, out int count, out FileDropEffect effect, out string message)` | Reads the file list on the clipboard as a JSON array of paths, with the copy/move effect. No file list is a success with count 0. |
-| `GetFileDropListText` | `bool GetFileDropListText(out string paths, out int count, out FileDropEffect effect, out string message)` | Reads the file list on the clipboard as text, one path per line, with the copy/move effect. |
-| `GetFormatsJson` | `bool GetFormatsJson(out string formatsJson, out string message)` | Lists the formats on the clipboard, in order, as JSON. Does not render any data. |
-| `GetSnapshotInfoJson` | `bool GetSnapshotInfoJson(string snapshotName, out string infoJson, out string message)` | Describes a saved clipboard copy as JSON: its formats and sizes, and any left out and why. |
-| `HasSnapshot` | `bool HasSnapshot(string snapshotName, out bool exists, out string message)` | Whether a saved clipboard copy with this name exists. |
-| `IsFormatAvailable` | `bool IsFormatAvailable(string formatName, out bool available, out string message)` | Whether a format (`CF_` name, number, or registered name such as `HTML Format`) is on the clipboard. |
-| `ListSnapshotsJson` | `bool ListSnapshotsJson(out string snapshotsJson, out string message)` | Lists the saved clipboard copies, oldest first, as JSON. |
-| `PasteText` | `bool PasteText(string text, out string message, int postPasteDelayMilliseconds = 100, bool excludeFromHistory = true, bool requireCompleteRestore = false)` | Pastes text with Ctrl+V, then restores everything that was on the clipboard, in every format. |
-| `RestoreClipboard` | `bool RestoreClipboard(string snapshotName, out string message)` | Puts a saved clipboard copy back, replacing the clipboard's contents in every format. The copy is kept. |
-| `RestoreClipboardHistoryItem` | `bool RestoreClipboardHistoryItem(int index, out string message, bool requireCompleteRestore = false)` | Puts an item back on the clipboard (complete in `AllFormats` mode unless a format could not be copied; optionally refuses such an item). Not recorded again. |
-| `SaveClipboard` | `bool SaveClipboard(string snapshotName, out string message, bool requireCompleteCopy = false)` | Keeps a copy of everything on the clipboard (all formats) under a name, to restore later. |
-| `SearchClipboardHistoryJson` | `bool SearchClipboardHistoryJson(string searchText, out string historyJson, out string message, bool matchCase = false, int maxEntries = 50, bool includeText = false)` | Lists every matching item as JSON, each with its index. |
-| `SetClipboardText` | `bool SetClipboardText(string text, out string message, bool excludeFromHistory = false)` | Replaces the clipboard with the given text, discarding every other format. Optionally keeps it out of clipboard history. |
-| `SetFileDropList` | `bool SetFileDropList(string paths, FileDropEffect effect, out string message, bool requireExisting = true)` | Puts a list of files (one path per line) on the clipboard for a copy or move paste, like Explorer's Copy or Cut. |
-| `SetFileDropListJson` | `bool SetFileDropListJson(string pathsJson, FileDropEffect effect, out string message, bool requireExisting = true)` | Puts a list of files (a JSON array of paths) on the clipboard for a copy or move paste. |
-| `StartClipboardHistory` | `bool StartClipboardHistory(int maxItems, out string message, ClipboardHistoryMode mode = TextOnly, int pollIntervalMs = 250, bool captureCurrent = false)` | Starts recording every new copy, keeping the last `maxItems`. |
-| `StopClipboardHistory` | `bool StopClipboardHistory(out string message)` | Stops recording. The items are kept. |
-| `WaitForClipboardChange` | `bool WaitForClipboardChange(int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Waits for the clipboard to change, measured from the call. False with `timedOut` on timeout. |
-| `WaitForClipboardChangeSince` | `bool WaitForClipboardChangeSince(long sequenceNumber, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Waits until the sequence number differs from one read earlier, so a change made before the wait began is not missed. |
-| `WaitForClipboardFormat` | `bool WaitForClipboardFormat(string formatName, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Waits until a format (for example `CF_HDROP`, `DIB`, `HTML Format`) is on the clipboard. |
+**Jump to:** [Properties](#clipboardutils-properties) · [Snapshots](#clipboardutils-snapshots) · [Text and paste](#clipboardutils-text-and-paste) · [Formats and change detection](#clipboardutils-formats-and-change-detection) · [File lists](#clipboardutils-file-lists) · [History](#clipboardutils-history)
+
+### ClipboardUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`MaximumClipboardMegabytes`](docs/clipboardutils/Documentation/Properties.md#maximumclipboardmegabytes) | number | can be set | How many megabytes one read takes at most, and all snapshots together may hold: 1 to 1,024, 128 when not set. **Can throw:** setting a number outside the range stops the automation. No method sets it and returns `false` instead: set it in the designer, and check a number that comes from data before you set it. **Has limits.** |
+
+### ClipboardUtils: Snapshots
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SaveClipboard`](docs/clipboardutils/Documentation/Snapshots.md#saveclipboard) | snapshotName [requireCompleteCopy = false] | – | Keeps a copy of every format on the clipboard under a name. Does not change the clipboard. **Has limits.** |
+| [`RestoreClipboard`](docs/clipboardutils/Documentation/Snapshots.md#restoreclipboard) | snapshotName | – | Puts a saved copy back, replacing the clipboard's contents in every format, in the original order. The copy is kept. **Has limits.** |
+| [`HasSnapshot`](docs/clipboardutils/Documentation/Snapshots.md#hassnapshot) | snapshotName | exists | Whether a copy with this name is being kept. |
+| [`DiscardSnapshot`](docs/clipboardutils/Documentation/Snapshots.md#discardsnapshot) | snapshotName | – | Discards a copy, overwriting its bytes in memory. **Has limits.** |
+| [`ClearSnapshots`](docs/clipboardutils/Documentation/Snapshots.md#clearsnapshots) | – | – | Discards every copy, overwriting their bytes in memory. **Has limits.** |
+| [`GetSnapshotInfoJson`](docs/clipboardutils/Documentation/Snapshots.md#getsnapshotinfojson) | snapshotName | infoJson | Describes a copy as JSON: its formats and sizes, and anything left out and why. **Has limits.** |
+| [`ListSnapshotsJson`](docs/clipboardutils/Documentation/Snapshots.md#listsnapshotsjson) | – | snapshotsJson | Lists the copies, oldest first, as JSON. |
+
+### ClipboardUtils: Text and paste
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`PasteText`](docs/clipboardutils/Documentation/Paste.md#pastetext) | text [postPasteDelayMilliseconds = 100] [excludeFromHistory = true] [requireCompleteRestore = false] | – | Puts the text on the clipboard, sends Ctrl+V to what has the focus, and restores everything that was on the clipboard. **`true` does not prove that the text arrived, and `false` does not prove that nothing was pasted:** read the field before a second try. **Has limits.** |
+| [`PasteTextToWindow`](docs/clipboardutils/Documentation/Paste.md#pastetexttowindow) | text, windowHandle [postPasteDelayMilliseconds = 100] [excludeFromHistory = true] [requireCompleteRestore = false] | – | The same, but sends nothing unless the window you name is in front and the clipboard still holds the text. **`true` does not prove that the text arrived, and `false` does not prove that nothing was pasted:** read the field before a second try. **Has limits.** |
+| [`GetClipboardText`](docs/clipboardutils/Documentation/Paste.md#getclipboardtext) | – | text, textAvailable | Reads the clipboard's text. An empty clipboard is a success with `textAvailable` false. **Has limits.** |
+| [`SetClipboardText`](docs/clipboardutils/Documentation/Paste.md#setclipboardtext) | text [excludeFromHistory = false] | – | Replaces the clipboard with the text alone. Optionally keeps it out of clipboard history. **Has limits.** |
+| [`ClearClipboard`](docs/clipboardutils/Documentation/Paste.md#clearclipboard) | – | – | Empties the clipboard. |
+
+### ClipboardUtils: Formats and change detection
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetClipboardSequenceNumber`](docs/clipboardutils/Documentation/Waiting.md#getclipboardsequencenumber) | – | sequenceNumber | The clipboard's sequence number, which changes whenever its contents change. Read it before a step that changes the clipboard. |
+| [`GetFormatsJson`](docs/clipboardutils/Documentation/Waiting.md#getformatsjson) | – | formatsJson | The formats on the clipboard, in order, as JSON. Does not ask the clipboard's owner to produce any data. **Has limits.** |
+| [`IsFormatAvailable`](docs/clipboardutils/Documentation/Waiting.md#isformatavailable) | formatName | available | **`true` means that the answer is in `available`; `false` means that the name was not valid.** Whether the format is on the clipboard is `available` only when `true`. **Has limits.** |
+| [`WaitForClipboardChange`](docs/clipboardutils/Documentation/Waiting.md#waitforclipboardchange) | timeoutMs, pollIntervalMs | timedOut | Waits for the clipboard to change, measured from the call. **`false` with `timedOut` set and no `message` means that the time ran out.** **Has limits.** |
+| [`WaitForClipboardChangeSince`](docs/clipboardutils/Documentation/Waiting.md#waitforclipboardchangesince) | sequenceNumber, timeoutMs, pollIntervalMs | timedOut | Waits until the sequence number differs from one read earlier, so a change made before the wait began is not missed. **`false` with `timedOut` set and no `message` means that the time ran out.** **Has limits.** |
+| [`WaitForClipboardFormat`](docs/clipboardutils/Documentation/Waiting.md#waitforclipboardformat) | formatName, timeoutMs, pollIntervalMs | timedOut | Waits until a format (`CF_HDROP`, `DIB`, `HTML Format`...) is on the clipboard; returns at once when it already is. **`false` with `timedOut` set and no `message` means that the time ran out.** **Has limits.** |
+
+### ClipboardUtils: File lists
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetFileDropListJson`](docs/clipboardutils/Documentation/FileLists.md#getfiledroplistjson-getfiledroplisttext) | – | pathsJson, count, effect | The files on the clipboard as a JSON array, with the copy/move effect. No file list is a success with count 0. Paths come from another program: check them. **Has limits.** |
+| [`GetFileDropListText`](docs/clipboardutils/Documentation/FileLists.md#getfiledroplistjson-getfiledroplisttext) | – | paths, count, effect | The same, one path per line. Returns `false` when a path has a line break in it. Paths come from another program: check them. **Has limits.** |
+| [`SetFileDropList`](docs/clipboardutils/Documentation/FileLists.md#setfiledroplist-setfiledroplistjson) | paths, effect [requireExisting = true] | – | Puts a list of files (one full path per line) on the clipboard for a copy or move paste, like Explorer's Copy or Cut. **Has limits.** |
+| [`SetFileDropListJson`](docs/clipboardutils/Documentation/FileLists.md#setfiledroplist-setfiledroplistjson) | pathsJson, effect [requireExisting = true] | – | The same, from a JSON array of paths. **Has limits.** |
+
+### ClipboardUtils: History
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`StartClipboardHistory`](docs/clipboardutils/Documentation/History.md#startclipboardhistory) | maxItems [mode = ClipboardHistoryMode.TextOnly] [pollIntervalMs = 250] [captureCurrent = false] | – | Starts recording every new copy from a background thread, keeping the last `maxItems`. A history holds what was copied, also passwords. **Has limits.** |
+| [`StopClipboardHistory`](docs/clipboardutils/Documentation/History.md#stopclipboardhistory) | – | – | Stops recording. The items are kept. **Has limits.** |
+| [`GetClipboardHistoryCount`](docs/clipboardutils/Documentation/History.md#getclipboardhistorycount) | – | count | How many items are kept. |
+| [`GetClipboardHistoryStatusJson`](docs/clipboardutils/Documentation/History.md#getclipboardhistorystatusjson) | – | statusJson | Whether it is running, its settings, and counts (recorded, skipped, failed, last error). |
+| [`GetClipboardHistoryJson`](docs/clipboardutils/Documentation/History.md#getclipboardhistoryjson) | maxEntries [includeText = false] | historyJson | Lists the newest items as JSON, item 0 first. Text is left out unless asked for, and is then shortened. **Has limits.** |
+| [`GetClipboardHistoryText`](docs/clipboardutils/Documentation/History.md#getclipboardhistorytext) | index | text, textAvailable | The text of one item. **Has limits.** |
+| [`FindClipboardHistoryIndex`](docs/clipboardutils/Documentation/History.md#findclipboardhistoryindex) | searchText [matchCase = false] [startIndex = 0] | index | The index of the newest item whose text or file paths contain the text (-1 if none). **Has limits.** |
+| [`SearchClipboardHistoryJson`](docs/clipboardutils/Documentation/History.md#searchclipboardhistoryjson) | searchText [matchCase = false] [maxEntries = 50] [includeText = false] | historyJson | Lists every matching item as JSON, each with its index. **Has limits.** |
+| [`RestoreClipboardHistoryItem`](docs/clipboardutils/Documentation/History.md#restoreclipboardhistoryitem) | index [requireCompleteRestore = false] | – | Puts an item back on the clipboard (complete in `AllFormats` mode unless a format could not be copied; optionally refuses such an item). Not recorded again. **Has limits.** |
+| [`DiscardClipboardHistoryItem`](docs/clipboardutils/Documentation/History.md#discardclipboardhistoryitem) | index | – | Removes one item, overwriting the bytes it kept (its text and file paths are dropped, not overwritten). **Has limits.** |
+| [`ClearClipboardHistory`](docs/clipboardutils/Documentation/History.md#clearclipboardhistory) | – | – | Removes every item. **Has limits.** |
 
 ## CommandLineUtils
 
-Pega Robot Studio-ready component that runs external commands/processes and captures their exit code, standard output, and standard error.
+Runs other programs and shell commands, also with admin rights, and gets their exit code and their output.
 
 **Namespace:** `CommandLineAutomation` | **Assembly:** `CommandLineAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/commandlineutils/README.md) · [Examples and limits](docs/commandlineutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `Run` | `bool Run(string fileName, out CommandResult result, out string message, string arguments = null, string workingDirectory = null, int timeoutMs = -1, IDictionary<string, string> environmentVariables = null, Encoding outputEncoding = null)` | Runs a file directly (no shell) with the given arguments, waits for it to exit, and captures its exit code, stdout, and stderr. Never throws. |
-| `RunElevated` | `bool RunElevated(string fileName, out int exitCode, out bool timedOut, out string message, string arguments = null, string workingDirectory = null, int timeoutMs = -1)` | Runs a file elevated (triggers the UAC consent prompt) and waits for it to exit; output cannot be captured for an elevated process. Never throws. |
-| `RunFlat` | `bool RunFlat(string fileName, out int exitCode, out string standardOutput, out string standardError, out bool timedOut, out bool outputTruncated, out string message, string arguments = null, string workingDirectory = null, int timeoutMs = -1, string environmentVariablesText = null, string outputEncodingName = null)` | Same as `Run`, but with every object-typed port replaced by a scalar equivalent (individual outputs, a `NAME=VALUE` environment text, an encoding name). Never throws. |
-| `RunShellCommand` | `bool RunShellCommand(string command, out CommandResult result, out string message, string[] allowedPrograms = null, string workingDirectory = null, int timeoutMs = -1, IDictionary<string, string> environmentVariables = null, Encoding outputEncoding = null)` | Runs a command through `cmd.exe /d /s /c "command"`, waits for it to exit, and captures its exit code, stdout, and stderr; optionally validates every command segment starts with an allowed program first. Never throws. |
-| `RunShellCommandFlat` | `bool RunShellCommandFlat(string command, out int exitCode, out string standardOutput, out string standardError, out bool timedOut, out bool outputTruncated, out string message, string allowedProgramsCsv = null, string workingDirectory = null, int timeoutMs = -1, string environmentVariablesText = null, string outputEncodingName = null)` | Same as `RunShellCommand`, but with every object-typed port replaced by a scalar equivalent (individual outputs, a comma-separated allowlist, a `NAME=VALUE` environment text, an encoding name). Never throws. |
-| `StartFireAndForget` | `bool StartFireAndForget(string fileName, out int processId, out string message, string arguments = null, string workingDirectory = null, IDictionary<string, string> environmentVariables = null)` | Starts a file without redirecting output or waiting for it to exit, and returns its process ID immediately. Never throws. |
-| `StartFireAndForgetWithEnvironment` | `bool StartFireAndForgetWithEnvironment(string fileName, out int processId, out string message, string arguments = null, string workingDirectory = null, string environmentVariablesText = null)` | Same as `StartFireAndForget`, but takes a `NAME=VALUE` environment text instead of an `IDictionary<string, string>`. Never throws. |
+`true` means that the program ran, not that it worked. After a timeout, the exit code means nothing. `timeoutMs` = -1 waits without end.
+
+**Jump to:** [Run](#commandlineutils-run) · [Elevated](#commandlineutils-elevated) · [Fire and Forget](#commandlineutils-fire-and-forget)
+
+### CommandLineUtils: Run
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Run`](docs/commandlineutils/Documentation/Run.md#run-runflat) | fileName [arguments = null] [workingDirectory = null] [timeoutMs = -1] [environmentVariables = null] [outputEncoding = null] | result | Runs a program without a shell, waits until it ends, and gives its exit code and output in one object. Give the full path. **`true` means that the program ran, not that it worked:** look at `TimedOut`, then at `ExitCode`. **Has limits.** |
+| [`RunFlat`](docs/commandlineutils/Documentation/Run.md#run-runflat) | fileName [arguments = null] [workingDirectory = null] [timeoutMs = -1] [environmentVariablesText = null] [outputEncodingName = null] | exitCode, standardOutput, standardError, timedOut, outputTruncated | The same, with a separate output for each value, and text in place of objects. **`true` means that the program ran, not that it worked:** look at `timedOut`, then at `exitCode`. **Has limits.** |
+| [`RunShellCommand`](docs/commandlineutils/Documentation/Run.md#runshellcommand-runshellcommandflat) | command [allowedPrograms = null] [workingDirectory = null] [timeoutMs = -1] [environmentVariables = null] [outputEncoding = null] | result | Runs a command through cmd.exe and waits until it ends. For pipes, redirection, shell built-ins and batch files. **Never pass text from outside into it:** use `Run`. **`true` means that the command ran, not that it worked:** look at `TimedOut`, then at `ExitCode`. **Has limits.** |
+| [`RunShellCommandFlat`](docs/commandlineutils/Documentation/Run.md#runshellcommand-runshellcommandflat) | command [allowedProgramsCsv = null] [workingDirectory = null] [timeoutMs = -1] [environmentVariablesText = null] [outputEncodingName = null] | exitCode, standardOutput, standardError, timedOut, outputTruncated | The same, with a separate output for each value, and text in place of objects. **Never pass text from outside into it:** use `RunFlat`. **`true` means that the command ran, not that it worked:** look at `timedOut`, then at `exitCode`. **Has limits.** |
+
+### CommandLineUtils: Elevated
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`RunElevated`](docs/commandlineutils/Documentation/Elevated.md#runelevated) | fileName [arguments = null] [workingDirectory = null] [timeoutMs = -1] | exitCode, timedOut | Runs a program with admin rights and waits until it ends. Windows can ask the user for consent first. It cannot give the output. **`true` means that the program ran, not that it worked:** look at `timedOut`, then at `exitCode`. **`true` can have text in `message`:** after a timeout, if your program has no admin rights itself, the processes that the program started keep running with admin rights. **The arguments of a batch file are not checked.** **Has limits.** |
+
+### CommandLineUtils: Fire and Forget
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`StartFireAndForget`](docs/commandlineutils/Documentation/FireAndForget.md#startfireandforget-startfireandforgetwithenvironment) | fileName [arguments = null] [workingDirectory = null] [environmentVariables = null] | processId | Starts a program and does not wait for it. Give the full path. **`true` means only that the program was started:** you cannot check on it afterwards. **Has limits.** |
+| [`StartFireAndForgetWithEnvironment`](docs/commandlineutils/Documentation/FireAndForget.md#startfireandforget-startfireandforgetwithenvironment) | fileName [arguments = null] [workingDirectory = null] [environmentVariablesText = null] | processId | The same, with the environment variables as text. **`true` means only that the program was started:** you cannot check on it afterwards. **Has limits.** |
 
 ## DataContractUtils
 
-Pega Robot Studio-ready component that provides an instance-local, typed, named data contract for phased RPA workflows: definitions are initialized and sealed before runtime updates can occur.
+Provides an instance-local, typed, named data contract for phased RPA workflows: definitions are initialized and sealed before runtime updates can occur.
 
 **Namespace:** `DataContractAutomation` | **Assembly:** `DataContractAutomation`
 
-### Properties
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/datacontractutils/README.md) · [Examples and limits](docs/datacontractutils/Documentation/README.md)
 
-| Property | Type | Description |
-|---|---|---|
-| `CaseSensitiveNames` | `bool` | Whether names use case-sensitive comparison. |
-| `InitialItemsFilePath` | `string` | Definition-file path used by `Initialize`. |
-| `InitialItemsJson` | `string` | Embedded typed definitions used by `Initialize`. |
-| `InitializationSource` | `DataContractInitializationSource` | Source used by `Initialize`. |
-| `MaximumItems` | `int` | Maximum number of definitions allowed. |
-| `SealAfterInitialization` | `bool` | Whether `Initialize` automatically seals the schema. |
+**While an initialization is open, the contract is not ready.** The methods under Set, Get, Reset and Validation, and `Contains` and `GetSnapshotJson`, then return `false`, also for a contract that was ready before.
 
-### Methods
+**Jump to:** [Properties](#datacontractutils-properties) · [Initialization](#datacontractutils-initialization) · [Set](#datacontractutils-set) · [Get](#datacontractutils-get) · [Query](#datacontractutils-query) · [Reset](#datacontractutils-reset) · [Validation](#datacontractutils-validation)
 
-| Method | Signature | Description |
-|---|---|---|
-| `BeginInitialization` | `bool BeginInitialization(bool clearExisting, out string message)` | Starts an atomic programmatic initialization transaction. Never throws. |
-| `CancelInitialization` | `bool CancelInitialization(out int discardedCount, out string message)` | Discards staged initialization without changing the active contract. Never throws. |
-| `CompleteInitialization` | `bool CompleteInitialization(out int itemCount, out string message)` | Atomically publishes staged definitions and seals the contract. Never throws. |
-| `Contains` | `bool Contains(string name, out bool exists, out string message)` | Checks whether an item is defined. Never throws. |
-| `GetSnapshotJson` | `bool GetSnapshotJson(out string snapshotJson, out string message)` | Returns a redacted typed JSON snapshot of definitions and values. Never throws. |
-| `GetState` | `bool GetState(out DataContractState dataContractState, out int itemCount, out string message)` | Returns lifecycle state and item count. Never throws. |
-| `Initialize` | `bool Initialize(out int loadedCount, out string message)` | Initializes atomically from the configured design-time source. Never throws. |
-| `LoadDataTable` | `bool LoadDataTable(DataTable table, DataContractConflictPolicy conflictPolicy, out int addedCount, out int replacedCount, out int skippedCount, out string message)` | Loads Name, Type, Value, MustHaveValue, ReadOnly, WriteOnce, and Sensitive definition columns. Never throws. |
-| `LoadDataTableMapped` | `bool LoadDataTableMapped(DataTable table, string nameColumn, string typeColumn, string valueColumn, string mustHaveValueColumn, string readOnlyColumn, string writeOnceColumn, string sensitiveColumn, DataContractConflictPolicy conflictPolicy, out int addedCount, out int replacedCount, out int skippedCount, out string message)` | Loads definitions from explicitly mapped DataTable columns. Never throws. |
-| `LoadJsonObject` | `bool LoadJsonObject(string jsonObject, DataContractConflictPolicy conflictPolicy, out int addedCount, out int replacedCount, out int skippedCount, out string message)` | Loads inferred definitions from a flat JSON object into staging. Never throws. |
-| `LoadTypedJson` | `bool LoadTypedJson(string typedJson, DataContractConflictPolicy conflictPolicy, out int addedCount, out int replacedCount, out int skippedCount, out string message)` | Loads typed definitions from JSON into staging. Never throws. |
-| `PopulateInitialItemsJsonTemplate` | `bool PopulateInitialItemsJsonTemplate(out string message)` | Populates `InitialItemsJson` with an editable one-row definition template. Never throws. |
-| `ResetValues` | `bool ResetValues(out int resetCount, out string message)` | Restores mutable entries to declared defaults. Never throws. |
-| `SetBoolean` | `bool SetBoolean(string name, bool value, out string message)` | Updates an existing Boolean entry. Never throws. |
-| `SetDateTime` | `bool SetDateTime(string name, DateTime value, out string message)` | Updates an existing DateTime entry. Never throws. |
-| `SetDecimal` | `bool SetDecimal(string name, decimal value, out string message)` | Updates an existing Decimal entry. Never throws. |
-| `SetDouble` | `bool SetDouble(string name, double value, out string message)` | Updates an existing Double entry. Never throws. |
-| `SetFromDataRow` | `bool SetFromDataRow(DataTable table, int rowIndex, DataContractUnknownNamePolicy unknownNamePolicy, out int updatedCount, out int skippedCount, out string message)` | Atomically maps one DataTable row's column names to existing items. Never throws. |
-| `SetFromJsonObject` | `bool SetFromJsonObject(string valuesJson, DataContractUnknownNamePolicy unknownNamePolicy, out int updatedCount, out int skippedCount, out string message)` | Atomically updates existing entries from a flat JSON object. Never throws. |
-| `SetInt32` | `bool SetInt32(string name, int value, out string message)` | Updates an existing Int32 entry. Never throws. |
-| `SetInt64` | `bool SetInt64(string name, long value, out string message)` | Updates an existing Int64 entry. Never throws. |
-| `SetJson` | `bool SetJson(string name, string valueJson, out string message)` | Updates an existing Json entry after validation. Never throws. |
-| `SetNull` | `bool SetNull(string name, out string message)` | Sets an existing item to null. Never throws. |
-| `SetString` | `bool SetString(string name, string value, out string message)` | Updates an existing string entry. Never throws. |
-| `SetTypedValue` | `bool SetTypedValue(string name, DataContractValueType valueType, string value, out string message)` | Defines or updates a typed value during initialization. Never throws. |
-| `SetValue` | `bool SetValue(string name, string value, out string message)` | Updates an existing entry from its invariant string representation. Never throws. |
-| `TryGetBoolean` | `bool TryGetBoolean(string name, out bool found, out bool value, out string message)` | Gets a Boolean item. Never throws. |
-| `TryGetDateTime` | `bool TryGetDateTime(string name, out bool found, out DateTime value, out string message)` | Gets a DateTime item. Never throws. |
-| `TryGetDecimal` | `bool TryGetDecimal(string name, out bool found, out decimal value, out string message)` | Gets a Decimal item. Never throws. |
-| `TryGetDouble` | `bool TryGetDouble(string name, out bool found, out double value, out string message)` | Gets a Double item. Never throws. |
-| `TryGetInt32` | `bool TryGetInt32(string name, out bool found, out int value, out string message)` | Gets an Int32 item. Never throws. |
-| `TryGetInt64` | `bool TryGetInt64(string name, out bool found, out long value, out string message)` | Gets an Int64 item. Never throws. |
-| `TryGetJson` | `bool TryGetJson(string name, out bool found, out string valueJson, out string message)` | Gets a Json item. Never throws. |
-| `TryGetString` | `bool TryGetString(string name, out bool found, out string value, out string message)` | Gets a String item. Never throws. |
-| `TryGetValue` | `bool TryGetValue(string name, out bool found, out DataContractValueType valueType, out string value, out string message)` | Gets an existing value and its declared type as invariant text. Never throws. |
-| `ValidateRequiredValuesPresent` | `bool ValidateRequiredValuesPresent(out bool ready, out int missingCount, out string missingNamesJson, out string message)` | Reports must-have-value items whose values are null or empty strings. Never throws. |
+### DataContractUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`MaximumItems`](docs/datacontractutils/Documentation/Properties.md#maximumitems) | number | can be set | The largest number of items: 1 to 1,000,000, 10,000 when not set. **Can throw:** setting it after initialization has started or after `Dispose`, or to a number outside the range, stops the automation. Set it before `Initialize`. **Has limits.** |
+| [`CaseSensitiveNames`](docs/datacontractutils/Documentation/Properties.md#casesensitivenames) | true/false | can be set | Tells if `Total` and `total` are two different items. `false` when not set. **Can throw:** setting it after initialization has started or after `Dispose` stops the automation. Set it before `Initialize`. **Has limits.** |
+| [`InitialItemsJson`](docs/datacontractutils/Documentation/Properties.md#initializationsource-initialitemsjson-initialitemsfilepath) | text | can be set | The definitions as JSON text, for `Initialize`. **Can throw:** setting it after initialization has started or after `Dispose` stops the automation. Set it before `Initialize`. **Has limits.** |
+| [`InitialItemsFilePath`](docs/datacontractutils/Documentation/Properties.md#initializationsource-initialitemsjson-initialitemsfilepath) | text | can be set | The path of a JSON file with the definitions, for `Initialize`. Use only a path that you trust. **Can throw:** setting it after initialization has started or after `Dispose` stops the automation. Set it before `Initialize`. **Has limits.** |
+| [`InitializationSource`](docs/datacontractutils/Documentation/Properties.md#initializationsource-initialitemsjson-initialitemsfilepath) | `DataContractInitializationSource` | can be set | Where `Initialize` finds the definitions: `None`, `DesignTimeJson` or `JsonFile`. **Can throw:** setting it after initialization has started or after `Dispose`, or to a value that is not in the enum, stops the automation. Set it before `Initialize`. **Has limits.** |
+| [`MaximumInputCharacters`](docs/datacontractutils/Documentation/Properties.md#maximuminputcharacters) | number | can be set | The longest text, in characters, that is parsed: JSON, the definition file, and the text of a value that is not a `String`. 10,000,000 when not set or `0`; a negative number means no limit. It can change at any time. **Has limits.** |
+| [`SealAfterInitialization`](docs/datacontractutils/Documentation/Properties.md#sealafterinitialization) | true/false | can be set | Tells if `Initialize` makes the contract ready immediately. `true` when not set. **Can throw:** setting it after initialization has started or after `Dispose` stops the automation. Set it before `Initialize`. **Has limits.** |
+
+### DataContractUtils: Initialization
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Initialize`](docs/datacontractutils/Documentation/Initialization.md#initialize) | – | loadedCount | Loads the definitions from the JSON text or the file in the properties, and makes the contract ready. It works only one time. **Has limits.** |
+| [`BeginInitialization`](docs/datacontractutils/Documentation/Initialization.md#begininitialization) | clearExisting | – | Opens an initialization, with no items or with a copy of the active ones. **From then on the contract is not ready**, until you complete or cancel it. **Has limits.** |
+| [`SetTypedValue`](docs/datacontractutils/Documentation/Initialization.md#settypedvalue) | name, valueType, value | – | Defines one item with its type and value, while an initialization is open. **Has limits.** |
+| [`LoadTypedJson`](docs/datacontractutils/Documentation/Initialization.md#loadtypedjson) | typedJson, conflictPolicy | addedCount, replacedCount, skippedCount | Defines items from JSON with the name, type and flags of each one. All or nothing. **Has limits.** |
+| [`LoadJsonObject`](docs/datacontractutils/Documentation/Initialization.md#loadjsonobject) | jsonObject, conflictPolicy | addedCount, replacedCount, skippedCount | Defines items from a JSON object, and finds the types from the values. All or nothing. **Has limits.** |
+| [`LoadDataTable`](docs/datacontractutils/Documentation/Initialization.md#loaddatatable-loaddatatablemapped) | table, conflictPolicy | addedCount, replacedCount, skippedCount | Defines one item for each row of a table with the columns Name, Type and Value, and optional flag columns. A misspelled flag column is ignored. **Has limits.** |
+| [`LoadDataTableMapped`](docs/datacontractutils/Documentation/Initialization.md#loaddatatable-loaddatatablemapped) | table, nameColumn, typeColumn, valueColumn, mustHaveValueColumn, readOnlyColumn, writeOnceColumn, sensitiveColumn, conflictPolicy | addedCount, replacedCount, skippedCount | The same for a table with other column names. A flag column that you name must exist. **Has limits.** |
+| [`CompleteInitialization`](docs/datacontractutils/Documentation/Initialization.md#completeinitialization) | – | itemCount | Makes the new items active, all at the same time, and makes the contract ready. **Has limits.** |
+| [`CancelInitialization`](docs/datacontractutils/Documentation/Initialization.md#cancelinitialization) | – | discardedCount | Discards the new items, and goes back to the last active contract. **Has limits.** |
+| [`PopulateInitialItemsJsonTemplate`](docs/datacontractutils/Documentation/Initialization.md#populateinitialitemsjsontemplate) | – | – | Fills `InitialItemsJson` with one row to edit, and selects `DesignTimeJson`. It replaces what is there. For design time. **Has limits.** |
+
+### DataContractUtils: Set
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetValue`](docs/datacontractutils/Documentation/Set.md#setvalue) | name, value | – | Sets an item of any type from text. The text must fit the type of the item. **Has limits.** |
+| [`SetString`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets a `String` item. **Has limits.** |
+| [`SetBoolean`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets a `Boolean` item. **Has limits.** |
+| [`SetInt32`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets an `Int32` item. **Has limits.** |
+| [`SetInt64`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets an `Int64` item. **Has limits.** |
+| [`SetDecimal`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets a `Decimal` item. **Has limits.** |
+| [`SetDouble`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets a `Double` item. The number must be finite. **Has limits.** |
+| [`SetDateTime`](docs/datacontractutils/Documentation/Set.md#setstring-setboolean-setint32-setint64-setdecimal-setdouble-setdatetime) | name, value | – | Sets a `DateTime` item. **Has limits.** |
+| [`SetJson`](docs/datacontractutils/Documentation/Set.md#setjson) | name, valueJson | – | Checks JSON text, and stores it in a `Json` item. **Has limits.** |
+| [`SetNull`](docs/datacontractutils/Documentation/Set.md#setnull) | name | – | Removes the value of an item. The item keeps its type. **Has limits.** |
+| [`SetFromJsonObject`](docs/datacontractutils/Documentation/Set.md#setfromjsonobject) | valuesJson, unknownNamePolicy | updatedCount, skippedCount | Sets several items from one JSON object. All or nothing. **Has limits.** |
+| [`SetFromDataRow`](docs/datacontractutils/Documentation/Set.md#setfromdatarow) | table, rowIndex, unknownNamePolicy | updatedCount, skippedCount | Sets several items from one row of a table, by the names of the columns. All or nothing. **Has limits.** |
+
+### DataContractUtils: Get
+
+A missing name is a normal result: `true`, with `found` = `false`. The getters return sensitive values as they are: do not write them to a log.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetValue`](docs/datacontractutils/Documentation/Get.md#trygetvalue) | name | found, valueType, value | Reads an item of any type as text, and tells its type. **Has limits.** |
+| [`TryGetString`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads a `String` item. **Has limits.** |
+| [`TryGetBoolean`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads a `Boolean` item. `false` when it has no value. **Has limits.** |
+| [`TryGetInt32`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads an `Int32` item. 0 when it has no value. **Has limits.** |
+| [`TryGetInt64`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads an `Int64` item. 0 when it has no value. **Has limits.** |
+| [`TryGetDecimal`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads a `Decimal` item. 0 when it has no value. **Has limits.** |
+| [`TryGetDouble`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads a `Double` item. 0 when it has no value. **Has limits.** |
+| [`TryGetDateTime`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, value | Reads a `DateTime` item. The earliest date when it has no value. **Has limits.** |
+| [`TryGetJson`](docs/datacontractutils/Documentation/Get.md#trygetstring-trygetboolean-trygetint32-trygetint64-trygetdecimal-trygetdouble-trygetdatetime-trygetjson) | name | found, valueJson | Reads a `Json` item as JSON text. **Has limits.** |
+
+### DataContractUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Contains`](docs/datacontractutils/Documentation/Query.md#contains) | name | exists | Tells if an item is defined. **Has limits.** |
+| [`GetState`](docs/datacontractutils/Documentation/Query.md#getstate) | – | dataContractState, itemCount | Tells in which phase the contract is, and how many active items it has. It works also while an initialization is open. **Has limits.** |
+| [`GetSnapshotJson`](docs/datacontractutils/Documentation/Query.md#getsnapshotjson) | – | snapshotJson | Gives all items with types, flags and values as JSON, for diagnosis. Only the values of items with the flag `sensitive` are hidden. **Has limits.** |
+
+### DataContractUtils: Reset
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ResetValues`](docs/datacontractutils/Documentation/Reset.md#resetvalues) | – | resetCount | Gives every item that is not read-only its default value again. Write-once items can then be set again. **Has limits.** |
+
+### DataContractUtils: Validation
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ValidateRequiredValuesPresent`](docs/datacontractutils/Documentation/Validation.md#validaterequiredvaluespresent) | – | ready, missingCount, missingNamesJson | Checks if every item with the flag `mustHaveValue` has a value. **`true` means only that the check ran, also when values are missing:** the answer is in `ready`. **Has limits.** |
 
 ## DialogUtils
 
-Pega Robot Studio-ready component that finds native dialogs (message boxes, common dialogs), dismisses them by button text or control ID via `BM_CLICK` — no cursor movement required, and it works even if the dialog is behind other windows. It also fills dialogs in (text boxes, check boxes, radio buttons, drop-downs, and Open/Save As file dialogs); those were verified with the dialog in front, not behind other windows.
+Finds and dismisses native dialogs (message boxes, common dialogs) by button text or control ID via `BM_CLICK` — no cursor movement required, and it works even if the dialog is behind other windows. It also fills dialogs in: text boxes, check boxes, radio buttons, drop-downs, and Open/Save As file dialogs; those were verified with the dialog in front, not behind other windows.
 
 **Namespace:** `DialogAutomation` | **Assembly:** `DialogAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/dialogutils/README.md) · [Examples and limits](docs/dialogutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `CanDismissDialog` | `bool CanDismissDialog(IntPtr hDialog)` | Checks whether a dialog has at least one native `Button` control that the click methods can target. |
-| `ClickButton` | `bool ClickButton(IntPtr hButton, int waitForEnabledMs = 500, int pollIntervalMs = 25)` | Invokes a button by sending it `BM_CLICK` (no cursor movement), after briefly polling for it to become enabled. |
-| `ClickDialogButtonById` | `bool ClickDialogButtonById(IntPtr hDialog, int controlId, out bool wasEnabled, int waitForEnabledMs = 500, int pollIntervalMs = 25)` | Invokes a button by its control ID (`GetDlgItem`). |
-| `ClickDialogButtonByText` | `bool ClickDialogButtonByText(IntPtr hDialog, string buttonText, out bool wasEnabled, out string message, bool exactMatch = true, int waitForEnabledMs = 500, int pollIntervalMs = 25)` | Finds a button on a dialog by its visible text and invokes it once. |
-| `FindAllDialogs` | `List<IntPtr> FindAllDialogs(string titlePattern, bool exactMatch = true, int processId = 0)` | Finds every visible top-level window whose title matches a pattern, returning all matches instead of just the first. Never throws. |
-| `FindButtonById` | `bool FindButtonById(IntPtr hDialog, out IntPtr hButton, int controlId)` | Finds a control on a dialog by its control ID (`GetDlgItem`). Never throws. |
-| `FindButtonByText` | `bool FindButtonByText(IntPtr hDialog, out IntPtr hButton, string buttonText, bool exactMatch = true)` | Finds a button on a dialog by its visible text (case-insensitive). Never throws. |
-| `FindDialog` | `bool FindDialog(string titlePattern, out IntPtr hDialog, out bool canDismiss, bool exactMatch, int processId = 0)` | Finds a top-level dialog window by its title, and reports whether it has a native `Button` control that can be clicked. Never throws. |
-| `GetControlText` | `string GetControlText(IntPtr hControl)` | Gets any control's text (buttons, labels, edit fields, drop-downs, and title bars), including controls in another process. |
-| `GetDialogText` | `string GetDialogText(IntPtr hDialog)` | Gets a dialog's message body: the text of the first non-empty `Static` child control. |
-| `HighlightControl` | `bool HighlightControl(IntPtr hControl, System.Drawing.Color color, int flashes = 3, int flashMs = 200, int lineWidth = 3)` | Flashes an inverting rectangle around a control to visually confirm which on-screen control a handle corresponds to. Never throws. |
-| `ListDialogControls` | `List<DialogControlInfo> ListDialogControls(IntPtr hDialog)` | Lists every control on a dialog — including nested controls — with its ID, text, and window class. Password edit boxes are listed without their text (`IsPassword` is true). |
-| `SelectComboItem` | `bool SelectComboItem(IntPtr hCombo, string itemText, out string message, bool exactMatch = true)` | Selects a drop-down item by its text (exact, or first containing) and notifies the dialog. When nothing matches, the message lists the items. Never throws. |
-| `SelectFileDialogFileType` | `bool SelectFileDialogFileType(IntPtr hDialog, string fileTypeText, out string message, bool exactMatch = true)` | Chooses an entry in an Open/Save As dialog's file-type list (for example CSV (*.csv), or *.csv with exactMatch false). Never throws. |
-| `SetControlChecked` | `bool SetControlChecked(IntPtr hControl, bool isChecked, out string message)` | Checks/unchecks a check box or selects a radio button, clicking only if needed, and confirms the result. Never throws. |
-| `SetControlText` | `bool SetControlText(IntPtr hControl, string text, out string message)` | Sets a control's text (a text box, or the editable part of a drop-down) and reads it back to confirm. The text is never included in a failure message. Never throws. |
-| `SetFileDialogPath` | `bool SetFileDialogPath(IntPtr hDialog, string path, out string message)` | Types a path into an Open/Save As dialog's File name box without confirming it. Never throws. |
-| `SubmitFileDialog` | `bool SubmitFileDialog(IntPtr hDialog, string path, out string message, int closeTimeoutMs = 5000)` | Types the path, clicks Open/Save, and waits for the dialog to close; false with a message if it stays open (an overwrite confirmation or a file-not-found box). Never throws. |
-| `TryGetControlCheckState` | `bool TryGetControlCheckState(IntPtr hControl, out ControlCheckState state, out string message)` | Reports whether a check box or radio button is checked. Never throws. |
-| `WaitForDialog` | `bool WaitForDialog(string titlePattern, int timeoutMs, int pollIntervalMs, out IntPtr hWnd, bool exactMatch, int processId = 0)` | Polls for a visible top-level dialog matching a title pattern until it appears or the timeout elapses. |
-| `WaitForDialogToClose` | `bool WaitForDialogToClose(IntPtr hWnd, int timeoutMs, int pollIntervalMs)` | Polls until a dialog handle is no longer valid (the dialog closed), or the timeout elapses. |
+13 of the 21 methods have **no message**: their row says what they return. The ones that set something confirm by reading the control back, so `true` is stronger than "a message was sent".
+
+**Any program can show a window with the title that you look for.** Pass `processId` where the method has it, and read the limits before you put a password or other private text in a dialog, or click a button that matters.
+
+**Jump to:** [Find & Click](#dialogutils-find--click) · [Read Text](#dialogutils-read-text) · [Set Values](#dialogutils-set-values) · [File Dialogs](#dialogutils-file-dialogs) · [Discover & Highlight](#dialogutils-discover--highlight) · [Wait-for-Dialog Polling](#dialogutils-wait-for-dialog-polling)
+
+### DialogUtils: Find & Click
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`FindDialog`](docs/dialogutils/Documentation/FindAndClick.md#finddialog-findalldialogs) | titlePattern, exactMatch [processId = 0] | hDialog, canDismiss, returns `true` when found, **no message** | Finds the first visible top-level dialog whose title matches, and says whether it has a native `Button` that the click methods can target. Hidden windows are skipped. **Has limits.** |
+| [`FindAllDialogs`](docs/dialogutils/Documentation/FindAndClick.md#finddialog-findalldialogs) | titlePattern [exactMatch = true] [processId = 0] | returns every matching handle, **no message** | The same matching as `FindDialog`, for every match: use it when more than one window could match. **Has limits.** |
+| [`CanDismissDialog`](docs/dialogutils/Documentation/FindAndClick.md#candismissdialog) | hDialog | returns `true` when it has a native `Button`, **no message** | Tells whether a dialog has at least one native `Button` control that the click methods can target. |
+| [`FindButtonByText`](docs/dialogutils/Documentation/FindAndClick.md#findbuttonbytext) | hDialog, buttonText [exactMatch = true] | hButton, returns `true` when found, **no message** | Finds a control of the class `Button` by its visible text, ignoring case and the `&` access-key mnemonic. **Has limits.** |
+| [`FindButtonById`](docs/dialogutils/Documentation/FindAndClick.md#findbuttonbyid) | hDialog, controlId | hButton, returns `true` when found, **no message** | Finds a direct child by its control ID. **Finds any control with this ID, not only buttons.** |
+| [`ClickButton`](docs/dialogutils/Documentation/FindAndClick.md#clickbutton) | hButton [waitForEnabledMs = 500] [pollIntervalMs = 25] | returns `true` when the click was sent, **no message** | Invokes a button by sending it `BM_CLICK`, after it and its dialog became enabled. **`true` means that the click was sent, not that the program reacted.** **Has limits.** |
+| [`ClickDialogButtonById`](docs/dialogutils/Documentation/FindAndClick.md#clickdialogbuttonbyid) | hDialog, controlId [waitForEnabledMs = 500] [pollIntervalMs = 25] | wasEnabled, returns `true` when found, **no message** | Invokes a button by its control ID. **`true` means found: `wasEnabled` says if it was clicked.** **Has limits.** |
+| [`ClickDialogButtonByText`](docs/dialogutils/Documentation/FindAndClick.md#clickdialogbuttonbytext) | hDialog, buttonText [exactMatch = true] [waitForEnabledMs = 500] [pollIntervalMs = 25] | wasEnabled | Finds a button by its visible text and invokes it once: a push button goes before a check box or radio button, and a group box last. **`true` means found: `wasEnabled` says if it was clicked.** **Has limits.** |
+
+### DialogUtils: Read Text
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetDialogText`](docs/dialogutils/Documentation/ReadText.md#getdialogtext) | hDialog | returns the message text, or empty, **no message** | Gets a dialog's message body: the text of the first non-empty `Static` child control. **Has limits.** |
+| [`GetControlText`](docs/dialogutils/Documentation/ReadText.md#getcontroltext) | hControl | returns the text of the control, **no message** | Gets any control's text — buttons, labels, edit fields, drop-downs, title bars — also in another program. **Has limits.** |
+
+### DialogUtils: Set Values
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetControlText`](docs/dialogutils/Documentation/SetValues.md#setcontroltext) | hControl, text | – | Sets a control's text (a text box, or the editable part of a drop-down) and reads it back to confirm. **For a standard password box of another program, only the length is checked.** **Has limits.** |
+| [`TryGetControlCheckState`](docs/dialogutils/Documentation/SetValues.md#trygetcontrolcheckstate) | hControl | state | Reports whether a check box or radio button is checked. **Has limits.** |
+| [`SetControlChecked`](docs/dialogutils/Documentation/SetValues.md#setcontrolchecked) | hControl, isChecked | – | Checks or unchecks a check box, or selects a radio button, clicking only if needed, and confirms the result. **Has limits.** |
+| [`SelectComboItem`](docs/dialogutils/Documentation/SetValues.md#selectcomboitem) | hCombo, itemText [exactMatch = true] | – | Selects a drop-down item by its text and tells the dialog. When nothing matches, `message` lists the items. **Has limits.** |
+
+### DialogUtils: File Dialogs
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetFileDialogPath`](docs/dialogutils/Documentation/FileDialogs.md#setfiledialogpath) | hDialog, path | – | Types a path into an Open/Save As dialog's File name box without confirming it. **Has limits.** |
+| [`SelectFileDialogFileType`](docs/dialogutils/Documentation/FileDialogs.md#selectfiledialogfiletype) | hDialog, fileTypeText [exactMatch = true] | – | Chooses an entry in the dialog's file-type list, and tells the dialog. **Has limits.** |
+| [`SubmitFileDialog`](docs/dialogutils/Documentation/FileDialogs.md#submitfiledialog) | hDialog, path [closeTimeoutMs = 5000] | – | Types the path, clicks Open/Save, and waits for the dialog to close. **`true` means that the dialog closed, not that a file was saved.** **Has limits.** |
+
+### DialogUtils: Discover & Highlight
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ListDialogControls`](docs/dialogutils/Documentation/ReadText.md#listdialogcontrols) | hDialog | returns the controls as a list, **no message** | Lists every control on a dialog — including nested controls — with its ID, text and window class. Password boxes are listed without their text. **Has limits.** |
+| [`HighlightControl`](docs/dialogutils/Documentation/ReadText.md#highlightcontrol) | hControl, color [flashes = 3] [flashMs = 200] [lineWidth = 3] | returns `true` when it was highlighted, **no message** | Flashes an inverting rectangle around a control, and blocks the calling thread for that time. **Has limits.** |
+
+### DialogUtils: Wait-for-Dialog Polling
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForDialog`](docs/dialogutils/Documentation/WaitForDialog.md#waitfordialog) | titlePattern, timeoutMs, pollIntervalMs, exactMatch [processId = 0] | hWnd, returns `true` when it appeared in time, **no message** | Looks again and again for a visible top-level dialog whose title matches, until it appears or the time is over. **Has limits.** |
+| [`WaitForDialogToClose`](docs/dialogutils/Documentation/WaitForDialog.md#waitfordialogtoclose) | hWnd, timeoutMs, pollIntervalMs | returns `true` when the dialog closed in time, **no message** | Looks again and again until a dialog handle is no longer valid, or the time is over. **Has limits.** |
 
 ## EventLogUtils
 
-Reads, queries, waits for, writes, and exports/imports Windows Event Log entries on the local machine.
+Reads, waits for, writes and exports entries of the Windows Event Log on this computer. It is not for window messages and input events: that is `WinEventUtils`.
 
 **Namespace:** `EventLogAutomation` | **Assembly:** `EventLogAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/eventlogutils/README.md) · [Examples and limits](docs/eventlogutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `CountMatchingEntries` | `bool CountMatchingEntries(string logName, string sourceFilter, string levelFilter, int eventIdFilter, string messageContains, string sinceIso8601, out int count, out string message)` | Counts entries in a log matching the given filters; materializes every match before counting. |
-| `CreateEventSource` | `bool CreateEventSource(string sourceName, string logName, out bool alreadyExisted, out string message)` | Registers a new event source, creating the log if needed. Requires administrator rights. |
-| `CreateEventSourceSimple` | `bool CreateEventSourceSimple(string sourceName, string logName, out string message)` | Same as `CreateEventSource`, without the `alreadyExisted` output. |
-| `DoesLogExist` | `bool DoesLogExist(string logName, out bool querySucceeded, out string message)` | Same as `DoesLogExistSimple`, plus a `querySucceeded` output separating query success from log existence. |
-| `DoesLogExistSimple` | `bool DoesLogExistSimple(string logName, out string message)` | Returns True if a log with the given name exists on the local machine. |
-| `DoesSourceExist` | `bool DoesSourceExist(string sourceName, out bool querySucceeded, out string message)` | Same as `DoesSourceExistSimple`, plus a `querySucceeded` output. |
-| `DoesSourceExistSimple` | `bool DoesSourceExistSimple(string sourceName, out string message)` | Returns True if an event source with the given name is registered on the local machine. |
-| `DumpRecentEntriesJson` | `bool DumpRecentEntriesJson(string logName, int count, out string json, out string message)` | Gets the last N entries from a log, unfiltered, as a JSON array. |
-| `ExportFilteredLog` | `bool ExportFilteredLog(string logName, string xpath, string exportFilePath, out string message)` | Exports entries matching an XPath filter from a live log to a `.evtx` file. |
-| `ListLogNames` | `List<string> ListLogNames()` | Gets the names of every event log on the local machine; empty list on failure. |
-| `ListLogNamesDelimited` | `string ListLogNamesDelimited(string delimiter = ",")` | Same as `ListLogNames`, joined into a single delimited string. |
-| `QueryByXPath` | `bool QueryByXPath(string logName, string xpath, int maxCount, out string json, out string message)` | Queries a live log with a raw XPath expression for filters the scalar helpers can't express; returns matches as a JSON array, newest first. |
-| `QueryExportedLog` | `bool QueryExportedLog(string evtxFilePath, string xpath, int maxCount, out string json, out string message)` | Queries a previously exported `.evtx` file with a raw XPath filter; returns matches as a JSON array. |
-| `QueryRecentEntriesJson` | `bool QueryRecentEntriesJson(string logName, string sourceFilter, string levelFilter, int eventIdFilter, string messageContains, string sinceIso8601, int maxCount, out string json, out string message)` | Queries a log with scalar filters and returns matches as a JSON array, newest first; the main bulk-read method. |
-| `TryGetLogNameForSource` | `bool TryGetLogNameForSource(string sourceName, out string logName, out string message)` | Finds which log a registered event source currently writes to. |
-| `TryGetMostRecentEntry` | `bool TryGetMostRecentEntry(string logName, string sourceFilter, string levelFilter, int eventIdFilter, string messageContains, string sinceIso8601, out string timeCreatedIso8601, out int eventId, out string level, out string source, out string entryMessage, out string message)` | Finds the single most recent entry in a log matching the given filters. |
-| `WaitForEntry` | `bool WaitForEntry(string logName, string sourceFilter, string levelFilter, int eventIdFilter, string messageContains, int timeoutMs, int pollIntervalMs, out bool timedOut, out string timeCreatedIso8601, out int eventId, out string entryMessage, out string message)` | Polls a log until a new entry matching the given filters appears, or the timeout elapses. |
-| `WaitForEntrySimple` | `bool WaitForEntrySimple(string logName, string sourceFilter, string levelFilter, int eventIdFilter, string messageContains, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForEntry`, without the `timedOut`/entry outputs. |
-| `WriteEntry` | `bool WriteEntry(string sourceName, string message, EventLogLevel level, int eventId, out string errorMessage)` | Writes an entry to the log the given source is already registered to. |
-| `WriteEntrySimple` | `bool WriteEntrySimple(string sourceName, string message, out string errorMessage)` | Same as `WriteEntry`, defaulting to `Informational` level and event id 0. |
+**`true` with text in `message` means that some entries could not be read or checked.** This is so for the Query and Wait methods and for `QueryExportedLog`.
+
+**A source name does not prove who wrote an entry:** another program can use the same name. Do not let it be the only check before an important step.
+
+The filters `sourceFilter`, `levelFilter`, `eventIdFilter`, `messageContains` and `sinceIso8601` work the same in each method: [How the filters work](docs/eventlogutils/Documentation/Query.md#how-the-filters-work).
+
+**Jump to:** [Discovery](#eventlogutils-discovery) · [Query](#eventlogutils-query) · [Write](#eventlogutils-write) · [Wait](#eventlogutils-wait) · [Export](#eventlogutils-export)
+
+### EventLogUtils: Discovery
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ListLogNames`](docs/eventlogutils/Documentation/Discovery.md#listlognames-listlognamesdelimited) | – | returns the names as a list, **no message** | Gives the names of all event logs of this computer. **An empty list always means a failure:** `TryListLogNames` says why. **Has limits.** |
+| [`ListLogNamesDelimited`](docs/eventlogutils/Documentation/Discovery.md#listlognames-listlognamesdelimited) | [delimiter = ","] | returns the names as one text, **no message** | The same as one text, for designers without a `List<string>` proxy. **An empty text always means a failure:** `TryListLogNames` says why. **Has limits.** |
+| [`TryListLogNames`](docs/eventlogutils/Documentation/Discovery.md#trylistlognames) | delimiter | logNames | Gives the names as one text, or `false` with the reason. An empty `delimiter` gives a comma. |
+| [`DoesLogExistSimple`](docs/eventlogutils/Documentation/Discovery.md#doeslogexistsimple-doeslogexist) | logName | – | Tells if a log exists: `true` means yes. **`false` has a `message` also when the check worked**, so it can mean "it is not there" or "could not check". **Has limits.** |
+| [`DoesLogExist`](docs/eventlogutils/Documentation/Discovery.md#doeslogexistsimple-doeslogexist) | logName | querySucceeded | The same. **After `false`, only `querySucceeded` tells "it is not there" (`true`) from "could not check" (`false`):** `message` has text for both. **Has limits.** |
+| [`DoesSourceExistSimple`](docs/eventlogutils/Documentation/Discovery.md#doessourceexistsimple-doessourceexist) | sourceName | – | Tells if an event source is registered: `true` means yes. **`false` has a `message` also when the check worked**, so it can mean "it is not there" or "could not check". **Has limits.** |
+| [`DoesSourceExist`](docs/eventlogutils/Documentation/Discovery.md#doessourceexistsimple-doessourceexist) | sourceName | querySucceeded | The same. **After `false`, only `querySucceeded` tells "it is not there" (`true`) from "could not check" (`false`):** `message` has text for both. Without administrator rights a missing source gives `querySucceeded` = `false`. **Has limits.** |
+| [`TryGetLogNameForSource`](docs/eventlogutils/Documentation/Discovery.md#trygetlognameforsource) | sourceName | logName | Finds the log that a registered source writes to. `false` means that the source is not registered, or that the answer is not known: `message` says which. **Has limits.** |
+| [`CreateEventSource`](docs/eventlogutils/Documentation/Discovery.md#createeventsource-createeventsourcesimple) | sourceName, logName | alreadyExisted | Registers a new event source, and creates the log if needed. Needs administrator rights. `true` also when the source was already registered to this log. A source cannot move to another log. **Has limits.** |
+| [`CreateEventSourceSimple`](docs/eventlogutils/Documentation/Discovery.md#createeventsource-createeventsourcesimple) | sourceName, logName | – | The same, without `alreadyExisted`. Needs administrator rights. **Has limits.** |
+
+### EventLogUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetMostRecentEntry`](docs/eventlogutils/Documentation/Query.md#trygetmostrecententry) | logName, sourceFilter, levelFilter, eventIdFilter, messageContains, sinceIso8601 | timeCreatedIso8601, eventId, level, source, entryMessage | Finds the newest entry that matches the filters. **`false` without a `message` means no match. `false` with a `message` means that the answer is not known.** `true` with text in `message`: newer entries could not be read or checked. **Has limits.** |
+| [`CountMatchingEntries`](docs/eventlogutils/Documentation/Query.md#countmatchingentries) | logName, sourceFilter, levelFilter, eventIdFilter, messageContains, sinceIso8601 | count | Counts the entries that match the filters. It reads every match. No match is `true` with `count` = 0. **`true` with text in `message`: some entries could not be read or checked, and are not in `count`.** **Has limits.** |
+| [`QueryByXPath`](docs/eventlogutils/Documentation/Query.md#querybyxpath) | logName, xpath, maxCount | json | Reads the entries that match an XPath filter as JSON, newest first. For what the other filters cannot do. No match is `true` with an empty array. **`true` with text in `message`: some entries could not be read, and are not in the JSON.** **Has limits.** |
+| [`QueryRecentEntriesJson`](docs/eventlogutils/Documentation/Query.md#queryrecententriesjson) | logName, sourceFilter, levelFilter, eventIdFilter, messageContains, sinceIso8601, maxCount | json | Reads the entries that match the filters as JSON, newest first. The main method to read more than one entry. No match is `true` with an empty array. **`true` with text in `message`: some entries could not be read or checked, and are not in the JSON.** **Has limits.** |
+| [`DumpRecentEntriesJson`](docs/eventlogutils/Documentation/Query.md#dumprecententriesjson) | logName, count | json | Reads the last entries of a log as JSON, without a filter, newest first. An empty log is `true` with an empty array. **`true` with text in `message`: some entries could not be read, and are not in the JSON.** **Has limits.** |
+
+### EventLogUtils: Write
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WriteEntry`](docs/eventlogutils/Documentation/Write.md#writeentry-writeentrysimple) | sourceName, message, level, eventId | errorMessage, returns `true` when the entry was written, **no message** | Writes an entry with a level and an event ID. The source must exist: see `CreateEventSource`. The input `message` is the text of the entry, and `errorMessage` has the reason of a failure. **`true` with text in `errorMessage`: written, but the text was cut or changed.** **Has limits.** |
+| [`WriteEntrySimple`](docs/eventlogutils/Documentation/Write.md#writeentry-writeentrysimple) | sourceName, message | errorMessage, returns `true` when the entry was written, **no message** | The same, with the level `Informational` and the event ID 0. `errorMessage` has the reason of a failure. **`true` with text in `errorMessage`: written, but the text was cut or changed.** **Has limits.** |
+
+### EventLogUtils: Wait
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForEntry`](docs/eventlogutils/Documentation/Wait.md#waitforentry-waitforentrysimple) | logName, sourceFilter, levelFilter, eventIdFilter, messageContains, timeoutMs, pollIntervalMs | timedOut, timeCreatedIso8601, eventId, entryMessage | Waits until a new entry matches the filters. Only entries that are written after the call started count. **`false` also when the time is over: `timedOut` tells that from an error.** `true` with text in `message`: some entries could not be read or checked. **Has limits.** |
+| [`WaitForEntrySimple`](docs/eventlogutils/Documentation/Wait.md#waitforentry-waitforentrysimple) | logName, sourceFilter, levelFilter, eventIdFilter, messageContains, timeoutMs, pollIntervalMs | – | The same, without `timedOut` and the entry. **`false` is a timeout or an error, and you cannot always tell which:** `message` can have text after a timeout too. `true` with text in `message`: some entries could not be read or checked. **Has limits.** |
+
+### EventLogUtils: Export
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ExportFilteredLog`](docs/eventlogutils/Documentation/Export.md#exportfilteredlog) | logName, xpath, exportFilePath | – | Saves the entries that match an XPath filter in a new `.evtx` file. An existing file is never replaced. The file can hold personal data and secrets. **Has limits.** |
+| [`QueryExportedLog`](docs/eventlogutils/Documentation/Export.md#queryexportedlog) | evtxFilePath, xpath, maxCount | json | Reads the entries of an exported `.evtx` file as JSON, **the oldest first**: `maxCount` = 100 gives the oldest 100. No match is `true` with an empty array. **`true` with text in `message`: some entries could not be read, and are not in the JSON.** **Has limits.** |
 
 ## FileWatchUtils
 
-Coordinates with files produced by other applications: waits for existence/deletion/change/stability/unlock, watches for filesystem events, atomically moves/replaces/claims files, hashes files, and reads file metadata.
+Works with files that other programs make: waits for them, watches folders, moves, replaces and claims files, compares them, and reads their data.
 
 **Namespace:** `FileWatchAutomation` | **Assembly:** `FileWatchAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/filewatchutils/README.md) · [Examples and limits](docs/filewatchutils/Documentation/README.md)
 
-| Method | Signature | Description |
+**A wait also returns `false` when the time is over.** `message` is then empty, and `timedOut` is `true` where the method has it.
+
+**Another program can change a file between a check and your next step.** Only `ClaimFile` is made to close that gap.
+
+**Jump to:** [Events](#filewatchutils-events) · [Wait — Existence & Change](#filewatchutils-wait--existence--change) · [Wait — Stability](#filewatchutils-wait--stability-flagship) · [Wait — Lock](#filewatchutils-wait--lock) · [Wait — Directory Pattern](#filewatchutils-wait--directory-pattern) · [Watch](#filewatchutils-watch) · [Watch - Background](#filewatchutils-watch---background-non-blocking) · [Actions](#filewatchutils-actions) · [Hash](#filewatchutils-hash) · [Metadata](#filewatchutils-metadata)
+
+### FileWatchUtils: Events
+
+Events come only while a watch of `StartWatching` runs, and **never on the thread that called it**.
+
+| Event | When | Data that it carries |
 |---|---|---|
-| `AreFilesIdenticalByHash` | `bool AreFilesIdenticalByHash(string pathA, string pathB, out bool identical, out string message)` | Returns True if two files have identical SHA-256 hashes. |
-| `AtomicMoveFile` | `bool AtomicMoveFile(string sourcePath, string destinationPath, bool overwrite, out string message)` | Moves a file to a new path, optionally overwriting an existing destination; atomic only on the same volume. |
-| `ClaimFile` | `bool ClaimFile(string sourcePath, string inProgressDirectoryPath, out string claimedPath, out string message)` | Claims a work file by copying it into an in-progress directory under a source-scoped exclusive lock, then deleting the source. Refuses a source that is a link. |
-| `ComputeFileHash` | `bool ComputeFileHash(string path, string algorithmName, out string hashHex, out string message)` | Computes a file's hash using the named algorithm (SHA256, SHA1, MD5, SHA384, SHA512), as a lowercase hex string. MD5 and SHA1 are for compatibility only, not for security decisions. |
-| `ComputeFileHashSha256` | `bool ComputeFileHashSha256(string path, out string hashHex, out string message)` | Computes the SHA-256 hash of a file's contents, as a lowercase hex string. |
-| `GetDirectoryListingJson` | `bool GetDirectoryListingJson(string directoryPath, string searchPattern, bool includeSubdirectories, out string json, out string message)` | Lists files in a directory matching a pattern as a JSON array of metadata. Lists at most 100,000 files (`MaxListingResults`): more returns False with the first 100,000. |
-| `GetFileMetadataJson` | `bool GetFileMetadataJson(string path, out string json, out string message)` | Gets a file or directory's metadata as a JSON object (includes `IsDirectory`/`Extension`). |
-| `IsFileLocked` | `bool IsFileLocked(string path, out bool querySucceeded, out string message)` | Same as `IsFileLockedSimple`, plus a `querySucceeded` output. |
-| `IsFileLockedSimple` | `bool IsFileLockedSimple(string path, out string message)` | Returns True if the file is currently locked (cannot be opened for exclusive read access). |
-| `IsWatching` | `bool IsWatching()` | Reports whether a background watch is currently running. |
-| `ReplaceFile` | `bool ReplaceFile(string sourcePath, string destinationPath, string backupPath, out string message)` | Replaces a destination file's contents with a source file's, optionally keeping a backup; requires the destination to already exist. |
-| `StartWatching` | `bool StartWatching(string directoryPath, string filter, bool includeSubdirectories, out string message)` | Starts watching a directory for filesystem changes in the background, without blocking. |
-| `StopWatching` | `bool StopWatching(out string message)` | Stops and disposes the background watcher started by `StartWatching`. |
-| `TryGetFileMetadata` | `bool TryGetFileMetadata(string path, out long sizeBytes, out string lastWriteUtcIso8601, out string createdUtcIso8601, out string message)` | Gets a file's size and timestamps as scalar outputs. |
-| `WaitForFileMatchingPattern` | `bool WaitForFileMatchingPattern(string directoryPath, string searchPattern, bool includeSubdirectories, int timeoutMs, int pollIntervalMs, out string matchedFilePath, out bool timedOut, out string message)` | Polls a directory until it contains at least one file matching a search pattern, or the timeout elapses. |
-| `WaitForFileMatchingPatternSimple` | `bool WaitForFileMatchingPatternSimple(string directoryPath, string searchPattern, bool includeSubdirectories, int timeoutMs, int pollIntervalMs, out string matchedFilePath, out string message)` | Same as `WaitForFileMatchingPattern`, without the `timedOut` output. |
-| `WaitForFileStable` | `bool WaitForFileStable(string path, int stableDurationMs, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until a file's size and last-write time are unchanged for a continuous interval, or the timeout elapses; this component's flagship method. |
-| `WaitForFileStableSimple` | `bool WaitForFileStableSimple(string path, int stableDurationMs, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForFileStable`, without the `timedOut` output. |
-| `WaitForFileToBeDeleted` | `bool WaitForFileToBeDeleted(string path, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until the file at the given path no longer exists, or the timeout elapses. |
-| `WaitForFileToBeDeletedSimple` | `bool WaitForFileToBeDeletedSimple(string path, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForFileToBeDeleted`, without the `timedOut` output. |
-| `WaitForFileToChange` | `bool WaitForFileToChange(string path, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Snapshots a file's size and last-write time, then polls until either differs (or the file is deleted), or the timeout elapses. |
-| `WaitForFileToChangeSimple` | `bool WaitForFileToChangeSimple(string path, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForFileToChange`, without the `timedOut` output. |
-| `WaitForFileToExist` | `bool WaitForFileToExist(string path, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until a file appears at the given path, or the timeout elapses. |
-| `WaitForFileToExistSimple` | `bool WaitForFileToExistSimple(string path, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForFileToExist`, without the `timedOut` output. |
-| `WaitForFileUnlocked` | `bool WaitForFileUnlocked(string path, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls `IsFileLocked` until it reports the file unlocked, or the timeout elapses. |
-| `WaitForFileUnlockedSimple` | `bool WaitForFileUnlockedSimple(string path, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForFileUnlocked`, without the `timedOut` output. |
-| `WatchForChange` | `bool WatchForChange(string directoryPath, string filter, string changeKindsFilter, bool includeSubdirectories, int timeoutMs, out string changedPath, out FileChangeKind detectedKind, out bool timedOut, out string message)` | Blocks until a filesystem event matching the given change kinds occurs in a directory, or the timeout elapses, via the OS's native change-notification API. |
-| `WatchForChangeSimple` | `bool WatchForChangeSimple(string directoryPath, string filter, string changeKindsFilter, bool includeSubdirectories, int timeoutMs, out string changedPath, out FileChangeKind detectedKind, out string message)` | Same as `WatchForChange`, without the `timedOut` output. |
+| [`Created`](docs/filewatchutils/Documentation/Events.md#created) | A file or a folder was created. The file is possibly not complete yet. On a background thread. **Has limits.** | FullPath, Kind |
+| [`Changed`](docs/filewatchutils/Documentation/Events.md#changed) | The content, an attribute or a time of a file or a folder changed. On a background thread. **Has limits.** | FullPath, Kind |
+| [`Deleted`](docs/filewatchutils/Documentation/Events.md#deleted) | A file or a folder was deleted. On a background thread. **Has limits.** | FullPath, Kind |
+| [`Renamed`](docs/filewatchutils/Documentation/Events.md#renamed) | A file or a folder got another name. On a background thread. **Has limits.** | FullPath, OldFullPath |
+| [`WatchError`](docs/filewatchutils/Documentation/Events.md#watcherror) | The watch itself failed, **and has already stopped**. Never for an error in your own handler. On a background thread. **Has limits.** | Message |
 
-### Events
+### FileWatchUtils: Wait — Existence & Change
 
-| Event | Type | Description |
-|---|---|---|
-| `Changed` | `EventHandler<FileWatchChangeEventArgs>` | Raised on a content/attribute/timestamp change, while a background watch (`StartWatching`) is running. |
-| `Created` | `EventHandler<FileWatchChangeEventArgs>` | Raised when a file or directory is created, while a background watch (`StartWatching`) is running. |
-| `Deleted` | `EventHandler<FileWatchChangeEventArgs>` | Raised when a file or directory is deleted, while a background watch (`StartWatching`) is running. |
-| `Renamed` | `EventHandler<FileWatchRenamedEventArgs>` | Raised on a rename, while a background watch (`StartWatching`) is running. |
-| `WatchError` | `EventHandler<FileWatchErrorEventArgs>` | Raised if the underlying watcher itself fails (e.g. an internal notification-buffer overflow); never raised for a subscriber's own handler exception. |
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForFileToExist`](docs/filewatchutils/Documentation/Wait.md#waitforfiletoexist-waitforfiletoexistsimple) | path, timeoutMs, pollIntervalMs | timedOut | Waits until a file appears. It can still be incomplete. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileToExistSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfiletoexist-waitforfiletoexistsimple) | path, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+| [`WaitForFileToBeDeleted`](docs/filewatchutils/Documentation/Wait.md#waitforfiletobedeleted-waitforfiletobedeletedsimple) | path, timeoutMs, pollIntervalMs | timedOut | Waits until there is no file at the path. `true` also when it was never there. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileToBeDeletedSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfiletobedeleted-waitforfiletobedeletedsimple) | path, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+| [`WaitForFileToChange`](docs/filewatchutils/Documentation/Wait.md#waitforfiletochange-waitforfiletochangesimple) | path, timeoutMs, pollIntervalMs | timedOut | Waits until the size or the last-write time of an existing file is different from the moment of the call. `true` also when the file is deleted. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileToChangeSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfiletochange-waitforfiletochangesimple) | path, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+
+### FileWatchUtils: Wait — Stability (flagship)
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForFileStable`](docs/filewatchutils/Documentation/Wait.md#waitforfilestable-waitforfilestablesimple) | path, stableDurationMs, timeoutMs, pollIntervalMs | timedOut | Waits until the size and the last-write time of an existing file did not change for `stableDurationMs`: use it before you open an export. A writer that pauses for longer looks stable too. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileStableSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfilestable-waitforfilestablesimple) | path, stableDurationMs, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+
+### FileWatchUtils: Wait — Lock
+
+**"Not locked" does not mean that the file is complete.** To find out if the writer is ready, use `WaitForFileStable`.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsFileLockedSimple`](docs/filewatchutils/Documentation/Wait.md#isfilelockedsimple-isfilelocked) | path | – | Tells if a file is locked now: **`true` means locked.** **`false` has a `message` also when the check worked**, so it can mean "not locked" or "could not check". **Has limits.** |
+| [`IsFileLocked`](docs/filewatchutils/Documentation/Wait.md#isfilelockedsimple-isfilelocked) | path | querySucceeded | The same: **`true` means locked.** **After `false`, only `querySucceeded` tells "not locked" (`true`) from "could not check" (`false`):** `message` has text for both. **Has limits.** |
+| [`WaitForFileUnlocked`](docs/filewatchutils/Documentation/Wait.md#waitforfileunlocked-waitforfileunlockedsimple) | path, timeoutMs, pollIntervalMs | timedOut | Waits until an existing file is not locked: `true` means not locked. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileUnlockedSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfileunlocked-waitforfileunlockedsimple) | path, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+
+### FileWatchUtils: Wait — Directory Pattern
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForFileMatchingPattern`](docs/filewatchutils/Documentation/Wait.md#waitforfilematchingpattern-waitforfilematchingpatternsimple) | directoryPath, searchPattern, includeSubdirectories, timeoutMs, pollIntervalMs | matchedFilePath, timedOut | Waits until a folder has a file that matches a pattern, and gives the first match. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WaitForFileMatchingPatternSimple`](docs/filewatchutils/Documentation/Wait.md#waitforfilematchingpattern-waitforfilematchingpatternsimple) | directoryPath, searchPattern, includeSubdirectories, timeoutMs, pollIntervalMs | matchedFilePath | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+
+### FileWatchUtils: Watch
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WatchForChange`](docs/filewatchutils/Documentation/Watch.md#watchforchange-watchforchangesimple) | directoryPath, filter, changeKindsFilter, includeSubdirectories, timeoutMs | changedPath, detectedKind, timedOut | Waits until something in a folder is created, renamed, changed or deleted. Windows reports it, so there is no polling. Only changes during the call count. **`false` also when the time is over: `timedOut` tells that from an error.** **Has limits.** |
+| [`WatchForChangeSimple`](docs/filewatchutils/Documentation/Watch.md#watchforchange-watchforchangesimple) | directoryPath, filter, changeKindsFilter, includeSubdirectories, timeoutMs | changedPath, detectedKind | The same, without `timedOut`. **`false` also when the time is over: `message` is then empty.** **Has limits.** |
+
+### FileWatchUtils: Watch - Background (non-blocking)
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`StartWatching`](docs/filewatchutils/Documentation/Watch.md#startwatching) | directoryPath, filter, includeSubdirectories | – | Starts to watch a folder in the background, and returns at once. Changes come as [events](#filewatchutils-events). Fails when a watch already runs. **Has limits.** |
+| [`StopWatching`](docs/filewatchutils/Documentation/Watch.md#stopwatching) | – | – | Stops the watch in the background. Fails when no watch runs. **Has limits.** |
+| [`IsWatching`](docs/filewatchutils/Documentation/Watch.md#iswatching) | – | returns `true` while a watch runs, **no message** | Tells if a watch in the background runs now. |
+
+### FileWatchUtils: Actions
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`AtomicMoveFile`](docs/filewatchutils/Documentation/Actions.md#atomicmovefile) | sourcePath, destinationPath, overwrite | – | Moves a file, and replaces an existing one if you want. One step only when both paths are on the same volume. **Has limits.** |
+| [`ReplaceFile`](docs/filewatchutils/Documentation/Actions.md#replacefile) | sourcePath, destinationPath, backupPath | – | Replaces the content of an existing file with another file, with a backup if you want. The destination must exist. Works only on Windows. **Has limits.** |
+| [`ClaimFile`](docs/filewatchutils/Documentation/Actions.md#claimfile) | sourcePath, inProgressDirectoryPath | claimedPath | Takes a work file for one robot alone: copies it to an in-progress folder under a lock, then deletes the original. Safe with several robots. Refuses a source that is a link. **`false` with `claimedPath` set: the copy is complete, but the original is still there.** **Has limits.** |
+
+### FileWatchUtils: Hash
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ComputeFileHashSha256`](docs/filewatchutils/Documentation/Hash.md#computefilehashsha256) | path | hashHex | Gives the SHA-256 hash of a file, as hexadecimal text in lower case. |
+| [`ComputeFileHash`](docs/filewatchutils/Documentation/Hash.md#computefilehash) | path, algorithmName | hashHex | The same with `SHA256`, `SHA1`, `MD5`, `SHA384` or `SHA512`, for older systems. MD5 and SHA1 are for compatibility only, not for security decisions. **Has limits.** |
+| [`AreFilesIdenticalByHash`](docs/filewatchutils/Documentation/Hash.md#arefilesidenticalbyhash) | pathA, pathB | identical | Compares two files by their SHA-256 hashes. **`true` means that the check worked:** `identical` has the answer. **Has limits.** |
+
+### FileWatchUtils: Metadata
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetFileMetadata`](docs/filewatchutils/Documentation/Metadata.md#trygetfilemetadata) | path | sizeBytes, lastWriteUtcIso8601, createdUtcIso8601 | Gives the size and the times of a file as separate values. |
+| [`GetFileMetadataJson`](docs/filewatchutils/Documentation/Metadata.md#getfilemetadatajson) | path | json | Gives the data of a file or a folder as a JSON object, also `IsDirectory` and `Extension`. |
+| [`GetDirectoryListingJson`](docs/filewatchutils/Documentation/Metadata.md#getdirectorylistingjson) | directoryPath, searchPattern, includeSubdirectories | json | Lists the files of a folder that match a pattern, as a JSON array. **More than 100,000 files: `false`, with the first 100,000 in `json`.** `true` can also miss files: a subfolder that cannot be read is skipped. **Has limits.** |
 
 ## InterruptUtils
 
@@ -368,38 +646,58 @@ Watches for known popups on its own background threads and dismisses them while 
 
 **Namespace:** `InterruptAutomation` | **Assembly:** `InterruptAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/interruptutils/README.md) · [Examples and limits](docs/interruptutils/Documentation/README.md)
 
-| Method | Signature | Description |
+**The other program decides what matches.** Any program in the session can show a popup with the text that your rule looks for, and the rule then presses its button. Read [Security: what a rule can press](docs/interruptutils/README.md#security-what-a-rule-can-press) before you write a rule.
+
+**Jump to:** [Events](#interruptutils-events) · [Rules](#interruptutils-rules) · [Lifecycle](#interruptutils-lifecycle) · [Results](#interruptutils-results)
+
+### InterruptUtils: Events
+
+Every event is raised in the background, on a worker thread, and **never on the automation's thread**. One error comes on another background thread: see `InterruptError`. To read the same information without an event, use the methods under [Results](#interruptutils-results).
+
+| Event | When | Data that it carries |
 |---|---|---|
-| `AddCloseWindowRule` | `bool AddCloseWindowRule(string ruleName, string titleContains, string messageContains, string processName, out string message, string className = null)` | Dismisses a matching popup by closing its window, for a popup with no button to click. |
-| `AddDismissRuleById` | `bool AddDismissRuleById(string ruleName, string titleContains, string messageContains, string processName, InterruptButton button, out string message, string className = null)` | Dismisses a matching popup by clicking a standard button (OK, Cancel, Yes, ...) by control ID. |
-| `AddDismissRuleByText` | `bool AddDismissRuleByText(string ruleName, string titleContains, string messageContains, string processName, string buttonText, out string message, bool exactButtonText = true, string className = null)` | Dismisses a matching popup by clicking the button with this text (ignoring case and the `&` access-key marker). |
-| `AddWatchOnlyRule` | `bool AddWatchOnlyRule(string ruleName, string titleContains, string messageContains, string processName, out string message, string className = null)` | Only reports a matching popup (event and log); never touches it. |
-| `ClearLog` | `bool ClearLog(out string message)` | Empties the log. Dismissal counts are kept. |
-| `ClearRules` | `bool ClearRules(out string message)` | Removes every rule. The log is kept. |
-| `GetDismissalCount` | `bool GetDismissalCount(string ruleName, out int count, out string message)` | How many popups a rule has dismissed. |
-| `GetLastEventJson` | `bool GetLastEventJson(out string eventJson, out string message)` | The most recent log entry as JSON (`{}` if none). |
-| `GetLogJson` | `bool GetLogJson(int maxEntries, out string logJson, out string message)` | The most recent log entries, oldest first, as a JSON array (the log keeps the last 500). |
-| `GetTotalDismissals` | `bool GetTotalDismissals(out int total, out string message)` | How many popups all rules have dismissed together. |
-| `HasUnresolvedPopup` | `bool HasUnresolvedPopup(out bool hasUnresolvedPopup, out string message)` | Whether a popup a dismiss rule matched is still open (being retried, or given up on). |
-| `IsRunning` | `bool IsRunning()` | Whether watching is running. |
-| `ListRulesJson` | `bool ListRulesJson(out string rulesJson, out string message)` | Lists the rules with their state, whether each has stopped itself, and its dismissal count, as JSON. |
-| `Pause` | `bool Pause(out string message)` | Stops the handler touching popups until `Resume`, without stopping the watch; starts no new dismissal after it returns and waits for a call under way (one already issued may still take effect). |
-| `RemoveRule` | `bool RemoveRule(string ruleName, out string message)` | Removes a rule and its dismissal count. |
-| `Resume` | `bool Resume(out string message)` | Lets the handler dismiss popups again after `Pause`. |
-| `SetRuleEnabled` | `bool SetRuleEnabled(string ruleName, bool enabled, out string message)` | Turns a rule off or on; turning it on also clears a runaway stop, re-checks popups already open and retries ones it had given up on, and turning it off starts no new dismissal after it returns and waits for a call under way (one already issued may still take effect). |
-| `Start` | `bool Start(out string message, int sweepIntervalMs = 1000, int maxAttempts = 3, int maxDismissalsPerMinute = 20)` | Starts watching on background threads; returns once the window-event hooks are installed (milliseconds, at most 5 s). |
-| `Stop` | `bool Stop(out string message)` | Stops watching. Rules, counts and the log are kept. |
+| [`PopupDismissed`](docs/interruptutils/Documentation/Events.md#popupdismissed) | A popup was dismissed by a rule: it is gone. On a worker thread. **Has limits.** | RuleName, Title, MessageText, ProcessName, ProcessId, ButtonClicked, Attempts, TimestampUtc, Detail |
+| [`PopupDismissFailed`](docs/interruptutils/Documentation/Events.md#popupdismissfailed) | A popup matched a rule but could not be dismissed. `Detail` says why. On a worker thread. **Has limits.** | RuleName, Title, MessageText, ProcessName, ProcessId, ButtonClicked, Attempts, TimestampUtc, Detail |
+| [`PopupDetected`](docs/interruptutils/Documentation/Events.md#popupdetected) | A popup matching a watch-only rule appeared. It is not touched. On a worker thread. **Has limits.** | RuleName, Title, MessageText, ProcessName, ProcessId, ButtonClicked, Attempts, TimestampUtc, Detail |
+| [`InterruptError`](docs/interruptutils/Documentation/Events.md#interrupterror) | The handler has a problem, such as a rule that stopped itself because it dismissed too many popups, or a watch that another program stopped. On a worker thread; for a stopped watch, on another background thread. **Has limits.** | RuleName, Message, TimestampUtc |
 
-### Events
+### InterruptUtils: Rules
 
-| Event | Type | Description |
-|---|---|---|
-| `InterruptError` | `EventHandler<InterruptErrorEventArgs>` | Raised on a worker thread when the handler has a problem, such as a rule that stopped itself for dismissing too many popups. |
-| `PopupDetected` | `EventHandler<InterruptPopupEventArgs>` | Raised on a worker thread when a popup matching a watch-only rule appears (it is not touched). |
-| `PopupDismissed` | `EventHandler<InterruptPopupEventArgs>` | Raised on a worker thread after a popup was dismissed by a rule. |
-| `PopupDismissFailed` | `EventHandler<InterruptPopupEventArgs>` | Raised on a worker thread when a popup matched a rule but could not be dismissed; `Detail` says why. |
+At least one of `titleContains`, `messageContains` and `processName` is required. Every one that you set must match, and the first rule that matches wins.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`AddDismissRuleByText`](docs/interruptutils/Documentation/Rules.md#adddismissrulebytext) | ruleName, titleContains, messageContains, processName, buttonText [exactButtonText = true] [className = null] | – | Dismisses a matching popup by clicking the button with this text. Ignores case and the `&` access-key marker. **Has limits.** |
+| [`AddDismissRuleById`](docs/interruptutils/Documentation/Rules.md#adddismissrulebyid) | ruleName, titleContains, messageContains, processName, button [className = null] | – | Dismisses a matching popup by clicking a standard button (OK, Cancel, Yes, ...) by control ID, in any language. **Has limits.** |
+| [`AddCloseWindowRule`](docs/interruptutils/Documentation/Rules.md#addclosewindowrule) | ruleName, titleContains, messageContains, processName [className = null] | – | Dismisses a matching popup by closing its window, for a popup with no button to click. **Has limits.** |
+| [`AddWatchOnlyRule`](docs/interruptutils/Documentation/Rules.md#addwatchonlyrule) | ruleName, titleContains, messageContains, processName [className = null] | – | Only reports a matching popup (event and log). Never touches it. **Has limits.** |
+| [`RemoveRule`](docs/interruptutils/Documentation/Rules.md#removerule) | ruleName | – | Removes a rule and its dismissal count. Waits for a dismissal under way, and starts no new one after it returns, but a click already issued can still take effect. **Has limits.** |
+| [`ClearRules`](docs/interruptutils/Documentation/Rules.md#clearrules) | – | – | Removes every rule and its dismissal count. The log is kept. Waits for a dismissal under way, and starts no new one after it returns, but a click already issued can still take effect. **Has limits.** |
+| [`SetRuleEnabled`](docs/interruptutils/Documentation/Rules.md#setruleenabled) | ruleName, enabled | – | Turns a rule off or on. Off: waits for a dismissal under way, and starts no new one after it returns, but a click already issued can still take effect. On: also clears the stop of a rule that stopped itself, looks again at popups already open, and retries ones it had given up on. **Has limits.** |
+| [`ListRulesJson`](docs/interruptutils/Documentation/Rules.md#listrulesjson) | – | rulesJson | Lists the rules as JSON, with their state, whether each has stopped itself, and its dismissal count. |
+
+### InterruptUtils: Lifecycle
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Start`](docs/interruptutils/Documentation/Lifecycle.md#start) | [sweepIntervalMs = 1000] [maxAttempts = 3] [maxDismissalsPerMinute = 20] | – | Starts watching on background threads. Returns once the window-event hooks are installed (normally milliseconds, at most 5 s). Stops any other instance that still runs, and first waits up to about 5 s for it. **Has limits.** |
+| [`Stop`](docs/interruptutils/Documentation/Lifecycle.md#stop) | – | – | Stops watching. Rules, counts and the log are kept. **Has limits.** |
+| [`IsRunning`](docs/interruptutils/Documentation/Lifecycle.md#isrunning) | – | returns `true` while watching, **no message** | Tells if the handler is watching. Another program can stop the watch. **Has limits.** |
+| [`Pause`](docs/interruptutils/Documentation/Lifecycle.md#pause) | – | – | Stops the handler from touching popups until `Resume`, without stopping the watch. Waits for a dismissal under way, and starts no new one after it returns, but a click already issued can still take effect. **Has limits.** |
+| [`Resume`](docs/interruptutils/Documentation/Lifecycle.md#resume) | – | – | Lets the handler dismiss popups again after `Pause`, also those that appeared meanwhile and are still open. |
+
+### InterruptUtils: Results
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetDismissalCount`](docs/interruptutils/Documentation/Results.md#getdismissalcount) | ruleName | count | Gives how many popups a rule has dismissed. **Has limits.** |
+| [`GetTotalDismissals`](docs/interruptutils/Documentation/Results.md#gettotaldismissals) | – | total | Gives how many popups all rules have dismissed together. **Has limits.** |
+| [`HasUnresolvedPopup`](docs/interruptutils/Documentation/Results.md#hasunresolvedpopup) | – | hasUnresolvedPopup | Tells if a popup that a dismiss rule matched is still open: being retried, or given up on. **Has limits.** |
+| [`GetLastEventJson`](docs/interruptutils/Documentation/Results.md#getlasteventjson) | – | eventJson | Gives the most recent log entry as JSON, or `{}` when there is none. **Has limits.** |
+| [`GetLogJson`](docs/interruptutils/Documentation/Results.md#getlogjson) | maxEntries | logJson | Gives the most recent log entries as a JSON array, the oldest first. The log keeps the last 500. **Has limits.** |
+| [`ClearLog`](docs/interruptutils/Documentation/Results.md#clearlog) | – | – | Empties the log. Dismissal counts are kept. |
 
 ## JsonUtils
 
@@ -407,61 +705,138 @@ Reads, updates, validates, and transforms JSON via real JSONPath, as a full repl
 
 **Namespace:** `JsonAutomation` | **Assembly:** `JsonAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/jsonutils/README.md) · [Examples and limits](docs/jsonutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `IsValidJson` | `bool IsValidJson(string json, out string message)` | Checks whether a string is well-formed JSON. |
-| `TryAppendToJsonArray` | `bool TryAppendToJsonArray(string json, string path, string valueJson, out string updatedJson, out string message)` | Appends a JSON-fragment element to an array at a JSONPath. |
-| `TryConvertJsonToXml` | `bool TryConvertJsonToXml(string json, string rootElementName, out string xml, out string message)` | Converts JSON text to XML text. |
-| `TryConvertXmlToJson` | `bool TryConvertXmlToJson(string xml, out string json, out string message)` | Converts XML text to JSON text; rejects any XML containing a DOCTYPE declaration (DTD). |
-| `TryDeserializeObject` | `bool TryDeserializeObject(string json, string typeName, out object result, out string message)` | Deserializes a JSON string into an instance of the given .NET type, resolved by name via `Type.GetType`. |
-| `TryDiffJson` | `bool TryDiffJson(string json1, string json2, string delimiter, out bool areEqual, out string differingPaths, out string message)` | Compares two JSON documents and reports the paths where they differ. |
-| `TryFilterJsonArrayByField` | `bool TryFilterJsonArrayByField(string json, string path, string fieldName, JsonComparisonOperator comparisonOperator, string value, out string filteredJson, out string message)` | Filters an array at a JSONPath to elements whose field matches a comparison. |
-| `TryFindPathsByName` | `bool TryFindPathsByName(string json, string name, string delimiter, out string paths, out string message)` | Finds every path in the document where a property with the given name exists, at any depth, and joins them into one delimited string. |
-| `TryGetArrayLength` | `bool TryGetArrayLength(string json, string path, out int length, out string message)` | Reports the element count of an array at a JSONPath. |
-| `TryGetBoolValue` | `bool TryGetBoolValue(string json, string path, out bool value, out string message)` | Extracts a value at a JSONPath as a bool. |
-| `TryGetDateTimeValue` | `bool TryGetDateTimeValue(string json, string path, out DateTime value, out string message)` | Extracts a value at a JSONPath as a DateTime. |
-| `TryGetDoubleValue` | `bool TryGetDoubleValue(string json, string path, out double value, out string message)` | Extracts a value at a JSONPath as a double. |
-| `TryGetIntValue` | `bool TryGetIntValue(string json, string path, out int value, out string message)` | Extracts a value at a JSONPath as an int. |
-| `TryGetStringValue` | `bool TryGetStringValue(string json, string path, out string value, out string message)` | Extracts a value at a JSONPath as a string. |
-| `TryGetValueFromJson` | `bool TryGetValueFromJson(string json, string path, out string value, out string message)` | Extracts a single value from a JSON string using a JSONPath expression. |
-| `TryGetValueType` | `bool TryGetValueType(string json, string path, out JsonValueKind kind, out string message)` | Reports the kind of value found at a JSONPath. |
-| `TryGetValuesFromJson` | `bool TryGetValuesFromJson(string json, string path, string delimiter, out string delimitedValues, out string message)` | Extracts every value matching a JSONPath (e.g. a wildcard or filter expression) and joins them into one delimited string. |
-| `TryMergeJson` | `bool TryMergeJson(string baseJson, string overrideJson, out string mergedJson, out string message)` | Merges two JSON objects; values in the override document win on scalar conflicts, arrays are concatenated, and nested objects merge recursively. |
-| `TryMinifyJson` | `bool TryMinifyJson(string json, out string minifiedJson, out string message)` | Reformats JSON text with all insignificant whitespace removed. |
-| `TryPrettyPrintJson` | `bool TryPrettyPrintJson(string json, out string formattedJson, out string message)` | Reformats JSON text with indentation. |
-| `TryRemoveValueFromJson` | `bool TryRemoveValueFromJson(string json, string path, out string updatedJson, out string message)` | Removes a value at a JSONPath. |
-| `TrySerializeObject` | `bool TrySerializeObject(object value, out string json, out string message)` | Serializes an object to a JSON string. |
-| `TrySetValueInJson` | `bool TrySetValueInJson(string json, string path, string value, out string updatedJson, out string message)` | Updates a value in a JSON string using a JSONPath expression; the path must already resolve to an existing value. |
-| `TrySortJsonArrayByField` | `bool TrySortJsonArrayByField(string json, string path, string fieldName, bool ascending, out string sortedJson, out string message)` | Sorts an array at a JSONPath by a field's value. |
+**`true` from `TryDiffJson` does not mean "equal".** Check `areEqual`. **Never take `typeName` in `TryDeserializeObject` from data**, and **do not build a JSONPath from data that you do not trust**.
+
+**Jump to:** [Properties](#jsonutils-properties) · [Core](#jsonutils-core) · [Validation](#jsonutils-validation) · [Get](#jsonutils-get) · [Query](#jsonutils-query) · [Array](#jsonutils-array) · [Format](#jsonutils-format) · [Merge](#jsonutils-merge) · [Compare](#jsonutils-compare) · [Convert](#jsonutils-convert)
+
+### JsonUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`MaximumInputCharacters`](docs/jsonutils/Documentation/Properties.md#maximuminputcharacters-maximumresultcount-maximumoutputcharacters) | number | can be set | Longest JSON or XML text, fragment, or new value that a method reads. Default 10,000,000; `0` means the default, a negative number means no limit. **Has limits.** |
+| [`MaximumResultCount`](docs/jsonutils/Documentation/Properties.md#maximuminputcharacters-maximumresultcount-maximumoutputcharacters) | number | can be set | Most matches, paths, differences, or filtered elements that one method returns. Default 100,000; `0` means the default, a negative number means no limit. **Has limits.** |
+| [`MaximumOutputCharacters`](docs/jsonutils/Documentation/Properties.md#maximuminputcharacters-maximumresultcount-maximumoutputcharacters) | number | can be set | Longest text that a method returns. Default 50,000,000; `0` means the default, a negative number means no limit. **Has limits.** |
+
+### JsonUtils: Core
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryDeserializeObject`](docs/jsonutils/Documentation/Core.md#trydeserializeobject) | json, typeName | result | Deserializes a JSON string into an instance of the named .NET type. **The type name chooses the code that runs: never take `typeName` from data.** **Has limits.** |
+| [`TrySerializeObject`](docs/jsonutils/Documentation/Core.md#tryserializeobject) | value | json | Serializes a .NET object to JSON text. **Has limits.** |
+| [`TryGetValueFromJson`](docs/jsonutils/Documentation/Core.md#trygetvaluefromjson) | json, path | value | Extracts a single value at a JSONPath. Returns objects and arrays as indented JSON text, scalars as invariant-culture text, and JSON `null` as `null`. **Has limits.** |
+| [`TrySetValueInJson`](docs/jsonutils/Documentation/Core.md#trysetvalueinjson) | json, path, value | updatedJson | Replaces a value at an existing JSONPath with a JSON string scalar. **Has limits.** |
+
+### JsonUtils: Validation
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsValidJson`](docs/jsonutils/Documentation/Validation.md#isvalidjson) | json | – | Checks whether text is well-formed JSON (uses the same lenient parser as the other methods). **Has limits.** |
+
+### JsonUtils: Get
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetStringValue`](docs/jsonutils/Documentation/Get.md#trygetstringvalue) | json, path | value | Extracts a scalar value at a JSONPath as a string; fails on objects and arrays. **Has limits.** |
+| [`TryGetIntValue`](docs/jsonutils/Documentation/Get.md#trygetintvalue) | json, path | value | Extracts a value at a JSONPath as an `int`. Does not round fractional numbers. **Has limits.** |
+| [`TryGetBoolValue`](docs/jsonutils/Documentation/Get.md#trygetboolvalue) | json, path | value | Extracts a value at a JSONPath as a `bool`. **Has limits.** |
+| [`TryGetDoubleValue`](docs/jsonutils/Documentation/Get.md#trygetdoublevalue) | json, path | value | Extracts a finite value at a JSONPath as a `double`. **Has limits.** |
+| [`TryGetDateTimeValue`](docs/jsonutils/Documentation/Get.md#trygetdatetimevalue) | json, path | value | Extracts a value at a JSONPath as a `DateTime`. **Has limits.** |
+
+### JsonUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetValuesFromJson`](docs/jsonutils/Documentation/Query.md#trygetvaluesfromjson) | json, path, delimiter | delimitedValues | Extracts every value matching a wildcard or filter JSONPath and joins them with a delimiter. **Has limits.** |
+| [`TryGetValueType`](docs/jsonutils/Documentation/Query.md#trygetvaluetype) | json, path | kind | Reports the `JsonValueKind` of the value at a JSONPath (`NotFound` on failure). **Has limits.** |
+| [`TryFindPathsByName`](docs/jsonutils/Documentation/Query.md#tryfindpathsbyname) | json, name, delimiter | paths | Finds every path where a property with the exact given name exists, at any depth, joined with a delimiter. **Has limits.** |
+
+### JsonUtils: Array
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryRemoveValueFromJson`](docs/jsonutils/Documentation/Array.md#tryremovevaluefromjson) | json, path | updatedJson | Removes an existing object property or array element at a JSONPath. **Has limits.** |
+| [`TryGetArrayLength`](docs/jsonutils/Documentation/Array.md#trygetarraylength) | json, path | length | Reports the element count of an array at a JSONPath. **Has limits.** |
+| [`TryAppendToJsonArray`](docs/jsonutils/Documentation/Array.md#tryappendtojsonarray) | json, path, valueJson | updatedJson | Appends a JSON-fragment element to an array at a JSONPath. **Has limits.** |
+| [`TryFilterJsonArrayByField`](docs/jsonutils/Documentation/Array.md#tryfilterjsonarraybyfield) | json, path, fieldName, comparisonOperator, value | filteredJson | Filters an array of objects to elements whose field matches a comparison. Elements missing the field are excluded under every operator. **Has limits.** |
+| [`TrySortJsonArrayByField`](docs/jsonutils/Documentation/Array.md#trysortjsonarraybyfield) | json, path, fieldName, ascending | sortedJson | Sorts an array of objects by a field's value. Elements missing the field are retained. **Has limits.** |
+
+### JsonUtils: Format
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryPrettyPrintJson`](docs/jsonutils/Documentation/Format.md#tryprettyprintjson-tryminifyjson) | json | formattedJson | Reformats JSON text with indentation. **Has limits.** |
+| [`TryMinifyJson`](docs/jsonutils/Documentation/Format.md#tryprettyprintjson-tryminifyjson) | json | minifiedJson | Reformats JSON text with all insignificant whitespace removed. **Has limits.** |
+
+### JsonUtils: Merge
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryMergeJson`](docs/jsonutils/Documentation/Merge.md#trymergejson) | baseJson, overrideJson | mergedJson | Merges two JSON objects; `overrideJson` wins on scalar conflicts, arrays concatenate, nested objects merge recursively, and `null` does not clear an existing value. **Has limits.** |
+
+### JsonUtils: Compare
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryDiffJson`](docs/jsonutils/Documentation/Compare.md#trydiffjson) | json1, json2, delimiter | areEqual, differingPaths | Compares two JSON documents and reports differing paths. **`true` does not mean "equal": check `areEqual`.** **Has limits.** |
+
+### JsonUtils: Convert
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryConvertJsonToXml`](docs/jsonutils/Documentation/Convert.md#tryconvertjsontoxml) | json, rootElementName | xml | Converts JSON text to XML text wrapped in an explicit root element. Refuses `!DOCTYPE`, repeated property names, and more than 1,000 attributes per object. **Has limits.** |
+| [`TryConvertXmlToJson`](docs/jsonutils/Documentation/Convert.md#tryconvertxmltojson) | xml | json | Converts XML text to JSON text. Rejects any XML containing a DOCTYPE declaration (DTD). **Has limits.** |
 
 ## KeyboardUtils
 
-Pega Robot Studio-ready component that injects keyboard input (key presses, combos, text typing) using the Windows `SendInput` API, and reads keyboard/modifier state via `GetAsyncKeyState`.
+Presses keys, types text and pastes text. Also tells which keys are down and which keyboard layout a window uses.
 
 **Namespace:** `KeyboardAutomation` | **Assembly:** `KeyboardAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/keyboardutils/README.md) · [Examples and limits](docs/keyboardutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `GetActiveModifiers` | `ModifierKeys GetActiveModifiers()` | Returns the combination of Ctrl/Shift/Alt/Win currently held, as flags. |
-| `GetKeyboardLayout` | `bool GetKeyboardLayout(out string layoutName, out string layoutId, out string languageTag, out string message, IntPtr hWnd = default)` | Gets the keyboard layout the foreground window (or the window given by hWnd) is using: a name such as US, a layout ID such as 00000409, and a language tag such as en-US. Never throws. |
-| `HoldKey` | `bool HoldKey(VirtualKey key, int holdMilliseconds, out string message)` | Holds a key down for the given duration, then releases it. Never throws. |
-| `IsCapsLockOn` | `bool IsCapsLockOn()` | Returns `true` while Caps Lock is on (its toggle state, not whether the key is being pressed). |
-| `IsKeyDown` | `bool IsKeyDown(VirtualKey key)` | Returns `true` while the given key is currently held down. |
-| `IsModifierDown` | `bool IsModifierDown(ModifierKeys modifier)` | Returns `true` if every modifier flag set in the argument is currently held down; `false` for `ModifierKeys.None`. |
-| `IsNumLockOn` | `bool IsNumLockOn()` | Returns `true` while Num Lock is on. |
-| `IsScrollLockOn` | `bool IsScrollLockOn()` | Returns `true` while Scroll Lock is on. |
-| `KeyDown` | `bool KeyDown(VirtualKey key, out string message)` | Presses and holds a key down. Pair with `KeyUp`. Never throws. |
-| `KeyUp` | `bool KeyUp(VirtualKey key, out string message)` | Releases a key previously pressed with `KeyDown`. Never throws. |
-| `PasteText` | `bool PasteText(string text, out string message, int postPasteDelayMilliseconds = 50)` | Saves the clipboard, sets it to `text`, sends Ctrl+V, then restores the original clipboard. Destroys non-text clipboard content permanently. Never throws. |
-| `PressKey` | `bool PressKey(VirtualKey key, out string message)` | Presses and releases a key (~20 ms between down and up). Never throws. |
-| `PressKeyCombo` | `bool PressKeyCombo(out string message, params VirtualKey[] keys)` | Presses all given keys down in order, then releases them in reverse order, as one atomic batch. Never throws. |
-| `PressKeyWithModifiers` | `bool PressKeyWithModifiers(VirtualKey key, ModifierKeys modifiers, out string message)` | Presses a key while holding modifier keys (Control/Shift/Alt/Win), injected as one atomic batch. Never throws. |
-| `TypeText` | `bool TypeText(string text, out string message)` | Types a string via `KEYEVENTF_UNICODE` (default ~10 ms/character). Never throws. |
-| `TypeText` | `bool TypeText(string text, int delayMilliseconds, out string message)` | Types a string via `KEYEVENTF_UNICODE` with a custom per-character delay; Unicode-safe (surrogate pairs). Never throws. |
+**`true` means that Windows accepted the input, not that the window reacted.** A program that runs as administrator ignores the keys, and Windows does not report that. When it matters, read the field back. More in [Notes & Caveats](docs/keyboardutils/README.md#notes--caveats).
+
+A key is a `VirtualKey`, or another key number from 1 to 254. `windowHandle` and `hWnd` are the handle of a window, for example from `WindowUtils.FindWindowByTitle`.
+
+**Jump to:** [Core Press/Hold/Combo](#keyboardutils-core-pressholdcombo) · [Text Typing](#keyboardutils-text-typing) · [Clipboard-Paste Fallback](#keyboardutils-clipboard-paste-fallback) · [State Query & Modifiers](#keyboardutils-state-query--modifiers)
+
+### KeyboardUtils: Core Press/Hold/Combo
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`KeyDown`](docs/keyboardutils/Documentation/PressHoldCombo.md#keydown-keyup) | key | – | Presses a key and keeps it down. Always pair it with `KeyUp`, also when a later step fails. **Has limits.** |
+| [`KeyUp`](docs/keyboardutils/Documentation/PressHoldCombo.md#keydown-keyup) | key | – | Releases a key that `KeyDown` pressed. |
+| [`PressKey`](docs/keyboardutils/Documentation/PressHoldCombo.md#presskey) | key | – | Presses a key and releases it about 20 ms later. **Has limits.** |
+| [`PressKeyWithModifiers`](docs/keyboardutils/Documentation/PressHoldCombo.md#presskeywithmodifiers) | key, modifiers | – | Presses a key while Control, Shift, Alt or the Windows key is held down. **Has limits.** |
+| [`PressKeyCombo`](docs/keyboardutils/Documentation/PressHoldCombo.md#presskeycombo) | keys | – | Presses all keys down in order, then releases them in reverse order, such as Ctrl+Shift+Esc. **Has limits.** |
+| [`HoldKey`](docs/keyboardutils/Documentation/PressHoldCombo.md#holdkey) | key, holdMilliseconds | – | Holds a key down for the given time, then releases it. The time has no upper limit. **Has limits.** |
+
+### KeyboardUtils: Text Typing
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TypeText`](docs/keyboardutils/Documentation/TextTyping.md#typetext) | text [delayMilliseconds] | – | Types a text into the window that is in front, about 10 ms for each character unless you set it. Not for passwords: when another window comes to the front, the rest goes there. **Has limits.** |
+| [`TypeTextToWindow`](docs/keyboardutils/Documentation/TextTyping.md#typetexttowindow) | text, windowHandle [delayMilliseconds = 10] | – | **Use this for passwords.** Types a text only while the given window is in front. Stops when another window comes to the front, or when Alt, Ctrl or the Windows key is held down. Refuses line breaks, tabs and other control characters. **Has limits.** |
+
+### KeyboardUtils: Clipboard-Paste Fallback
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`PasteText`](docs/keyboardutils/Documentation/ClipboardPaste.md#pastetext) | text [postPasteDelayMilliseconds = 50] | – | Puts the text on the clipboard, sends Ctrl+V, then puts the old clipboard text back. **Destroys images and files on the clipboard**: they cannot be put back. **`true` can mean that nothing arrived**, such as while Alt or the Windows key is held down. Not for passwords: use `TypeTextToWindow`. **Has limits.** |
+
+### KeyboardUtils: State Query & Modifiers
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsKeyDown`](docs/keyboardutils/Documentation/StateQuery.md#iskeydown) | key | returns `true` when down, **no message** | Returns `true` while the given key is held down. `false` also when Windows cannot tell. **Has limits.** |
+| [`IsModifierDown`](docs/keyboardutils/Documentation/StateQuery.md#ismodifierdown) | modifier | returns `true` when all are down, **no message** | Returns `true` if every modifier key that you name is held down. `false` for `ModifierKeys.None`, and also when Windows cannot tell. **Has limits.** |
+| [`GetActiveModifiers`](docs/keyboardutils/Documentation/StateQuery.md#getactivemodifiers) | – | returns the held modifier keys, **no message** | Returns which of Ctrl, Shift, Alt and the Windows key are held down, as flags. `None` also when Windows cannot tell. **Has limits.** |
+| [`IsCapsLockOn`](docs/keyboardutils/Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon) | – | returns `true` when on, **no message** | Returns `true` while Caps Lock is on, not while the key is being pressed. `false` also when the state could not be read. **Has limits.** |
+| [`IsNumLockOn`](docs/keyboardutils/Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon) | – | returns `true` when on, **no message** | Returns `true` while Num Lock is on. When it is off, the numeric keypad does not type digits. `false` also when the state could not be read. **Has limits.** |
+| [`IsScrollLockOn`](docs/keyboardutils/Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon) | – | returns `true` when on, **no message** | Returns `true` while Scroll Lock is on. The arrow keys then scroll the view in Excel. `false` also when the state could not be read. **Has limits.** |
+| [`GetKeyboardLayout`](docs/keyboardutils/Documentation/StateQuery.md#getkeyboardlayout) | [hWnd = default] | layoutName, layoutId, languageTag | Gets the keyboard layout of the window in front, or of the given window: a name such as `US`, an ID such as `00000409`, and a language such as `en-US`. **Has limits.** |
 
 ## LocalQueueUtils
 
@@ -469,163 +844,286 @@ Provides a persistent, machine-local work queue for variable-count RPA sub-work 
 
 **Namespace:** `LocalQueueAutomation` | **Assembly:** `LocalQueueAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/localqueueutils/README.md) · [Examples and limits](docs/localqueueutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddFileReferences` | `bool AddFileReferences(string queuePath, string sourceDirectory, string searchPattern, bool recursive, out int addedCount, out string message, int priority = 50, int maximumAttempts = 3)` | Adds references to matching local files without copying or moving them. Never throws. |
-| `AddJson` | `bool AddJson(string queuePath, string payloadJson, out string itemId, out bool duplicate, out string message, string businessKey = null, int priority = 50, int delaySeconds = 0, int maximumAttempts = 3)` | Adds one JSON value to the queue; an active duplicate business key is reported without adding another item. Never throws. |
-| `AddJsonArray` | `bool AddJsonArray(string queuePath, string jsonArray, out int addedCount, out string message, int priority = 50, int delaySeconds = 0, int maximumAttempts = 3)` | Adds each element of a JSON array as a separate work item. Never throws. |
-| `AddLines` | `bool AddLines(string queuePath, string text, out int addedCount, out string message, int priority = 50, int maximumAttempts = 3)` | Adds every non-empty text line as a JSON-string work item. Never throws. |
-| `CompleteItem` | `bool CompleteItem(string queuePath, string itemId, string leaseToken, out string message, string resultJson = null)` | Marks an in-progress item completed and optionally records result JSON. Never throws. |
-| `CreateQueue` | `bool CreateQueue(string queueName, QueueLifetime lifetime, string runId, out string queuePath, out bool alreadyExisted, out string message)` | Creates or opens a run-scoped or persistent local queue and acquires its exclusive process lock. Never throws. |
-| `DeleteCompletedItems` | `bool DeleteCompletedItems(string queuePath, int olderThanDays, out int removedCount, out string message)` | Deletes completed item metadata (and any imported files) older than a specified age. Never throws. |
-| `DeleteQueue` | `bool DeleteQueue(string queuePath, bool confirmDeleteNonEmpty, out bool deleted, out int deletedItemCount, out string message)` | Deletes an entire queue, requiring explicit confirmation when it contains work. Never throws. |
-| `DeleteQueueIfEmpty` | `bool DeleteQueueIfEmpty(string queuePath, out bool deleted, out string message)` | Deletes a queue only when it contains no item metadata or imported files. Never throws. |
-| `DeleteRejectedItems` | `bool DeleteRejectedItems(string queuePath, int olderThanDays, out int removedCount, out string message)` | Deletes rejected item metadata and queue-owned files older than a specified age. Never throws. |
-| `GetCounts` | `bool GetCounts(string queuePath, out int ready, out int delayed, out int inProgress, out int completed, out int rejected, out int corrupt, out string message)` | Returns scalar counts for every item state. Never throws. |
-| `GetItem` | `bool GetItem(string queuePath, string itemId, out bool found, out string state, out string itemJson, out string message)` | Returns one item's state and JSON metadata; not found is a normal result. Never throws. |
-| `ImportFiles` | `bool ImportFiles(string queuePath, string sourceDirectory, string searchPattern, bool recursive, out int addedCount, out string message, int priority = 50, int maximumAttempts = 3)` | Copies matching files into queue storage and adds them as work. Never throws. |
-| `OpenQueue` | `bool OpenQueue(string queuePath, out string message)` | Opens an existing local queue by path and acquires its exclusive process lock. Never throws. |
-| `RecoverExpiredLeases` | `bool RecoverExpiredLeases(string queuePath, out int recoveredCount, out int rejectedCount, out string message)` | Recovers all expired in-progress leases, consuming an attempt and rejecting exhausted items. Never throws. |
-| `RejectItem` | `bool RejectItem(string queuePath, string itemId, string leaseToken, string reason, out string message)` | Rejects an in-progress item immediately. Never throws. |
-| `RenewLease` | `bool RenewLease(string queuePath, string itemId, string leaseToken, out string leaseExpiresUtc, out string message, int leaseSeconds = 300)` | Renews an in-progress item's lease. Never throws. |
-| `RetryItem` | `bool RetryItem(string queuePath, string itemId, string leaseToken, string errorMessage, out bool willRetry, out bool rejected, out string message, int delaySeconds = 0)` | Records failure and retries or rejects an in-progress item after its maximum attempts. Never throws. |
-| `RetryRejectedItem` | `bool RetryRejectedItem(string queuePath, string itemId, bool resetAttemptCount, out string message, int delaySeconds = 0)` | Returns a rejected item to ready or delayed state. Never throws. |
-| `TryTakeNext` | `bool TryTakeNext(string queuePath, out bool itemAvailable, out string itemId, out string payloadJson, out string storedFilePath, out int attempt, out string leaseToken, out string leaseExpiresUtc, out string message, int leaseSeconds = 300)` | Takes and leases the next available item; no item available is a normal successful result. Never throws. |
-| `ValidateQueue` | `bool ValidateQueue(string queuePath, out string reportJson, out string message)` | Validates a queue and returns a JSON report. Never throws. |
+**TryTakeNext, RecoverExpiredLeases, AddJson, AddFileReferences and ImportFiles can return `true` with text in `message` describing skipped work.**
+
+**Jump to:** [Properties](#localqueueutils-properties) · [Setup](#localqueueutils-setup) · [Add](#localqueueutils-add) · [Process](#localqueueutils-process) · [Query](#localqueueutils-query) · [Recovery](#localqueueutils-recovery) · [Cleanup](#localqueueutils-cleanup)
+
+### LocalQueueUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`MaximumImportFileBytes`](docs/localqueueutils/Documentation/Properties.md#maximumimportfilebytes) | number | can be set | Gets or sets the largest file, in bytes, that `ImportFiles` copies. `0` (the initial value) means the default of 1,073,741,824 (1 GiB); a negative number means no limit. **Has limits.** |
+| [`MaximumImportFileCount`](docs/localqueueutils/Documentation/Properties.md#maximumimportfilecount) | number | can be set | Gets or sets the most files that one `ImportFiles` or `AddFileReferences` call may add. `0` (the initial value) means the default of 10,000; a negative number means no limit. **Has limits.** |
+| [`MaximumPayloadCharacters`](docs/localqueueutils/Documentation/Properties.md#maximumpayloadcharacters) | number | can be set | Gets or sets the most characters of one payload (with its business key) or one result. `0` (the initial value) means the default of 4,000,000; a negative number means no limit. **Has limits.** |
+
+### LocalQueueUtils: Setup
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CreateQueue`](docs/localqueueutils/Documentation/Setup.md#createqueue) | queueName, lifetime, runId | queuePath, alreadyExisted | Creates/reopens a queue and acquires its exclusive process lock. Run queues require `runId`. **Has limits.** |
+| [`OpenQueue`](docs/localqueueutils/Documentation/Setup.md#openqueue) | queuePath | – | Opens and exclusively locks an existing queue. **Has limits.** |
+| [`ValidateQueue`](docs/localqueueutils/Documentation/Setup.md#validatequeue) | queuePath | reportJson | Validates a queue and returns a JSON report without locking it. **Has limits.** |
+
+### LocalQueueUtils: Add
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`AddJson`](docs/localqueueutils/Documentation/AddingWork.md#addjson) | queuePath, payloadJson [businessKey = null] [priority = 50] [delaySeconds = 0] [maximumAttempts = 3] | itemId, duplicate | Adds one JSON value; an active duplicate business key returns the existing item. **`true` with text in `message` reports oversized files skipped during the business-key check.** **Has limits.** |
+| [`AddJsonArray`](docs/localqueueutils/Documentation/AddingWork.md#addjsonarray) | queuePath, jsonArray [priority = 50] [delaySeconds = 0] [maximumAttempts = 3] | addedCount | Adds every array element as a separate work item. **Has limits.** |
+| [`AddLines`](docs/localqueueutils/Documentation/AddingWork.md#addlines) | queuePath, text [priority = 50] [maximumAttempts = 3] | addedCount | Adds every non-empty line as a JSON-string work item. **Has limits.** |
+| [`AddFileReferences`](docs/localqueueutils/Documentation/AddingWork.md#addfilereferences) | queuePath, sourceDirectory, searchPattern, recursive [priority = 50] [maximumAttempts = 3] | addedCount | Adds matching file paths without copying, moving, or owning them. **`true` with text in `message` names Windows entries skipped for a trailing dot or space.** **Has limits.** |
+| [`ImportFiles`](docs/localqueueutils/Documentation/AddingWork.md#importfiles) | queuePath, sourceDirectory, searchPattern, recursive [priority = 50] [maximumAttempts = 3] | addedCount | Copies matching files into queue-owned storage and adds them as work. **`true` with text in `message` names Windows entries skipped for a trailing dot or space.** **Has limits.** |
+
+### LocalQueueUtils: Process
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryTakeNext`](docs/localqueueutils/Documentation/Processing.md#trytakenext) | queuePath [leaseSeconds = 300] | itemAvailable, itemId, payloadJson, storedFilePath, attempt, leaseToken, leaseExpiresUtc | Leases the next item. Empty is successful with `itemAvailable` = `false`. **`true` with text in `message` names skipped oversized files, even when `itemAvailable` = `false`.** **Has limits.** |
+| [`RenewLease`](docs/localqueueutils/Documentation/Processing.md#renewlease) | queuePath, itemId, leaseToken [leaseSeconds = 300] | leaseExpiresUtc | Extends a valid in-progress lease. **Has limits.** |
+| [`CompleteItem`](docs/localqueueutils/Documentation/Processing.md#completeitem) | queuePath, itemId, leaseToken [resultJson = null] | – | Completes a leased item and optionally records result JSON. **Has limits.** |
+| [`RetryItem`](docs/localqueueutils/Documentation/Processing.md#retryitem) | queuePath, itemId, leaseToken, errorMessage [delaySeconds = 0] | willRetry, rejected | Retries/delays failed work or rejects it after its attempt limit. **Has limits.** |
+| [`RejectItem`](docs/localqueueutils/Documentation/Processing.md#rejectitem) | queuePath, itemId, leaseToken, reason | – | Immediately rejects a leased item with a reason. **Has limits.** |
+
+### LocalQueueUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCounts`](docs/localqueueutils/Documentation/Processing.md#getcounts) | queuePath | ready, delayed, inProgress, completed, rejected, corrupt | Returns scalar counts for every queue state. **Has limits.** |
+| [`GetItem`](docs/localqueueutils/Documentation/Processing.md#getitem) | queuePath, itemId | found, state, itemJson | Returns one item's state and JSON metadata; not found is normal. **Has limits.** |
+
+### LocalQueueUtils: Recovery
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`RecoverExpiredLeases`](docs/localqueueutils/Documentation/Processing.md#recoverexpiredleases) | queuePath | recoveredCount, rejectedCount | Recovers expired work, rejecting items whose attempts are exhausted. **`true` with text in `message` reports oversized files skipped during recovery.** **Has limits.** |
+| [`RetryRejectedItem`](docs/localqueueutils/Documentation/Processing.md#retryrejecteditem) | queuePath, itemId, resetAttemptCount [delaySeconds = 0] | – | Returns rejected work to ready or delayed state. **Has limits.** |
+
+### LocalQueueUtils: Cleanup
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`DeleteCompletedItems`](docs/localqueueutils/Documentation/Cleanup.md#deletecompleteditems) | queuePath, olderThanDays | removedCount | Deletes old completed metadata and associated imported files. **Has limits.** |
+| [`DeleteRejectedItems`](docs/localqueueutils/Documentation/Cleanup.md#deleterejecteditems) | queuePath, olderThanDays | removedCount | Deletes old rejected metadata and associated imported files. **Has limits.** |
+| [`DeleteQueueIfEmpty`](docs/localqueueutils/Documentation/Cleanup.md#deletequeueifempty) | queuePath | deleted | Deletes only a completely empty queue. **Has limits.** |
+| [`DeleteQueue`](docs/localqueueutils/Documentation/Cleanup.md#deletequeue) | queuePath, confirmDeleteNonEmpty | deleted, deletedItemCount | Deletes the queue; non-empty deletion requires explicit confirmation. **Has limits.** |
 
 ## MouseUtils
 
-Pega Robot Studio-ready component that moves, clicks, drags, and scrolls the mouse using the Windows `SendInput`/`SetCursorPos` APIs, and that can change the cursor's appearance, visibility, and confinement rectangle.
+Moves, clicks, drags and scrolls the mouse. Also changes how the cursor looks and where it can go.
 
 **Namespace:** `MouseAutomation` | **Assembly:** `MouseAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/mouseutils/README.md) · [Examples and limits](docs/mouseutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `BezierClickAt` | `bool BezierClickAt(int x, int y, MouseButton button, out string message, int durationMs = 500)` | Moves along a randomized Bezier curve to the target, then clicks - the human-like counterpart to `ClickAt`. Never throws. |
-| `BezierDoubleClickAt` | `bool BezierDoubleClickAt(int x, int y, MouseButton button, out string message, int durationMs = 500)` | Moves along a randomized Bezier curve to the target, then double-clicks. Never throws. |
-| `BezierDragAndDrop` | `bool BezierDragAndDrop(int startX, int startY, int endX, int endY, out string message, int durationMs = 500)` | Performs a left-button drag along a randomized Bezier curve instead of a straight line - the human-like counterpart to `DragAndDrop`. Never throws. |
-| `BlockUserInput` | `bool BlockUserInput(out string message)` | Blocks all real keyboard/mouse input system-wide until `UnblockUserInput` (injected input still works). Never throws. |
-| `ClampToScreenX` | `int ClampToScreenX(int x)` | Clamps an X coordinate into the virtual screen's horizontal range. |
-| `ClampToScreenY` | `int ClampToScreenY(int y)` | Clamps a Y coordinate into the virtual screen's vertical range. |
-| `Click` | `bool Click(MouseButton button, out string message)` | Clicks the given button at the current cursor position (a short ~20 ms press/release cycle). Never throws. |
-| `ClickAndHold` | `bool ClickAndHold(MouseButton button, int holdMilliseconds, out string message)` | Holds the given button down for the specified time, then releases it. Never throws. |
-| `ClickAndRestore` | `bool ClickAndRestore(int x, int y, MouseButton button, out string message)` | Clicks at the given coordinates, then jumps the cursor back to wherever it was. Never throws. |
-| `ClickAt` | `bool ClickAt(int x, int y, MouseButton button, out string message)` | Moves the cursor to the coordinates and clicks the given button. Never throws. |
-| `ClickAtClientPoint` | `bool ClickAtClientPoint(IntPtr hWnd, int clientX, int clientY, MouseButton button, out string message)` | Moves the real cursor to a window-relative client point and clicks there (works where PostMessage-based clicks are ignored, e.g. WPF/Electron/Chromium). Never throws. |
-| `ClickAtRelativePosition` | `bool ClickAtRelativePosition(IntPtr hWnd, double xFraction, double yFraction, MouseButton button, out string message)` | Clicks at a fractional position within a window's client area (e.g. 0.5, 0.9), resilient to minor resizes across machines. Never throws. |
-| `ClickWindow` | `bool ClickWindow(IntPtr hWnd, MouseButton button, out string message)` | Posts a click to the center of a window handle without moving the cursor or stealing focus. Never throws. |
-| `ClickWindowAtClientPoint` | `bool ClickWindowAtClientPoint(IntPtr hWnd, int clientX, int clientY, MouseButton button, out string message)` | Posts a click to a window at client-area coordinates (Spy++ style). Supports all five mouse buttons. Never throws. |
-| `ClickWindowAtPoint` | `bool ClickWindowAtPoint(IntPtr hWnd, int screenX, int screenY, MouseButton button, out string message)` | Posts a click to a window at the given screen coordinates (converted to client coordinates). Never throws. |
-| `ClickWithModifiers` | `bool ClickWithModifiers(MouseButton button, ModifierKeys modifiers, out string message)` | Clicks the given button while holding modifier keys (Control/Shift/Alt), injected as two atomic batches. Never throws. |
-| `ClickWithRetry` | `bool ClickWithRetry(int x, int y, MouseButton button, int maxAttempts, int retryDelayMilliseconds, out string message)` | Clicks at the given coordinates, retrying on transient failure up to `maxAttempts` times. Never throws. |
-| `ClientPointToScreen` | `bool ClientPointToScreen(IntPtr hWnd, int clientX, int clientY, out int screenX, out int screenY, out string message)` | Converts a point in a window's client area to screen coordinates. Never throws. |
-| `ClipCursor` | `bool ClipCursor(int left, int top, int right, int bottom, out string message)` | Confines the cursor to the given screen rectangle until `ReleaseCursorClip` is called. Never throws. |
-| `DoubleClick` | `bool DoubleClick(MouseButton button, out string message)` | Double-clicks the given button at the current cursor position (50 ms gap, within the system double-click time). Never throws. |
-| `DoubleClickAt` | `bool DoubleClickAt(int x, int y, MouseButton button, out string message)` | Moves the cursor to the coordinates and double-clicks the given button. Never throws. |
-| `DoubleClickWindowAtClientPoint` | `bool DoubleClickWindowAtClientPoint(IntPtr hWnd, int clientX, int clientY, out string message)` | Posts a double-click message sequence (DOWN/UP/DBLCLK/UP) to a window at client coordinates. Never throws. |
-| `DragAndDrop` | `bool DragAndDrop(int startX, int startY, int endX, int endY, out string message)` | Performs a left-button drag from start to end (30 steps, 10 ms per step). Never throws. |
-| `DragAndDrop` | `bool DragAndDrop(int startX, int startY, int endX, int endY, int steps, int stepDelayMilliseconds, out string message)` | Performs a left-button drag from start to end, moving smoothly in the given number of steps. Never throws. |
-| `DragAndHold` | `bool DragAndHold(int startX, int startY, int endX, int endY, int holdMilliseconds, out string message)` | Drags from start to end, then holds the button down at the destination before releasing (for hover-to-expand drop targets). Never throws. |
-| `FlashCursorHighlight` | `bool FlashCursorHighlight(out string message, int radius = 30, int flashes = 3, int flashMs = 200, int ringWidth = 3, int colorRef = 0x0000FF)` | Flashes an inverting ring around the cursor for demos/recordings; erases itself exactly via XOR drawing. Never throws. |
-| `GetCurrentCursorType` | `bool GetCurrentCursorType(out CurrentCursorType cursorType, out string message)` | Reports which cursor is currently on screen (arrow, I-beam, hand, resize, busy, hidden, or unknown for a non-standard cursor). Never throws. |
-| `GetCursorClip` | `bool GetCursorClip(out int left, out int top, out int width, out int height, out string message)` | Gets the rectangle the cursor is currently confined to, as scalar outputs. Never throws. |
-| `GetCursorClipAsRectangle` | `bool GetCursorClipAsRectangle(out Rectangle clip, out string message)` | Gets the rectangle the cursor is currently confined to (full virtual screen when unclipped). Never throws. |
-| `GetDoubleClickTimeMs` | `int GetDoubleClickTimeMs()` | Gets the system double-click time in milliseconds. |
-| `GetPhysicalCursorX` | `bool GetPhysicalCursorX(out int x, out string message)` | Gets the cursor X in physical pixels, unaffected by DPI scaling. Never throws. |
-| `GetPhysicalCursorY` | `bool GetPhysicalCursorY(out int y, out string message)` | Gets the cursor Y in physical pixels, unaffected by DPI scaling. Never throws. |
-| `GetPixelColor` | `bool GetPixelColor(int x, int y, out int color, out string message)` | Reads the color of the screen pixel at the given coordinates, as a 0x00BBGGRR COLORREF value. Never throws. |
-| `GetPosition` | `bool GetPosition(out int x, out int y, out string message)` | Gets the current cursor position as scalar X/Y outputs from one atomic native read. Never throws. |
-| `GetPositionAsPoint` | `bool GetPositionAsPoint(out Point position, out string message)` | Gets the current cursor position as a `System.Drawing.Point`. Never throws. |
-| `GetScreenHeight` | `int GetScreenHeight()` | Gets the height of the primary screen in pixels. |
-| `GetScreenWidth` | `int GetScreenWidth()` | Gets the width of the primary screen in pixels. |
-| `GetVirtualScreenBounds` | `void GetVirtualScreenBounds(out int left, out int top, out int width, out int height)` | Gets the bounding rectangle of the whole virtual screen (all monitors combined). |
-| `GetWindowAtPoint` | `IntPtr GetWindowAtPoint(int x, int y)` | Gets the handle of the (topmost, visible) window at the given screen point (`WindowFromPoint`). |
-| `GetWindowBounds` | `bool GetWindowBounds(IntPtr hWnd, out int left, out int top, out int width, out int height, out string message)` | Gets the screen-space bounding rectangle of a window, as scalar outputs. Never throws. |
-| `GetWindowBoundsAsRectangle` | `bool GetWindowBoundsAsRectangle(IntPtr hWnd, out Rectangle bounds, out string message)` | Gets the screen-space bounding rectangle of a window. Never throws. |
-| `GetX` | `bool GetX(out int x, out string message)` | Gets the current X coordinate of the cursor. Never throws. |
-| `GetY` | `bool GetY(out int y, out string message)` | Gets the current Y coordinate of the cursor. Never throws. |
-| `HideCursor` | `void HideCursor()` | Hides the cursor (until a matching `ShowCursor` call through this component). |
-| `IsBusyCursorActive` | `bool IsBusyCursorActive(out string message)` | Returns `true` if the current system cursor is the Wait or AppStarting busy indicator. Never throws. |
-| `IsCursorVisible` | `bool IsCursorVisible()` | Returns `false` if the cursor was hidden via this component's `HideCursor` method. |
-| `IsLeftButtonDown` | `bool IsLeftButtonDown()` | Returns `true` while the left mouse button is currently held down. |
-| `IsMiddleButtonDown` | `bool IsMiddleButtonDown()` | Returns `true` while the middle mouse button is currently held down. |
-| `IsPointOnScreen` | `bool IsPointOnScreen(int x, int y)` | Returns `true` if the coordinates lie inside the virtual screen bounds. |
-| `IsProcessDpiAware` | `bool IsProcessDpiAware()` | Returns `true` if the process is DPI-aware (any level); `false` if DPI-unaware. |
-| `IsRightButtonDown` | `bool IsRightButtonDown()` | Returns `true` while the right mouse button is currently held down. |
-| `JiggleMouse` | `bool JiggleMouse(out string message, int pixels = 1)` | Nudges the cursor by a tiny amount and immediately back, leaving its position unchanged but generating real mouse-move input (resets idle/screensaver timers). Never throws. |
-| `LeftClick` | `bool LeftClick(out string message)` | Left-clicks at the current cursor position. Never throws. |
-| `LeftClickAt` | `bool LeftClickAt(int x, int y, out string message)` | Left-clicks at the given screen coordinates. Never throws. |
-| `LeftDoubleClick` | `bool LeftDoubleClick(out string message)` | Double left-clicks at the current cursor position. Never throws. |
-| `LeftDoubleClickAt` | `bool LeftDoubleClickAt(int x, int y, out string message)` | Double left-clicks at the given screen coordinates. Never throws. |
-| `MiddleClick` | `bool MiddleClick(out string message)` | Middle-clicks at the current cursor position. Never throws. |
-| `MiddleClickAt` | `bool MiddleClickAt(int x, int y, out string message)` | Middle-clicks at the given screen coordinates. Never throws. |
-| `MiddleDoubleClick` | `bool MiddleDoubleClick(out string message)` | Double middle-clicks at the current cursor position. Never throws. |
-| `MiddleDoubleClickAt` | `bool MiddleDoubleClickAt(int x, int y, out string message)` | Double middle-clicks at the given screen coordinates. Never throws. |
-| `MouseDown` | `bool MouseDown(MouseButton button, out string message)` | Presses and holds the given mouse button. Pair with `MouseUp`; the one method here intentionally stateful across separate calls. Never throws. |
-| `MouseUp` | `bool MouseUp(MouseButton button, out string message)` | Releases the given mouse button. Never throws. |
-| `MoveBy` | `bool MoveBy(int deltaX, int deltaY, out string message)` | Moves the cursor by the given offsets relative to its current position. Never throws. |
-| `MoveMouseBezier` | `bool MoveMouseBezier(int x, int y, out string message, int durationMs = 500)` | Moves the cursor to the target along a randomized Bezier curve with ease-in-out timing, simulating human-like cursor movement. Never throws. |
-| `MoveTo` | `bool MoveTo(int x, int y, out string message)` | Instantly moves the cursor to the given screen coordinates. Never throws. |
-| `ReleaseCursorClip` | `bool ReleaseCursorClip(out string message)` | Removes any cursor confinement set by `ClipCursor`. Never throws. |
-| `ReplaceSystemCursor` | `bool ReplaceSystemCursor(SystemCursorType slotToReplace, SystemCursorType newCursor, out string message)` | Replaces any system cursor slot with another standard system cursor. Never throws. |
-| `ResetSystemCursors` | `bool ResetSystemCursors(out string message)` | Restores all system cursors to the user's configured Windows defaults. Never throws. |
-| `RightClick` | `bool RightClick(out string message)` | Right-clicks at the current cursor position. Never throws. |
-| `RightClickAt` | `bool RightClickAt(int x, int y, out string message)` | Right-clicks at the given screen coordinates. Never throws. |
-| `RightDoubleClick` | `bool RightDoubleClick(out string message)` | Double right-clicks at the current cursor position. Never throws. |
-| `RightDoubleClickAt` | `bool RightDoubleClickAt(int x, int y, out string message)` | Double right-clicks at the given screen coordinates. Never throws. |
-| `RubberBandSelect` | `bool RubberBandSelect(int startX, int startY, int endX, int endY, ModifierKeys modifiers, out string message)` | Performs a left-button rubber-band drag while holding modifier keys (e.g. Ctrl-drag to add to a selection). Never throws. |
-| `RubberBandSelect` | `bool RubberBandSelect(int startX, int startY, int endX, int endY, ModifierKeys modifiers, int steps, int stepDelayMilliseconds, out string message)` | Performs a left-button rubber-band drag while holding modifier keys, moving smoothly in the given number of steps. Never throws. |
-| `SafeClickAt` | `bool SafeClickAt(int x, int y, MouseButton button, IntPtr expectedWindowHandle, out string message)` | Clicks only if the window under the point matches the expected window (or a descendant) - guards against misclicks from a shifted layout. Never throws. |
-| `ScreenPointToClient` | `bool ScreenPointToClient(IntPtr hWnd, int screenX, int screenY, out int clientX, out int clientY, out string message)` | Converts a screen coordinate to a point relative to a window's client area. Never throws. |
-| `Scroll` | `bool Scroll(int wheelDelta, out string message)` | Scrolls vertically at the current cursor position. Positive scrolls up, negative scrolls down; 120 = one notch. Never throws. |
-| `ScrollAt` | `bool ScrollAt(int x, int y, int wheelDelta, out string message)` | Moves the cursor to the coordinates, scrolls vertically there, then restores the cursor's original position. Never throws. |
-| `ScrollDown` | `bool ScrollDown(out string message)` | Scrolls down one wheel notch. Never throws. |
-| `ScrollDown` | `bool ScrollDown(int notches, out string message)` | Scrolls down the given number of wheel notches. Never throws. |
-| `ScrollHorizontal` | `bool ScrollHorizontal(int wheelDelta, out string message)` | Scrolls horizontally at the current cursor position. Positive scrolls right, negative scrolls left. Never throws. |
-| `ScrollHorizontalAt` | `bool ScrollHorizontalAt(int x, int y, int wheelDelta, out string message)` | Moves the cursor to the coordinates, scrolls horizontally there, then restores the cursor's original position. Never throws. |
-| `ScrollLeft` | `bool ScrollLeft(out string message)` | Scrolls left one wheel notch. Never throws. |
-| `ScrollLeft` | `bool ScrollLeft(int notches, out string message)` | Scrolls left the given number of wheel notches. Never throws. |
-| `ScrollRight` | `bool ScrollRight(out string message)` | Scrolls right one wheel notch. Never throws. |
-| `ScrollRight` | `bool ScrollRight(int notches, out string message)` | Scrolls right the given number of wheel notches. Never throws. |
-| `ScrollUp` | `bool ScrollUp(out string message)` | Scrolls up one wheel notch. Never throws. |
-| `ScrollUp` | `bool ScrollUp(int notches, out string message)` | Scrolls up the given number of wheel notches. Never throws. |
-| `SetCursor` | `bool SetCursor(SystemCursorType cursor, out string message)` | Changes the standard arrow cursor to the given system cursor. Equivalent to `ReplaceSystemCursor(Arrow, cursor)`. Never throws. |
-| `SetCursorFromFile` | `bool SetCursorFromFile(SystemCursorType slotToReplace, string filePath, out string message)` | Loads a custom cursor from a .cur/.ani file and installs it into the given system cursor slot. Never throws. |
-| `SetDoubleClickTimeMs` | `bool SetDoubleClickTimeMs(int milliseconds, out string message)` | Sets the system double-click time in milliseconds (0 restores the 500 ms default; max 5000). Never throws. |
-| `ShowCursor` | `void ShowCursor()` | Shows the cursor again after a `HideCursor` call made through this component. |
-| `SmoothMoveTo` | `bool SmoothMoveTo(int x, int y, out string message)` | Smoothly moves the cursor to the target position (25 steps, 5 ms per step) to simulate human movement. Never throws. |
-| `SmoothMoveTo` | `bool SmoothMoveTo(int x, int y, int steps, int delayMilliseconds, out string message)` | Smoothly moves the cursor to the target position using the given number of steps and delay between steps. Never throws. |
-| `TripleClick` | `bool TripleClick(MouseButton button, out string message)` | Triple-clicks the given button at the current cursor position (select-line/paragraph gesture). Never throws. |
-| `UnblockUserInput` | `void UnblockUserInput()` | Re-enables real keyboard/mouse input after `BlockUserInput`. Safe to call even when nothing is blocked. |
-| `WaitForIdleCursor` | `bool WaitForIdleCursor(int timeoutMs, int pollIntervalMs, out string message)` | Waits until the busy cursor (Wait/AppStarting) clears, or the timeout elapses. Never throws. |
-| `WaitForPixelChange` | `bool WaitForPixelChange(int x, int y, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen pixel until its color changes from its value at call time, or the timeout elapses. Never throws. |
-| `WaitForPixelColor` | `bool WaitForPixelColor(int x, int y, int expectedColorRef, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen pixel until it matches the expected COLORREF or the timeout elapses. Never throws. |
+**`true` means that Windows accepted the input, not that the program got it.** Windows can drop a click on a program that runs as administrator. More in [Notes & Caveats](docs/mouseutils/README.md#notes--caveats).
+
+All points are screen pixels, over all monitors. `hWnd` is the handle of a window, for example from `WindowUtils.FindWindowByTitle`.
+
+**Jump to:** [Position](#mouseutils-position) · [Clicks](#mouseutils-clicks) · [Drag & Drop](#mouseutils-drag--drop) · [Wheel / Scrolling](#mouseutils-wheel--scrolling) · [Cursor Appearance / Visibility / Confinement](#mouseutils-cursor-appearance--visibility--confinement) · [Button State / Screen Info](#mouseutils-button-state--screen-info) · [Input Blocking (Attended Sessions)](#mouseutils-input-blocking-attended-sessions) · [Background Clicks (PostMessage)](#mouseutils-background-clicks-postmessage) · [Window-Relative Targeting](#mouseutils-window-relative-targeting) · [DPI / Physical Coordinates](#mouseutils-dpi--physical-coordinates) · [Cursor Highlight](#mouseutils-cursor-highlight) · [Human-like Movement](#mouseutils-human-like-movement) · [Verification & Synchronization](#mouseutils-verification--synchronization)
+
+### MouseUtils: Position
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetX`](docs/mouseutils/Documentation/Position.md#getx-gety) | – | x | Gets the current X coordinate of the cursor. |
+| [`GetY`](docs/mouseutils/Documentation/Position.md#getx-gety) | – | y | Gets the current Y coordinate of the cursor. |
+| [`GetPositionAsPoint`](docs/mouseutils/Documentation/Position.md#getpositionaspoint-getposition) | – | position | Gets the current cursor position as a `System.Drawing.Point`. |
+| [`GetPosition`](docs/mouseutils/Documentation/Position.md#getpositionaspoint-getposition) | – | x, y | Gets the current cursor position as two numbers. |
+| [`MoveTo`](docs/mouseutils/Documentation/Position.md#moveto) | x, y | – | Instantly moves the cursor to the given screen coordinates. **Has limits.** |
+| [`MoveBy`](docs/mouseutils/Documentation/Position.md#moveby) | deltaX, deltaY | – | Moves the cursor by the given offsets relative to its current position. **Has limits.** |
+| [`SmoothMoveTo`](docs/mouseutils/Documentation/Position.md#smoothmoveto) | x, y [steps, delayMilliseconds] | – | Moves the cursor to the point in small steps (25 steps of 5 ms, unless you set them). **Has limits.** |
+| [`JiggleMouse`](docs/mouseutils/Documentation/Position.md#jigglemouse) | [pixels = 1] | – | Moves the cursor a little and back, so that the screensaver does not start. |
+
+### MouseUtils: Clicks
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Click`](docs/mouseutils/Documentation/Clicks.md#click) | button | – | Clicks the given button at the current cursor position. |
+| [`ClickAt`](docs/mouseutils/Documentation/Clicks.md#clickat) | x, y, button | – | Moves the cursor to the coordinates and clicks the given button. |
+| [`DoubleClick`](docs/mouseutils/Documentation/Clicks.md#doubleclick) | button | – | Double-clicks the given button at the current cursor position. |
+| [`DoubleClickAt`](docs/mouseutils/Documentation/Clicks.md#doubleclickat) | x, y, button | – | Moves the cursor to the coordinates and double-clicks the given button. |
+| [`LeftClick`](docs/mouseutils/Documentation/Clicks.md#leftclick-rightclick-middleclick) | – | – | Left-clicks at the current cursor position. |
+| [`RightClick`](docs/mouseutils/Documentation/Clicks.md#leftclick-rightclick-middleclick) | – | – | Right-clicks at the current cursor position. |
+| [`MiddleClick`](docs/mouseutils/Documentation/Clicks.md#leftclick-rightclick-middleclick) | – | – | Middle-clicks at the current cursor position. |
+| [`LeftClickAt`](docs/mouseutils/Documentation/Clicks.md#leftclickat-rightclickat-middleclickat) | x, y | – | Left-clicks at the given screen coordinates. |
+| [`RightClickAt`](docs/mouseutils/Documentation/Clicks.md#leftclickat-rightclickat-middleclickat) | x, y | – | Right-clicks at the given screen coordinates. |
+| [`MiddleClickAt`](docs/mouseutils/Documentation/Clicks.md#leftclickat-rightclickat-middleclickat) | x, y | – | Middle-clicks at the given screen coordinates. |
+| [`LeftDoubleClick`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclick-rightdoubleclick-middledoubleclick) | – | – | Double left-clicks at the current cursor position. |
+| [`RightDoubleClick`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclick-rightdoubleclick-middledoubleclick) | – | – | Double right-clicks at the current cursor position. |
+| [`MiddleDoubleClick`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclick-rightdoubleclick-middledoubleclick) | – | – | Double middle-clicks at the current cursor position. |
+| [`LeftDoubleClickAt`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclickat-rightdoubleclickat-middledoubleclickat) | x, y | – | Double left-clicks at the given screen coordinates. |
+| [`RightDoubleClickAt`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclickat-rightdoubleclickat-middledoubleclickat) | x, y | – | Double right-clicks at the given screen coordinates. |
+| [`MiddleDoubleClickAt`](docs/mouseutils/Documentation/Clicks.md#leftdoubleclickat-rightdoubleclickat-middledoubleclickat) | x, y | – | Double middle-clicks at the given screen coordinates. |
+| [`MouseDown`](docs/mouseutils/Documentation/Clicks.md#mousedown-mouseup) | button | – | Presses the button and keeps it down. Always pair it with `MouseUp`. **Has limits.** |
+| [`MouseUp`](docs/mouseutils/Documentation/Clicks.md#mousedown-mouseup) | button | – | Releases the given mouse button. |
+| [`ClickAndHold`](docs/mouseutils/Documentation/Clicks.md#clickandhold) | button, holdMilliseconds | – | Holds the button down for the given time, then releases it. **Has limits.** |
+| [`ClickWithModifiers`](docs/mouseutils/Documentation/Clicks.md#clickwithmodifiers) | button, modifiers | – | Clicks while Control, Shift or Alt is held down. **Has limits.** |
+| [`ClickAndRestore`](docs/mouseutils/Documentation/Clicks.md#clickandrestore) | x, y, button | – | Clicks at the point, then puts the cursor back where it was. |
+| [`ClickWithRetry`](docs/mouseutils/Documentation/Clicks.md#clickwithretry) | x, y, button, maxAttempts, retryDelayMilliseconds | – | Clicks at the point, and tries again when that fails, up to `maxAttempts` times. **Has limits.** |
+| [`TripleClick`](docs/mouseutils/Documentation/Clicks.md#tripleclick) | button | – | Clicks three times at the current cursor position, to select a line or paragraph. |
+
+### MouseUtils: Drag & Drop
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`DragAndDrop`](docs/mouseutils/Documentation/DragAndDrop.md#draganddrop) | startX, startY, endX, endY [steps, stepDelayMilliseconds] | – | Drags with the left button from start to end (30 steps of 10 ms, unless you set them). **Has limits.** |
+| [`RubberBandSelect`](docs/mouseutils/Documentation/DragAndDrop.md#rubberbandselect) | startX, startY, endX, endY, modifiers [steps, stepDelayMilliseconds] | – | Drags a selection box while modifier keys are held down, for example Ctrl to add to a selection. **Has limits.** |
+| [`DragAndHold`](docs/mouseutils/Documentation/DragAndDrop.md#dragandhold) | startX, startY, endX, endY, holdMilliseconds | – | Drags from start to end and holds there before it releases, for targets that open on hover. **Has limits.** |
+
+### MouseUtils: Wheel / Scrolling
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Scroll`](docs/mouseutils/Documentation/Scrolling.md#scroll) | wheelDelta | – | Scrolls vertically. Positive scrolls up, negative scrolls down. 120 = one notch. |
+| [`ScrollUp`](docs/mouseutils/Documentation/Scrolling.md#scrollup-scrolldown) | [notches] | – | Scrolls up one notch, or the given number of notches. |
+| [`ScrollDown`](docs/mouseutils/Documentation/Scrolling.md#scrollup-scrolldown) | [notches] | – | Scrolls down one notch, or the given number of notches. |
+| [`ScrollHorizontal`](docs/mouseutils/Documentation/Scrolling.md#scrollhorizontal) | wheelDelta | – | Scrolls horizontally. Positive scrolls right, negative scrolls left. |
+| [`ScrollRight`](docs/mouseutils/Documentation/Scrolling.md#scrollright-scrollleft) | [notches] | – | Scrolls right one notch, or the given number of notches. |
+| [`ScrollLeft`](docs/mouseutils/Documentation/Scrolling.md#scrollright-scrollleft) | [notches] | – | Scrolls left one notch, or the given number of notches. |
+| [`ScrollAt`](docs/mouseutils/Documentation/Scrolling.md#scrollat-scrollhorizontalat) | x, y, wheelDelta | – | Scrolls up or down at the point, then puts the cursor back. |
+| [`ScrollHorizontalAt`](docs/mouseutils/Documentation/Scrolling.md#scrollat-scrollhorizontalat) | x, y, wheelDelta | – | Scrolls left or right at the point, then puts the cursor back. |
+
+### MouseUtils: Cursor Appearance / Visibility / Confinement
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetCursor`](docs/mouseutils/Documentation/CursorAppearance.md#setcursor) | cursor | – | Changes the normal arrow cursor to the given system cursor. Call `ResetSystemCursors` afterwards. **Has limits.** |
+| [`ReplaceSystemCursor`](docs/mouseutils/Documentation/CursorAppearance.md#replacesystemcursor) | slotToReplace, newCursor | – | Replaces a specific system cursor slot with another standard system cursor. **Has limits.** |
+| [`SetCursorFromFile`](docs/mouseutils/Documentation/CursorAppearance.md#setcursorfromfile) | slotToReplace, filePath | – | Loads a cursor from a `.cur`/`.ani` file into the given system cursor slot. **Has limits.** |
+| [`ResetSystemCursors`](docs/mouseutils/Documentation/CursorAppearance.md#resetsystemcursors) | – | – | Restores all system cursors to the Windows defaults. |
+| [`HideCursor`](docs/mouseutils/Documentation/CursorAppearance.md#hidecursor-showcursor-iscursorvisible) | – | returns nothing, **no message** | Hides the cursor. Counterbalanced by `ShowCursor`. **Has limits.** |
+| [`ShowCursor`](docs/mouseutils/Documentation/CursorAppearance.md#hidecursor-showcursor-iscursorvisible) | – | returns nothing, **no message** | Shows the cursor again after `HideCursor`. **Has limits.** |
+| [`IsCursorVisible`](docs/mouseutils/Documentation/CursorAppearance.md#hidecursor-showcursor-iscursorvisible) | – | returns `true` when visible, **no message** | Returns `false` if the cursor was hidden via this component's `HideCursor` method. |
+| [`ClipCursor`](docs/mouseutils/Documentation/CursorAppearance.md#clipcursor) | left, top, right, bottom | – | Confines the cursor to the given screen rectangle until `ReleaseCursorClip` is called. **Has limits.** |
+| [`ReleaseCursorClip`](docs/mouseutils/Documentation/CursorAppearance.md#releasecursorclip) | – | – | Removes cursor confinement set by `ClipCursor`. **Has limits.** |
+| [`GetCursorClipAsRectangle`](docs/mouseutils/Documentation/CursorAppearance.md#getcursorclipasrectangle-getcursorclip) | – | clip | Gets the rectangle the cursor is currently confined to (full virtual screen when unclipped). |
+| [`GetCursorClip`](docs/mouseutils/Documentation/CursorAppearance.md#getcursorclipasrectangle-getcursorclip) | – | left, top, width, height | Gets the rectangle that the cursor is confined to, as four numbers. |
+
+### MouseUtils: Button State / Screen Info
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsLeftButtonDown`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#isleftbuttondown-isrightbuttondown-ismiddlebuttondown) | – | returns `true` when down, **no message** | Returns `true` while the left mouse button is held down. |
+| [`IsRightButtonDown`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#isleftbuttondown-isrightbuttondown-ismiddlebuttondown) | – | returns `true` when down, **no message** | Returns `true` while the right mouse button is held down. |
+| [`IsMiddleButtonDown`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#isleftbuttondown-isrightbuttondown-ismiddlebuttondown) | – | returns `true` when down, **no message** | Returns `true` while the middle mouse button is held down. |
+| [`GetDoubleClickTimeMs`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#getdoubleclicktimems) | – | returns milliseconds, **no message** | Gets the system double-click time in milliseconds. |
+| [`SetDoubleClickTimeMs`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#setdoubleclicktimems) | milliseconds | – | Sets the system double-click time in milliseconds (0 restores the 500 ms default; max 5000). |
+| [`GetScreenWidth`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#getscreenwidth-getscreenheight) | – | returns pixels, **no message** | Gets the width of the primary screen in pixels. |
+| [`GetScreenHeight`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#getscreenwidth-getscreenheight) | – | returns pixels, **no message** | Gets the height of the primary screen in pixels. |
+| [`GetVirtualScreenBounds`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#getvirtualscreenbounds) | – | left, top, width, height, **no message** | Gets the bounding rectangle of the whole virtual screen (all monitors). |
+| [`IsPointOnScreen`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#ispointonscreen) | x, y | returns `true` when on screen, **no message** | Returns `true` if the coordinates lie inside the virtual screen bounds. **Has limits.** |
+| [`ClampToScreenX`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#clamptoscreenx-clamptoscreeny) | x | returns the new X, **no message** | Clamps an X coordinate into the virtual screen's horizontal range. **Has limits.** |
+| [`ClampToScreenY`](docs/mouseutils/Documentation/ButtonStateAndScreenInfo.md#clamptoscreenx-clamptoscreeny) | y | returns the new Y, **no message** | Clamps a Y coordinate into the virtual screen's vertical range. **Has limits.** |
+
+### MouseUtils: Input Blocking (Attended Sessions)
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`BlockUserInput`](docs/mouseutils/Documentation/InputBlocking.md#blockuserinput-unblockuserinput) | – | – | Blocks the real keyboard and mouse for all programs until `UnblockUserInput`. Injected input still works. **Has limits.** |
+| [`UnblockUserInput`](docs/mouseutils/Documentation/InputBlocking.md#blockuserinput-unblockuserinput) | – | returns nothing, **no message** | Gives the keyboard and mouse back. Safe to call when nothing is blocked. **Has limits.** |
+
+### MouseUtils: Background Clicks (PostMessage)
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ClickWindow`](docs/mouseutils/Documentation/BackgroundClicks.md#clickwindow) | hWnd, button | – | Posts a click to the center of a window handle without moving the cursor or stealing focus. **Has limits.** |
+| [`ClickWindowAtPoint`](docs/mouseutils/Documentation/BackgroundClicks.md#clickwindowatpoint) | hWnd, screenX, screenY, button | – | Posts a click to a window at the given screen coordinates (converted to client coords). **Has limits.** |
+| [`ClickWindowAtClientPoint`](docs/mouseutils/Documentation/BackgroundClicks.md#clickwindowatclientpoint) | hWnd, clientX, clientY, button | – | Posts a click to a window at client-area coordinates (Spy++ style). Supports all buttons. **Has limits.** |
+| [`DoubleClickWindowAtClientPoint`](docs/mouseutils/Documentation/BackgroundClicks.md#doubleclickwindowatclientpoint) | hWnd, clientX, clientY | – | Posts a double-click sequence (DOWN/UP/DBLCLK/UP) to a window at client coordinates. **Has limits.** |
+
+### MouseUtils: Window-Relative Targeting
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetWindowBoundsAsRectangle`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#getwindowboundsasrectangle-getwindowbounds) | hWnd | bounds | Gets the screen-space bounding rectangle of a window. |
+| [`GetWindowBounds`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#getwindowboundsasrectangle-getwindowbounds) | hWnd | left, top, width, height | Gets the position and size of a window on the screen, as four numbers. |
+| [`ClientPointToScreen`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#clientpointtoscreen) | hWnd, clientX, clientY | screenX, screenY | Converts a point in a window's client area to screen coordinates. |
+| [`ScreenPointToClient`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#screenpointtoclient) | hWnd, screenX, screenY | clientX, clientY | Converts a screen coordinate to a point relative to a window's client area. |
+| [`ClickAtClientPoint`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#clickatclientpoint) | hWnd, clientX, clientY, button | – | Moves the real cursor to a point inside the window and clicks there. Works where background clicks are ignored (WPF, Electron, Chromium). **Has limits.** |
+| [`ClickAtRelativePosition`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#clickatrelativeposition) | hWnd, xFraction, yFraction, button | – | Clicks at a fraction of the window, such as 0.5 and 0.9, so that it still fits when the window has another size. **Has limits.** |
+| [`GetWindowAtPoint`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#getwindowatpoint) | x, y | returns the window handle, **no message** | Gets the handle of the window at the given screen point (`WindowFromPoint`). |
+| [`SafeClickAt`](docs/mouseutils/Documentation/WindowRelativeTargeting.md#safeclickat) | x, y, button, expectedWindowHandle | – | Clicks only if the expected window is under the point. **Has limits.** |
+
+### MouseUtils: DPI / Physical Coordinates
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetPhysicalCursorX`](docs/mouseutils/Documentation/DpiAndPhysicalCoordinates.md#getphysicalcursorx-getphysicalcursory) | – | x | Gets the cursor X in physical pixels (unaffected by DPI scaling). |
+| [`GetPhysicalCursorY`](docs/mouseutils/Documentation/DpiAndPhysicalCoordinates.md#getphysicalcursorx-getphysicalcursory) | – | y | Gets the cursor Y in physical pixels (unaffected by DPI scaling). |
+| [`IsProcessDpiAware`](docs/mouseutils/Documentation/DpiAndPhysicalCoordinates.md#isprocessdpiaware) | – | returns `true` when DPI-aware, **no message** | Returns `true` if the process is DPI-aware (any level); `false` if DPI-unaware. |
+
+### MouseUtils: Cursor Highlight
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`FlashCursorHighlight`](docs/mouseutils/Documentation/CursorHighlight.md#flashcursorhighlight) | [radius = 30] [flashes = 3] [flashMs = 200] [ringWidth = 3] [colorRef = 0x0000FF] | – | Flashes a ring around the cursor, for demos and recordings. **Has limits.** |
+
+### MouseUtils: Human-like Movement
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`MoveMouseBezier`](docs/mouseutils/Documentation/HumanLikeMovement.md#movemousebezier) | x, y [durationMs = 500] | – | Moves the cursor to the point along a random curve, like a person does. **Has limits.** |
+| [`BezierClickAt`](docs/mouseutils/Documentation/HumanLikeMovement.md#bezierclickat) | x, y, button [durationMs = 500] | – | Moves along a random curve to the point, then clicks. **Has limits.** |
+| [`BezierDoubleClickAt`](docs/mouseutils/Documentation/HumanLikeMovement.md#bezierdoubleclickat) | x, y, button [durationMs = 500] | – | Moves along a random curve to the point, then double-clicks. **Has limits.** |
+| [`BezierDragAndDrop`](docs/mouseutils/Documentation/HumanLikeMovement.md#bezierdraganddrop) | startX, startY, endX, endY [durationMs = 500] | – | Drags with the left button along a random curve. **Has limits.** |
+
+### MouseUtils: Verification & Synchronization
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetPixelColor`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#getpixelcolor) | x, y | color | Reads the color of one screen pixel, as a 0x00BBGGRR number. **Has limits.** |
+| [`WaitForPixelColor`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#waitforpixelcolor) | x, y, expectedColorRef, timeoutMs, pollIntervalMs | `false` = no match in time. If `message` has text, it is an error | Waits until a pixel has the expected color, or the time is over. **Has limits.** |
+| [`WaitForPixelChange`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#waitforpixelchange) | x, y, timeoutMs, pollIntervalMs | `false` = no change in time. If `message` has text, it is an error | Waits until a pixel gets another color, or the time is over. **Has limits.** |
+| [`IsBusyCursorActive`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#isbusycursoractive) | – | `false` = not busy. If `message` has text, it is an error | Tells if the cursor shows that Windows is busy. **Has limits.** |
+| [`GetCurrentCursorType`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#getcurrentcursortype) | – | cursorType | Tells which cursor is on the screen: arrow, hand, busy, `Hidden`, or `Unknown`. **Has limits.** |
+| [`WaitForIdleCursor`](docs/mouseutils/Documentation/VerificationAndSynchronization.md#waitforidlecursor) | timeoutMs, pollIntervalMs | `false` = still busy. If `message` has text, it is an error | Waits until the busy cursor is gone, or the time is over. **Has limits.** |
 
 ## OcrUtils
 
-Pega Robot Studio-ready component that recognizes text from a screen region or an image file using `Windows.Media.Ocr`, with plain-text and structured (positioned) result shapes.
+Reads text from the screen or from a picture file with the OCR of Windows (`Windows.Media.Ocr`). It gives plain text, or text with the place of each line and word.
 
 **Namespace:** `OcrAutomation` | **Assembly:** `OcrAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/ocrutils/README.md) · [Examples and limits](docs/ocrutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `FindTextLocation` | `bool FindTextLocation(string searchText, int left, int top, int width, int height, out int foundLeft, out int foundTop, out int foundWidth, out int foundHeight, out string message)` | Same as `FindTextLocationAsRectangle`, but reports the matched bounding rectangle as scalar left/top/width/height outputs for designers without a `Rectangle` proxy. |
-| `FindTextLocationAsRectangle` | `bool FindTextLocationAsRectangle(string searchText, int left, int top, int width, int height, out Rectangle location, out string message)` | Searches a screen region for text matching a case-insensitive substring and returns its bounding rectangle in screen coordinates. Returns True if found; never throws. |
-| `GetAvailableLanguages` | `List<string> GetAvailableLanguages()` | Gets the BCP-47 language tags of every OCR language pack currently installed. Never throws; returns an empty list if the language list cannot be queried. |
-| `GetAvailableLanguagesDelimited` | `bool GetAvailableLanguagesDelimited(out string tags, out string message, string delimiter = ",")` | Gets the installed OCR language tags as a single delimited string (default comma-separated), for designers without a `List<string>` proxy. Never throws. |
-| `GetStructuredTextFromRegion` | `bool GetStructuredTextFromRegion(int left, int top, int width, int height, out OcrResult result, out string message, string languageTag = null)` | Captures a screen region and returns its recognized text as lines/words with screen-space bounding rectangles. Returns True on success; never throws. |
-| `GetStructuredTextFromRegionAsJson` | `bool GetStructuredTextFromRegionAsJson(int left, int top, int width, int height, out string json, out string message, string languageTag = null)` | Same as `GetStructuredTextFromRegion`, serialized to a JSON string, for designers that cannot construct an `OcrResult` proxy. |
-| `GetTextFromImageFile` | `bool GetTextFromImageFile(string filePath, out string text, out string message, string languageTag = null)` | Loads an image file and returns its recognized text. Returns True on success; never throws. |
-| `GetTextFromRegion` | `bool GetTextFromRegion(int left, int top, int width, int height, out string text, out string message, string languageTag = null)` | Captures a screen region and returns its recognized text. Returns True on success; never throws. |
-| `TryGetAvailableLanguages` | `bool TryGetAvailableLanguages(out List<string> tags, out string message)` | Gets the BCP-47 language tags of every OCR language pack currently installed, reporting failures via `message` instead of an empty list. Never throws. |
-| `WaitForTextToAppear` | `bool WaitForTextToAppear(int left, int top, int width, int height, string expectedText, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Same as `WaitForTextToAppearSimple`, but also reports whether the wait ended because the timeout elapsed via `timedOut`. Never throws. |
-| `WaitForTextToAppearSimple` | `bool WaitForTextToAppearSimple(int left, int top, int width, int height, string expectedText, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen region until it contains text matching `expectedText` (case-insensitive substring), or the timeout elapses. Never throws. |
+**The result can contain names, account numbers and messages that are on the screen.** Read only the smallest region you need, and do not log the text or the JSON.
+
+All places are screen pixels, over all monitors. `languageTag` is a tag such as `en-US`; without it, Windows uses the languages of the user's profile.
+
+**Jump to:** [Region/Image to Plain Text](#ocrutils-regionimage-to-plain-text) · [Structured Results](#ocrutils-structured-results) · [Language](#ocrutils-language) · [Wait-for-Text Polling](#ocrutils-wait-for-text-polling)
+
+### OcrUtils: Region/Image to Plain Text
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetTextFromRegion`](docs/ocrutils/Documentation/PlainText.md#gettextfromregion) | left, top, width, height [languageTag = null] | text | Reads the text in a region of the screen. **Has limits.** |
+| [`GetTextFromImageFile`](docs/ocrutils/Documentation/PlainText.md#gettextfromimagefile) | filePath [languageTag = null] | text | Reads the text in a PNG, JPEG, BMP, GIF or TIFF file. Use only a path that you trust. **Has limits.** |
+
+### OcrUtils: Structured Results
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetStructuredTextFromRegion`](docs/ocrutils/Documentation/StructuredResults.md#getstructuredtextfromregion-getstructuredtextfromregionasjson) | left, top, width, height [languageTag = null] | result | Reads a region of the screen, and gives its lines and words with their places as an `OcrResult`. **Has limits.** |
+| [`GetStructuredTextFromRegionAsJson`](docs/ocrutils/Documentation/StructuredResults.md#getstructuredtextfromregion-getstructuredtextfromregionasjson) | left, top, width, height [languageTag = null] | json | Gives the same as a JSON text, for designers that cannot use an `OcrResult`. **Has limits.** |
+| [`FindTextLocationAsRectangle`](docs/ocrutils/Documentation/StructuredResults.md#findtextlocationasrectangle-findtextlocation) | searchText, left, top, width, height | location | Finds a text in a region of the screen, and gives the place of the first match as a `Rectangle`. Upper and lower case are the same. **`false` with an empty `message` means "not found".** With text in `message`, the search failed. The match can be in another window. **Has limits.** |
+| [`FindTextLocation`](docs/ocrutils/Documentation/StructuredResults.md#findtextlocationasrectangle-findtextlocation) | searchText, left, top, width, height | foundLeft, foundTop, foundWidth, foundHeight | The same, with the place as four numbers. **`false` with an empty `message` means "not found".** With text in `message`, the search failed. The match can be in another window. **Has limits.** |
+
+### OcrUtils: Language
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetAvailableLanguages`](docs/ocrutils/Documentation/Language.md#getavailablelanguages) | – | returns the list of language tags, **no message** | Gives the tags of all installed OCR language packs. An empty list can also mean that Windows could not give the list: use `TryGetAvailableLanguages` to know which. **Has limits.** |
+| [`TryGetAvailableLanguages`](docs/ocrutils/Documentation/Language.md#trygetavailablelanguages) | – | tags | Gives the same list, and returns `false` when Windows could not give it. |
+| [`GetAvailableLanguagesDelimited`](docs/ocrutils/Documentation/Language.md#getavailablelanguagesdelimited) | [delimiter = ","] | tags | Gives the same tags as one text with a delimiter between them. **Has limits.** |
+
+### OcrUtils: Wait-for-Text Polling
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForTextToAppearSimple`](docs/ocrutils/Documentation/WaitForText.md#waitfortexttoappearsimple-waitfortexttoappear) | left, top, width, height, expectedText, timeoutMs, pollIntervalMs | – | Reads a region of the screen again and again, until it contains the text or the time runs out. **`false` with an empty `message` means that the time ran out.** With text in `message`, the wait failed. **Has limits.** |
+| [`WaitForTextToAppear`](docs/ocrutils/Documentation/WaitForText.md#waitfortexttoappearsimple-waitfortexttoappear) | left, top, width, height, expectedText, timeoutMs, pollIntervalMs | timedOut | The same, and `timedOut` says if the time ran out. **Has limits.** |
 
 ## ReconciliationUtils
 
@@ -633,41 +1131,63 @@ Reconciles two JSON datasets or DataTables by business key and reports matches, 
 
 **Namespace:** `ReconciliationAutomation` | **Assembly:** `ReconciliationAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/reconciliationutils/README.md) · [Examples and limits](docs/reconciliationutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddBooleanComparison` | `bool AddBooleanComparison(string name, string leftPointer, string rightPointer, ComparisonNullPolicy nullPolicy, out string message)` | Adds a Boolean comparison (JSON true or false only) with a choice of null policy. |
-| `AddBooleanComparisonSimple` | `bool AddBooleanComparisonSimple(string name, string leftPointer, string rightPointer, out string message)` | Adds a Boolean comparison: both sides must be JSON true or false (not yes, 0 or 1), and a value is required on both sides. |
-| `AddCalendarDateComparison` | `bool AddCalendarDateComparison(string name, string leftPointer, string rightPointer, string leftFormat, string rightFormat, int toleranceDays, ComparisonNullPolicy nullPolicy, out string message)` | Adds a calendar-date comparison with a tolerance in whole calendar days and a null policy. Dates are text read with an explicit format per side (yyyy, MM, dd and separators only); no time zone or culture is involved. |
-| `AddCalendarDateComparisonSimple` | `bool AddCalendarDateComparisonSimple(string name, string leftPointer, string rightPointer, string leftFormat, string rightFormat, out string message)` | Adds an exact calendar-date comparison: text values read with an explicit format per side (built from yyyy, MM, dd and separators, for example yyyy-MM-dd), compared by day with tolerance 0. A value is required on both sides. |
-| `AddDecimalComparison` | `bool AddDecimalComparison(string name, string leftPointer, string rightPointer, string absoluteTolerance, ComparisonNullPolicy nullPolicy, out string message)` | Adds a decimal comparison with an absolute tolerance given as invariant decimal text (for example 0.01) and a null policy. |
-| `AddDecimalComparisonSimple` | `bool AddDecimalComparisonSimple(string name, string leftPointer, string rightPointer, out string message)` | Adds an exact decimal comparison (tolerance 0, a value is required on both sides). |
-| `AddInstantComparison` | `bool AddInstantComparison(string name, string leftPointer, string rightPointer, int toleranceSeconds, ComparisonNullPolicy nullPolicy, out string message)` | Adds an instant comparison with a tolerance in whole seconds and a null policy. Values are ISO text with an explicit offset or Z and are compared as UTC instants; a value with no offset is invalid. |
-| `AddInstantComparisonSimple` | `bool AddInstantComparisonSimple(string name, string leftPointer, string rightPointer, out string message)` | Adds an exact instant comparison: ISO text with an explicit offset or Z (for example 2026-09-26T14:30:00Z or 2026-09-26T10:30:00-04:00), compared as UTC instants with tolerance 0. A value is required on both sides. |
-| `AddKeyMapping` | `bool AddKeyMapping(string name, string leftPointer, string rightPointer, bool trim, bool ignoreCase, out string message)` | Adds a business-key part with a choice of trimming and case-insensitive matching. The pointers are restricted JSON Pointers such as /invoiceNumber. |
-| `AddKeyMappingSimple` | `bool AddKeyMappingSimple(string name, string leftPointer, string rightPointer, out string message)` | Adds a business-key part matched exactly (no trimming, case-sensitive). The pointers are restricted JSON Pointers such as /invoiceNumber. |
-| `AddMoneyComparison` | `bool AddMoneyComparison(string name, string leftPointer, string rightPointer, string leftCurrencyPointer, string rightCurrencyPointer, string absoluteTolerance, ComparisonNullPolicy nullPolicy, out string message)` | Adds a money comparison with an absolute tolerance (invariant decimal text) and a null policy. Each side needs a three-letter currency; different currencies are a CurrencyMismatch and the amounts are not compared. |
-| `AddMoneyComparisonSimple` | `bool AddMoneyComparisonSimple(string name, string leftPointer, string rightPointer, string leftCurrencyPointer, string rightCurrencyPointer, out string message)` | Adds an exact money comparison (tolerance 0, a value is required on both sides). Each side needs a three-letter currency; different currencies never compare amounts. |
-| `AddTextComparison` | `bool AddTextComparison(string name, string leftPointer, string rightPointer, bool trim, bool ignoreCase, ComparisonNullPolicy nullPolicy, out string message)` | Adds a text comparison with a choice of trimming, case-insensitive comparison and null policy. |
-| `AddTextComparisonSimple` | `bool AddTextComparisonSimple(string name, string leftPointer, string rightPointer, out string message)` | Adds an exact text comparison (no trimming, case-sensitive, a value is required on both sides). |
-| `ClearDefinition` | `bool ClearDefinition(out string message)` | Restores the default definition (no keys, no comparisons, default limits) and clears any results. |
-| `ClearResults` | `bool ClearResults(out string message)` | Discards the last run's results. Succeeds even when there are none. |
-| `ConfigureLimits` | `bool ConfigureLimits(int maximumRowsPerSide, int maximumInputCharactersPerSide, int maximumResults, int maximumDifferenceDetails, out string message)` | Sets the resource limits: rows per side, input characters per side, result records and difference details. A run that exceeds a limit fails whole. |
-| `ConfigureOutputLimit` | `bool ConfigureOutputLimit(int maximumOutputCharacters, out string message)` | Sets the most characters ExportResultsJson may produce (default 16,000,000; maximum 64,000,000). Changing it does not discard results, so a report refused for size can be exported again after raising the limit. |
-| `ConfigureTableLimits` | `bool ConfigureTableLimits(int maximumColumns, int maximumCells, int maximumValueCharacters, out string message)` | Sets the DataTable limits used by ReconcileDataTables: columns per table, cells (rows x columns) per table and characters in one text value. Defaults 100, 2,000,000 and 4,096. |
-| `ExportResultsJson` | `bool ExportResultsJson(string runLabel, out string reportJson, out string message)` | Exports the last completed run as one deterministic JSON report: schema version, your run label, the effective definition, the summary and every result. The same inputs, definition and label always give the same text. Fails, leaving the results intact, if the report would exceed the output limit (ConfigureOutputLimit). The report contains your data; handle it accordingly. |
-| `GetDefinitionJson` | `bool GetDefinitionJson(out string definitionJson, out string message)` | Returns the current definition, including limits, as canonical JSON. |
-| `GetResultJson` | `bool GetResultJson(string resultId, out string resultJson, out string message)` | Returns the full detail of one result, including every member of a duplicate-key group. |
-| `GetSummary` | `bool GetSummary(out int leftRowCount, out int rightRowCount, out int matchedPairCount, out int exceptionCount, out string message)` | Returns the headline counts of the last completed run. |
-| `GetSummaryJson` | `bool GetSummaryJson(out string summaryJson, out string message)` | Returns every count of the last completed run as JSON. |
-| `LoadDefinitionJson` | `bool LoadDefinitionJson(string definitionJson, out string message)` | Replaces the whole definition from JSON. An invalid definition is rejected whole and the previous one stays in force. |
-| `ReconcileDataTables` | `bool ReconcileDataTables(DataTable leftTable, DataTable rightTable, out int exceptionCount, out string message)` | Reconciles two DataTables (for example loaded from Excel, CSV or a database). A pointer names one column, such as /Amount. True means the run completed, even with mismatches; exceptionCount is 0 when everything matched. The tables are read, never modified. |
-| `ReconcileJson` | `bool ReconcileJson(string leftJson, string rightJson, out int exceptionCount, out string message)` | Reconciles two JSON arrays of objects. True means the run completed, even with mismatches; exceptionCount is 0 when everything matched. |
-| `ResetResultCursor` | `bool ResetResultCursor(out string message)` | Restarts exception and difference reading from the first exception. |
-| `TryReadNextDifference` | `bool TryReadNextDifference(out bool hasItem, out string ruleName, out string reasonCode, out string leftValueJson, out string rightValueJson, out string explanation, out string message)` | Reads the next field difference of the exception most recently read. hasItem is False when there are no more. A missing value is null; a JSON null is the text null. |
-| `TryReadNextException` | `bool TryReadNextException(out bool hasItem, out string resultId, out string kind, out string keyJson, out int leftRowIndex, out int rightRowIndex, out string reason, out int differenceCount, out string message)` | Reads the next exception of the last run. hasItem is False when there are no more. kind is a stable code such as Different or OnlyLeft; a row index is -1 when absent or ambiguous. |
-| `ValidateDefinitionJson` | `bool ValidateDefinitionJson(string definitionJson, out int errorCount, out string reportJson, out string message)` | Validates a JSON definition without loading it. Returns True when validation ran; errorCount is 0 for a valid definition and reportJson lists the findings. |
+**An `exceptionCount` of 0 does not prove that anything was compared, and it is -1 when the run failed.** Before a robot releases a payment or closes a case, read [Before you trust a zero](docs/reconciliationutils/Documentation/ResultsAndCounts.md#before-you-trust-a-zero).
+
+**Values come back as they were sent.** Encode them before you put them in HTML, and do not let a spreadsheet run them as a formula. More in [Notes & Caveats](docs/reconciliationutils/README.md#notes--caveats).
+
+A pointer selects a field, such as `/invoiceNumber`, or a column of a DataTable. `nullPolicy` says if two nulls are equal. A `...Simple` method does not trim, is case-sensitive, has tolerance 0, and needs a value on both sides.
+
+**Jump to:** [Definition](#reconciliationutils-definition) · [Run](#reconciliationutils-run) · [Results](#reconciliationutils-results)
+
+### ReconciliationUtils: Definition
+
+A method that changes the definition discards the results of the last run. Only `ConfigureOutputLimit` keeps them.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ClearDefinition`](docs/reconciliationutils/Documentation/Definition.md#cleardefinition) | – | – | Goes back to no keys, no comparisons and the default limits. **Has limits.** |
+| [`AddKeyMappingSimple`](docs/reconciliationutils/Documentation/Definition.md#addkeymappingsimple-addkeymapping) | name, leftPointer, rightPointer | – | Adds a field that identifies a record, matched exactly. **Has limits.** |
+| [`AddKeyMapping`](docs/reconciliationutils/Documentation/Definition.md#addkeymappingsimple-addkeymapping) | name, leftPointer, rightPointer, trim, ignoreCase | – | Adds a field that identifies a record. You choose if spaces around it and casing matter. **Has limits.** |
+| [`AddTextComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#addtextcomparisonsimple-addtextcomparison) | name, leftPointer, rightPointer | – | Compares a text field exactly. **Has limits.** |
+| [`AddTextComparison`](docs/reconciliationutils/Documentation/Definition.md#addtextcomparisonsimple-addtextcomparison) | name, leftPointer, rightPointer, trim, ignoreCase, nullPolicy | – | Compares a text field. You choose if spaces around it, casing and nulls matter. **Has limits.** |
+| [`AddDecimalComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#adddecimalcomparisonsimple-adddecimalcomparison) | name, leftPointer, rightPointer | – | Compares a number exactly. **Has limits.** |
+| [`AddDecimalComparison`](docs/reconciliationutils/Documentation/Definition.md#adddecimalcomparisonsimple-adddecimalcomparison) | name, leftPointer, rightPointer, absoluteTolerance, nullPolicy | – | Compares a number with a tolerance, given as text such as `0.01`. **Has limits.** |
+| [`AddBooleanComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#addbooleancomparisonsimple-addbooleancomparison) | name, leftPointer, rightPointer | – | Compares a true/false field. Both sides must be JSON `true` or `false`, not `yes`, 0 or 1. **Has limits.** |
+| [`AddBooleanComparison`](docs/reconciliationutils/Documentation/Definition.md#addbooleancomparisonsimple-addbooleancomparison) | name, leftPointer, rightPointer, nullPolicy | – | The same, and you choose if two nulls are equal. **Has limits.** |
+| [`AddMoneyComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#addmoneycomparisonsimple-addmoneycomparison) | name, leftPointer, rightPointer, leftCurrencyPointer, rightCurrencyPointer | – | Compares an amount and its currency exactly. Amounts in different currencies are never compared. **Has limits.** |
+| [`AddMoneyComparison`](docs/reconciliationutils/Documentation/Definition.md#addmoneycomparisonsimple-addmoneycomparison) | name, leftPointer, rightPointer, leftCurrencyPointer, rightCurrencyPointer, absoluteTolerance, nullPolicy | – | Compares an amount with a tolerance, given as text such as `0.01`, and its currency. Amounts in different currencies are never compared. **Has limits.** |
+| [`AddCalendarDateComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#addcalendardatecomparisonsimple-addcalendardatecomparison) | name, leftPointer, rightPointer, leftFormat, rightFormat | – | Compares a date without a time. Each side is text in its own format, such as `yyyy-MM-dd`. **Has limits.** |
+| [`AddCalendarDateComparison`](docs/reconciliationutils/Documentation/Definition.md#addcalendardatecomparisonsimple-addcalendardatecomparison) | name, leftPointer, rightPointer, leftFormat, rightFormat, toleranceDays, nullPolicy | – | The same, with a tolerance in calendar days. **Has limits.** |
+| [`AddInstantComparisonSimple`](docs/reconciliationutils/Documentation/Definition.md#addinstantcomparisonsimple-addinstantcomparison) | name, leftPointer, rightPointer | – | Compares a moment in time, as text with an offset or `Z`, such as `2026-09-26T14:30:00Z`. A value without an offset is invalid. **Has limits.** |
+| [`AddInstantComparison`](docs/reconciliationutils/Documentation/Definition.md#addinstantcomparisonsimple-addinstantcomparison) | name, leftPointer, rightPointer, toleranceSeconds, nullPolicy | – | The same, with a tolerance in seconds. **Has limits.** |
+| [`LoadDefinitionJson`](docs/reconciliationutils/Documentation/Definition.md#loaddefinitionjson) | definitionJson | – | Replaces the whole definition with one from JSON. With any problem, the definition from before stays. **Has limits.** |
+| [`GetDefinitionJson`](docs/reconciliationutils/Documentation/Definition.md#getdefinitionjson) | – | definitionJson | Gives the current definition as JSON, to save and load again. **Has limits.** |
+| [`ValidateDefinitionJson`](docs/reconciliationutils/Documentation/Definition.md#validatedefinitionjson) | definitionJson | errorCount, reportJson | Checks a definition without loading it. **`true` means only that the check ran:** the definition is valid when `errorCount` is 0 too. **Has limits.** |
+| [`ConfigureLimits`](docs/reconciliationutils/Documentation/Definition.md#configurelimits) | maximumRowsPerSide, maximumInputCharactersPerSide, maximumResults, maximumDifferenceDetails | – | Sets how large the input and the results of a run may be. A run over a limit fails whole. **Has limits.** |
+| [`ConfigureOutputLimit`](docs/reconciliationutils/Documentation/Definition.md#configureoutputlimit) | maximumOutputCharacters | – | Sets how long the text from `ExportResultsJson` and `GetResultJson` may be: 16,000,000 when not set, 64,000,000 at most. **It keeps the results**, so you can ask for a refused text again. **Has limits.** |
+| [`ConfigureTableLimits`](docs/reconciliationutils/Documentation/Definition.md#configuretablelimits) | maximumColumns, maximumCells, maximumValueCharacters | – | Sets how large a DataTable may be: 100 columns, 2,000,000 cells and 4,096 characters in one value when not set. **Has limits.** |
+
+### ReconciliationUtils: Run
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ReconcileJson`](docs/reconciliationutils/Documentation/Run.md#reconcilejson) | leftJson, rightJson | exceptionCount | Compares two JSON arrays of objects. `true` means that the run is complete, also when records do not match. **`exceptionCount` is -1 when the run failed. 0 does not prove that anything was compared:** it is also 0 for two empty inputs, and without comparisons only the keys are matched. **Has limits.** |
+| [`ReconcileDataTables`](docs/reconciliationutils/Documentation/Run.md#reconciledatatables) | leftTable, rightTable | exceptionCount | Compares two DataTables, for example from Excel, CSV or a database, and never changes them. `true` means that the run is complete, also when records do not match. **`exceptionCount` is -1 when the run failed. 0 does not prove that anything was compared:** it is also 0 for two empty tables, and without comparisons only the keys are matched. **Has limits.** |
+
+### ReconciliationUtils: Results
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetSummary`](docs/reconciliationutils/Documentation/Results.md#getsummary) | – | leftRowCount, rightRowCount, matchedPairCount, exceptionCount | Gives the main counts of the last run. `exceptionCount` is -1 when there are no results to count. **Has limits.** |
+| [`GetSummaryJson`](docs/reconciliationutils/Documentation/Results.md#getsummaryjson) | – | summaryJson | Gives all counts of the last run as JSON, and if both inputs were empty. **Has limits.** |
+| [`ResetResultCursor`](docs/reconciliationutils/Documentation/Results.md#resetresultcursor) | – | – | Starts again at the first exception. **Has limits.** |
+| [`TryReadNextException`](docs/reconciliationutils/Documentation/Results.md#tryreadnextexception) | – | hasItem, resultId, kind, keyJson, leftRowIndex, rightRowIndex, reason, differenceCount | Gives the next result that is not a match. `hasItem` is `false` when there are no more. `kind` is a fixed code such as `Different` or `OnlyLeft`. A row index is -1 when that side has no row, or several. **Has limits.** |
+| [`TryReadNextDifference`](docs/reconciliationutils/Documentation/Results.md#tryreadnextdifference) | – | hasItem, ruleName, reasonCode, leftValueJson, rightValueJson, explanation | Gives the next field that differs or cannot be compared, of the exception that you read last. `hasItem` is `false` when there are no more. A missing value is null, and a null in the input is the text `null`. **Has limits.** |
+| [`GetResultJson`](docs/reconciliationutils/Documentation/Results.md#getresultjson) | resultId | resultJson | Gives everything about one result, with all rows of a duplicate key. A text over the output limit is refused, and the results stay. **Has limits.** |
+| [`ExportResultsJson`](docs/reconciliationutils/Documentation/Results.md#exportresultsjson) | runLabel | reportJson | Gives one JSON report of the last run: your label, the definition, the counts and every result. **The report has your data.** A report over the output limit is refused, and the results stay. **Has limits.** |
+| [`ClearResults`](docs/reconciliationutils/Documentation/Results.md#clearresults) | – | – | Removes the results of the last run. It also returns `true` when there are none. |
 
 ## ResourceLockUtils
 
@@ -675,144 +1195,242 @@ Locks on named resources (a legacy login, a license seat, a shared workbook) tha
 
 **Namespace:** `ResourceLockAutomation` | **Assembly:** `ResourceLockAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/resourcelockutils/README.md) · [Examples and limits](docs/resourcelockutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AcquireLock` | `bool AcquireLock(LockScope scope, string resource, string holder, int leaseSeconds, int waitMilliseconds, out bool acquired, out string token, out string currentHolder, out string message)` | Waits up to waitMilliseconds for a lock on a resource and takes it as soon as it is free. acquired is False when the wait ended first, and currentHolder then names who has it. Run it on an asynchronous link so the wait does not block the user interface. |
-| `AcquireSlot` | `bool AcquireSlot(LockScope scope, string resource, int capacity, string holder, int leaseSeconds, int waitMilliseconds, out bool acquired, out string token, out int holderCount, out string message)` | Waits up to waitMilliseconds for one of capacity slots on a resource and takes it as soon as one is free. acquired is False when the wait ended first. Run it on an asynchronous link so the wait does not block the user interface. |
-| `ConfigureLockFolder` | `bool ConfigureLockFolder(string folderPath, out string message)` | Sets the folder that holds Machine-scope locks for this component: an absolute local path, or empty for the default (ProgramData\AwesomeRpaUtils\Locks). Every robot that shares locks must use the same folder. |
-| `ForceReleaseLock` | `bool ForceReleaseLock(LockScope scope, string resource, bool confirmForceRelease, out int releasedCount, out string message)` | Releases a resource whatever holds it, for an operator who knows the holder is gone; confirmForceRelease must be True. releasedCount is how many holders lost their lease; each is told so by RenewLock or ReleaseLock. |
-| `GetLockStatus` | `bool GetLockStatus(LockScope scope, string resource, out bool held, out string holders, out int expiresInSeconds, out int holderCount, out string message)` | Reports whether a resource is held, by whom (the holders of slots separated by \|), in how many seconds the first lease ends, and how many holders it has. Changes nothing. |
-| `GetLocksJson` | `bool GetLocksJson(LockScope scope, out string locksJson, out string message)` | Returns every held lock and slot in the scope as JSON: the resource, holder and lease end, and for the Machine scope the holder's machine, session and process. Changes nothing. |
-| `ReleaseLock` | `bool ReleaseLock(LockScope scope, string resource, string token, out bool released, out string message)` | Releases a lock or slot, from any thread that has the token. released is False when the lease had already been lost (it expired or another holder took it over), so the work may have overlapped with another holder's. |
-| `RenewLock` | `bool RenewLock(LockScope scope, string resource, string token, int leaseSeconds, out bool renewed, out int expiresInSeconds, out string message)` | Extends a held lock or slot to leaseSeconds from now, from any thread that has the token. renewed is False when the lease was already lost (it expired or another holder took it over): stop using the resource. |
-| `TryAcquireLock` | `bool TryAcquireLock(LockScope scope, string resource, string holder, int leaseSeconds, out bool acquired, out string token, out string currentHolder, out string message)` | Takes a lock on a resource now if it is free, without waiting. acquired is False when another holder has it, and currentHolder then names who. Keep the token: RenewLock and ReleaseLock need it, from any thread. The lease ends after leaseSeconds unless it is renewed. |
-| `TryAcquireSlot` | `bool TryAcquireSlot(LockScope scope, string resource, int capacity, string holder, int leaseSeconds, out bool acquired, out string token, out int holderCount, out string message)` | Takes one of capacity slots on a resource now if one is free (a pool of licenses, logins or sessions), without waiting. holderCount is how many slots are taken. Every caller must give the same capacity for the resource. The token works with RenewLock and ReleaseLock. |
-| `ValidateLockFolder` | `bool ValidateLockFolder(out bool usable, out string reportJson, out string message)` | Checks the Machine-scope lock folder: usable is True when this robot can create lock files there, and reportJson also says whether it can delete its own and other robots' files. Run it once under each robot account when setting up a server. |
+**A lock that is taken is a normal result:** the method returns `true`, and `acquired` is `false`.
+
+**The rights of the lock folder protect the locks of the `Machine` scope.** An account that can create files in it can free or block a lock, and in the default folder every user of the machine can. More in [Notes & Caveats](docs/resourcelockutils/README.md#notes--caveats).
+
+`scope` is `Process` (this Robot Runtime) or `Machine` (every robot on the machine). `resource` is the name of what you lock, and `holder` is who holds it, typically the robot name.
+
+**Jump to:** [Acquire](#resourcelockutils-acquire) · [Hold](#resourcelockutils-hold) · [Inspect](#resourcelockutils-inspect) · [Setup and operations](#resourcelockutils-setup-and-operations)
+
+### ResourceLockUtils: Acquire
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryAcquireLock`](docs/resourcelockutils/Documentation/Acquire.md#tryacquirelock) | scope, resource, holder, leaseSeconds | acquired, token, currentHolder | Takes a lock now if it is free, without waiting. Keep the `token`: `RenewLock` and `ReleaseLock` need it. The lock ends after `leaseSeconds` unless you renew it. **Has limits.** |
+| [`AcquireLock`](docs/resourcelockutils/Documentation/Acquire.md#acquirelock) | scope, resource, holder, leaseSeconds, waitMilliseconds | acquired, token, currentHolder | Waits for a lock, and takes it as soon as it is free. `acquired` is `false` when the wait ended first. Run it on an asynchronous link, because it blocks while it waits. **Has limits.** |
+| [`TryAcquireSlot`](docs/resourcelockutils/Documentation/Acquire.md#tryacquireslot) | scope, resource, capacity, holder, leaseSeconds | acquired, token, holderCount | Takes one of `capacity` slots now if one is free, for a pool of licenses, logins or sessions. Every caller must give the same `capacity`. **Has limits.** |
+| [`AcquireSlot`](docs/resourcelockutils/Documentation/Acquire.md#acquireslot) | scope, resource, capacity, holder, leaseSeconds, waitMilliseconds | acquired, token, holderCount | Waits for one of `capacity` slots, and takes it as soon as one is free. Every caller must give the same `capacity`. Run it on an asynchronous link, because it blocks while it waits. **Has limits.** |
+
+### ResourceLockUtils: Hold
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`RenewLock`](docs/resourcelockutils/Documentation/Hold.md#renewlock) | scope, resource, token, leaseSeconds | renewed, expiresInSeconds | Extends a lock or slot to `leaseSeconds` from now, from any thread. **`false` does not mean that the lock is lost:** try again before it ends. Only `true` with `renewed` = `false` means that it is lost: then stop using the resource. **Has limits.** |
+| [`ReleaseLock`](docs/resourcelockutils/Documentation/Hold.md#releaselock) | scope, resource, token | released | Releases a lock or slot, from any thread. **`false` does not mean that the lock is lost:** it may still be held, so try again. Only `true` with `released` = `false` means that it was lost before: your work may have overlapped with another holder's. **Has limits.** |
+
+### ResourceLockUtils: Inspect
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetLockStatus`](docs/resourcelockutils/Documentation/Inspect.md#getlockstatus) | scope, resource | held, holders, expiresInSeconds, holderCount | Tells if a resource is held, by whom, and in how many seconds the first lease ends. Changes nothing. **Has limits.** |
+| [`GetLocksJson`](docs/resourcelockutils/Documentation/Inspect.md#getlocksjson) | scope | locksJson | Gives every held lock and slot in the scope as JSON, with the holder and the lease end. Changes nothing. **Has limits.** |
+
+### ResourceLockUtils: Setup and operations
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ForceReleaseLock`](docs/resourcelockutils/Documentation/SetupAndOperations.md#forcereleaselock) | scope, resource, confirmForceRelease | releasedCount | Releases a resource whatever holds it, for an operator who knows that the holder is gone. `confirmForceRelease` must be `true`. It does not stop the holder. **Has limits.** |
+| [`ConfigureLockFolder`](docs/resourcelockutils/Documentation/SetupAndOperations.md#configurelockfolder) | folderPath | – | Sets the folder for the locks of the `Machine` scope: an absolute local path, or empty for the default. Every robot that shares locks must use the same folder. **Has limits.** |
+| [`ValidateLockFolder`](docs/resourcelockutils/Documentation/SetupAndOperations.md#validatelockfolder) | – | usable, reportJson | Checks if this robot can use the lock folder, and reports what is not safe. Run it once under each robot account when you set up a server. **Read the warnings also when `usable` is `true`.** **Has limits.** |
 
 ## ScreenCaptureUtils
 
-Pega Robot Studio-ready component that captures the screen, a region, or a window to a file/clipboard, compares captures against a baseline for visual verification, and annotates or redacts saved screenshots for audit evidence.
+Takes pictures of the screen, a region or a window, for a file or the clipboard. Also compares the screen with a saved picture, and marks or covers parts of a saved picture.
 
 **Namespace:** `ScreenCaptureAutomation` | **Assembly:** `ScreenCaptureAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/screencaptureutils/README.md) · [Examples and limits](docs/screencaptureutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `CaptureActiveWindow` | `bool CaptureActiveWindow(out Bitmap image, out string message)` | Captures the current foreground window to an in-memory image. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureActiveWindowToClipboard` | `bool CaptureActiveWindowToClipboard(out string message)` | Captures the current foreground window and copies it to the clipboard as an image. Never throws. |
-| `CaptureActiveWindowToFile` | `bool CaptureActiveWindowToFile(string filePath, out string message)` | Captures the current foreground window to an image file. Never throws. |
-| `CaptureAllScreens` | `bool CaptureAllScreens(out Bitmap image, out string message)` | Captures the entire virtual screen (all monitors) to an in-memory image. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureAllScreensToClipboard` | `bool CaptureAllScreensToClipboard(out string message)` | Captures the entire virtual screen and copies it to the clipboard as an image, via an internal STA thread regardless of the caller's apartment state. Never throws. |
-| `CaptureAllScreensToFile` | `bool CaptureAllScreensToFile(string filePath, out string message)` | Captures the entire virtual screen (all monitors) to an image file. Never throws. |
-| `CaptureAroundPoint` | `bool CaptureAroundPoint(int x, int y, int width, int height, out Bitmap image, out string message)` | Captures a square region centered on the given point to an in-memory image. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureAroundPointToClipboard` | `bool CaptureAroundPointToClipboard(int x, int y, int width, int height, out string message)` | Captures a square region centered on the given point and copies it to the clipboard as an image. Never throws. |
-| `CaptureAroundPointToFile` | `bool CaptureAroundPointToFile(int x, int y, int width, int height, string filePath, out string message)` | Captures a square region centered on the given point to an image file. Never throws. |
-| `CaptureRegion` | `bool CaptureRegion(int left, int top, int width, int height, out Bitmap image, out string message)` | Captures a specific screen region to an in-memory image. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureRegionToClipboard` | `bool CaptureRegionToClipboard(int left, int top, int width, int height, out string message)` | Captures a specific screen region and copies it to the clipboard as an image. Never throws. |
-| `CaptureRegionToFile` | `bool CaptureRegionToFile(int left, int top, int width, int height, string filePath, out string message)` | Captures a specific screen region to an image file. Never throws. |
-| `CaptureScreen` | `bool CaptureScreen(int screenIndex, out Bitmap image, out string message)` | Captures a single screen (monitor) by index to an in-memory image, for a multi-monitor session. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureScreenToClipboard` | `bool CaptureScreenToClipboard(int screenIndex, out string message)` | Captures a single screen (monitor) by index and copies it to the clipboard as an image. Never throws. |
-| `CaptureScreenToFile` | `bool CaptureScreenToFile(int screenIndex, string filePath, out string message)` | Captures a single screen (monitor) by index to an image file. Never throws. |
-| `CaptureStepEvidence` | `bool CaptureStepEvidence(string stepName, string folderPath, out string fullPath, out string message)` | Captures the full screen to a sequentially- and time-stamped evidence file (`{counter}_{stepName}_{timestamp}.png`). Never throws. |
-| `CaptureWindow` | `bool CaptureWindow(IntPtr hWnd, out Bitmap image, out string message)` | Captures a window to an in-memory image using `PrintWindow`, which can succeed even when the window is covered by other windows. Caller must `Dispose()` the returned image. Never throws. |
-| `CaptureWindowToClipboard` | `bool CaptureWindowToClipboard(IntPtr hWnd, out string message)` | Captures a window and copies it to the clipboard as an image, using `PrintWindow`. Never throws. |
-| `CaptureWindowToFile` | `bool CaptureWindowToFile(IntPtr hWnd, string filePath, out string message)` | Captures a window to an image file using `PrintWindow`. Never throws. |
-| `CompareRegionToBaseline` | `bool CompareRegionToBaseline(int left, int top, int width, int height, string baselineImagePath, double tolerancePercent, out double actualDifferencePercent, out bool comparisonCompleted, out string message)` | Same as `CompareRegionToBaselineSimple`, but also reports whether the comparison actually ran to completion via `comparisonCompleted`. Never throws. |
-| `CompareRegionToBaselineSimple` | `bool CompareRegionToBaselineSimple(int left, int top, int width, int height, string baselineImagePath, double tolerancePercent, out double actualDifferencePercent, out string message)` | Compares a screen region against a previously-saved baseline image, pixel-by-pixel, and reports whether the difference is within tolerance. Never throws. |
-| `DrawArrowToPoint` | `bool DrawArrowToPoint(string imagePath, int x, int y, int colorRef, out string message, int length = 40, int lineWidth = 3)` | Draws an arrow pointing at the given coordinates onto a saved screenshot and overwrites it in place. Never throws. |
-| `DrawArrowToPoint` | `bool DrawArrowToPoint(string imagePath, int x, int y, Color color, out string message, int length = 40, int lineWidth = 3)` | Same, taking the color as a `System.Drawing.Color` instead of a packed colorRef. |
-| `DrawArrowToPoint` | `bool DrawArrowToPoint(string imagePath, int x, int y, int red, int green, int blue, out string message, int length = 40, int lineWidth = 3)` | Same, taking the color as RGB components (0-255 each, clamped) instead of a packed colorRef. |
-| `DrawHighlightBox` | `bool DrawHighlightBox(string imagePath, int left, int top, int right, int bottom, int colorRef, out string message, int lineWidth = 3)` | Draws a rectangular highlight box onto a saved screenshot and overwrites it in place. Never throws. |
-| `DrawHighlightBox` | `bool DrawHighlightBox(string imagePath, int left, int top, int right, int bottom, Color color, out string message, int lineWidth = 3)` | Same, taking the color as a `System.Drawing.Color` instead of a packed colorRef. |
-| `DrawHighlightBox` | `bool DrawHighlightBox(string imagePath, int left, int top, int right, int bottom, int red, int green, int blue, out string message, int lineWidth = 3)` | Same, taking the color as RGB components (0-255 each, clamped) instead of a packed colorRef. |
-| `GetRegionHash` | `bool GetRegionHash(int left, int top, int width, int height, out string hash, out string message)` | Computes a lightweight perceptual hash (an 8x8 average hash) of a screen region, for cheap "did this area visibly change" checks. Never throws. |
-| `GetScreenCount` | `bool GetScreenCount(out int count, out string message)` | Reports how many screens (monitors) this session sees, so an automation can validate a `screenIndex` before passing it to the indexed capture overloads. Never throws. |
-| `RedactRegion` | `bool RedactRegion(string imagePath, int left, int top, int width, int height, out string message, int colorRef = 0x000000)` | Fills a rectangular region of a saved screenshot with a solid color (default black), permanently redacting it in place. Never throws. |
-| `RedactRegion` | `bool RedactRegion(string imagePath, int left, int top, int width, int height, Color color, out string message)` | Same, taking the fill color as a `System.Drawing.Color` instead of a packed colorRef. |
-| `RedactRegion` | `bool RedactRegion(string imagePath, int left, int top, int width, int height, int red, int green, int blue, out string message)` | Same, taking the fill color as RGB components (0-255 each, clamped) instead of a packed colorRef. |
-| `WaitForRegionToChange` | `bool WaitForRegionToChange(int left, int top, int width, int height, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Same as `WaitForRegionToChangeSimple`, but also reports whether the wait ended because the timeout elapsed via `timedOut`. Never throws. |
-| `WaitForRegionToChangeSimple` | `bool WaitForRegionToChangeSimple(int left, int top, int width, int height, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen region until its perceptual hash changes from what it was when this method was called, or the timeout elapses. Never throws. |
+**Coordinates are not the same everywhere.** Core Capture and Verification & Comparison use pixels of the screen, over all monitors. Annotation & Redaction uses pixels of the saved picture: (0, 0) is its top-left corner. [How to convert them](docs/screencaptureutils/Documentation/AnnotationAndRedaction.md#converting-screen-coordinates-to-image-coordinates).
+
+`hWnd` is the handle of a window, for example from `WindowUtils.FindWindowByTitle`.
+
+**Jump to:** [Properties](#screencaptureutils-properties) · [Core Capture](#screencaptureutils-core-capture) · [Verification & Comparison](#screencaptureutils-verification--comparison) · [Annotation & Redaction](#screencaptureutils-annotation--redaction)
+
+### ScreenCaptureUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`ExcludeCapturesFromClipboardHistory`](docs/screencaptureutils/Documentation/Properties.md#excludecapturesfromclipboardhistory) | true/false | can be set | Keeps the pictures of the `...ToClipboard` methods out of the clipboard history (Win+V) and the cloud clipboard. `true` when not set. **Has limits.** |
+
+### ScreenCaptureUtils: Core Capture
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CaptureAllScreens`](docs/screencaptureutils/Documentation/CoreCapture.md#captureallscreens-captureallscreenstofile-captureallscreenstoclipboard) | – | image | Captures all monitors as one picture, a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureAllScreensToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#captureallscreens-captureallscreenstofile-captureallscreenstoclipboard) | filePath | – | Captures all monitors as one picture and saves it to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureAllScreensToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#captureallscreens-captureallscreenstofile-captureallscreenstoclipboard) | – | – | Captures all monitors as one picture and copies it to the clipboard. **Has limits.** |
+| [`CaptureScreen`](docs/screencaptureutils/Documentation/CoreCapture.md#capturescreen-capturescreentofile-capturescreentoclipboard) | screenIndex | image | Captures one monitor as a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureScreenToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#capturescreen-capturescreentofile-capturescreentoclipboard) | screenIndex, filePath | – | Captures one monitor and saves the picture to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureScreenToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#capturescreen-capturescreentofile-capturescreentoclipboard) | screenIndex | – | Captures one monitor and copies the picture to the clipboard. **Has limits.** |
+| [`GetScreenCount`](docs/screencaptureutils/Documentation/CoreCapture.md#getscreencount) | – | count | Tells how many monitors this session has, to check a `screenIndex` before you use it. **Has limits.** |
+| [`CaptureRegion`](docs/screencaptureutils/Documentation/CoreCapture.md#captureregion-captureregiontofile-captureregiontoclipboard) | left, top, width, height | image | Captures a part of the screen as a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureRegionToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#captureregion-captureregiontofile-captureregiontoclipboard) | left, top, width, height, filePath | – | Captures a part of the screen and saves the picture to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureRegionToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#captureregion-captureregiontofile-captureregiontoclipboard) | left, top, width, height | – | Captures a part of the screen and copies the picture to the clipboard. **Has limits.** |
+| [`CaptureWindow`](docs/screencaptureutils/Documentation/CoreCapture.md#capturewindow-capturewindowtofile-capturewindowtoclipboard) | hWnd | image | Captures one window, also when other windows cover it, as a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureWindowToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#capturewindow-capturewindowtofile-capturewindowtoclipboard) | hWnd, filePath | – | Captures one window, also when other windows cover it, and saves the picture to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureWindowToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#capturewindow-capturewindowtofile-capturewindowtoclipboard) | hWnd | – | Captures one window, also when other windows cover it, and copies the picture to the clipboard. **Has limits.** |
+| [`CaptureActiveWindow`](docs/screencaptureutils/Documentation/CoreCapture.md#captureactivewindow-captureactivewindowtofile-captureactivewindowtoclipboard) | – | image | Captures the window that is active now as a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureActiveWindowToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#captureactivewindow-captureactivewindowtofile-captureactivewindowtoclipboard) | filePath | – | Captures the window that is active now and saves the picture to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureActiveWindowToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#captureactivewindow-captureactivewindowtofile-captureactivewindowtoclipboard) | – | – | Captures the window that is active now and copies the picture to the clipboard. **Has limits.** |
+| [`CaptureAroundPoint`](docs/screencaptureutils/Documentation/CoreCapture.md#capturearoundpoint-capturearoundpointtofile-capturearoundpointtoclipboard) | x, y, width, height | image | Captures a part of the screen with a point in its center as a `Bitmap` in memory. **You must dispose it.** **Has limits.** |
+| [`CaptureAroundPointToFile`](docs/screencaptureutils/Documentation/CoreCapture.md#capturearoundpoint-capturearoundpointtofile-capturearoundpointtoclipboard) | x, y, width, height, filePath | – | Captures a part of the screen with a point in its center and saves the picture to a file. An existing file is replaced. **Has limits.** |
+| [`CaptureAroundPointToClipboard`](docs/screencaptureutils/Documentation/CoreCapture.md#capturearoundpoint-capturearoundpointtofile-capturearoundpointtoclipboard) | x, y, width, height | – | Captures a part of the screen with a point in its center and copies the picture to the clipboard. **Has limits.** |
+| [`CaptureStepEvidence`](docs/screencaptureutils/Documentation/CoreCapture.md#capturestepevidence) | stepName, folderPath | fullPath | Captures all monitors to a PNG file with a number, the step name and the time in its name, such as `001_LoggedIn_20260917_090512.png`. **Has limits.** |
+
+### ScreenCaptureUtils: Verification & Comparison
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetRegionHash`](docs/screencaptureutils/Documentation/VerificationAndComparison.md#getregionhash) | left, top, width, height | hash | Makes a short code for how a region looks, for a cheap "did this change?". The same code does not prove that nothing changed. **Has limits.** |
+| [`WaitForRegionToChangeSimple`](docs/screencaptureutils/Documentation/VerificationAndComparison.md#waitforregiontochangesimple) | left, top, width, height, timeoutMs, pollIntervalMs | `false` = no change in time. If `message` has text, it is an error | Waits until a region looks different, or the time is over. **Has limits.** |
+| [`WaitForRegionToChange`](docs/screencaptureutils/Documentation/VerificationAndComparison.md#waitforregiontochange) | left, top, width, height, timeoutMs, pollIntervalMs | timedOut | The same wait. `timedOut` tells "no change in time" from an error. **Has limits.** |
+| [`CompareRegionToBaselineSimple`](docs/screencaptureutils/Documentation/VerificationAndComparison.md#compareregiontobaselinesimple) | left, top, width, height, baselineImagePath, tolerancePercent | actualDifferencePercent | Compares a region with a saved picture. `false` = too different. If `message` has text, it is an error. **Has limits.** |
+| [`CompareRegionToBaseline`](docs/screencaptureutils/Documentation/VerificationAndComparison.md#compareregiontobaseline) | left, top, width, height, baselineImagePath, tolerancePercent | actualDifferencePercent, comparisonCompleted | The same comparison. `comparisonCompleted` tells "too different" from an error. **Has limits.** |
+
+### ScreenCaptureUtils: Annotation & Redaction
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`DrawHighlightBox`](docs/screencaptureutils/Documentation/AnnotationAndRedaction.md#drawhighlightbox) | imagePath, left, top, right, bottom, colorRef [lineWidth = 3]<br>**or** imagePath, left, top, right, bottom, red, green, blue [lineWidth = 3]<br>**or** imagePath, left, top, right, bottom, color [lineWidth = 3] | – | Draws the lines of a box on a saved picture. **Changes the file itself.** **Has limits.** |
+| [`DrawArrowToPoint`](docs/screencaptureutils/Documentation/AnnotationAndRedaction.md#drawarrowtopoint) | imagePath, x, y, colorRef [length = 40] [lineWidth = 3]<br>**or** imagePath, x, y, red, green, blue [length = 40] [lineWidth = 3]<br>**or** imagePath, x, y, color [length = 40] [lineWidth = 3] | – | Draws an arrow on a saved picture that points at the given place. **Changes the file itself.** **Has limits.** |
+| [`RedactRegion`](docs/screencaptureutils/Documentation/AnnotationAndRedaction.md#redactregion) | imagePath, left, top, width, height [colorRef = 0x000000]<br>**or** imagePath, left, top, width, height, red, green, blue<br>**or** imagePath, left, top, width, height, color | – | Covers a part of a saved picture with a solid color, black unless you choose another. **Changes the file itself. After `false`, do not send or keep the file:** usually it is not redacted. **Has limits.** |
 
 ## ServiceUtils
 
-Pega Robot Studio-ready component that queries, starts, stops, restarts, pauses/resumes, and configures the startup type of Windows services.
+Queries, starts, stops, restarts, pauses, resumes and configures the startup type of Windows services.
 
 **Namespace:** `ServiceAutomation` | **Assembly:** `ServiceAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/serviceutils/README.md) · [Examples and limits](docs/serviceutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `FindServiceNamesByDisplayName` | `List<string> FindServiceNamesByDisplayName(string displayName, bool exactMatch = true)` | Finds the service name(s) of installed services matching a display name (exact or substring match). Returns an empty list if none match or the query fails. Never throws. |
-| `FindServiceNamesByDisplayNameDelimited` | `string FindServiceNamesByDisplayNameDelimited(string displayName, bool exactMatch = true, string delimiter = ",")` | Same as `FindServiceNamesByDisplayName`, joined into a single delimited string, for designers without a `List<string>` proxy. |
-| `IsRunning` | `bool IsRunning(string serviceName, out bool querySucceeded, out string message)` | Same as `IsRunningSimple`, but separates "the query completed" from "the service is running" via `querySucceeded`. Never throws. |
-| `IsRunningSimple` | `bool IsRunningSimple(string serviceName, out string message)` | Returns True if a service with the given name is installed and currently running. Never throws. |
-| `IsServiceInstalled` | `bool IsServiceInstalled(string serviceName, out bool querySucceeded, out string message)` | Same as `IsServiceInstalledSimple`, but separates "the query completed" from "the service is installed" via `querySucceeded`. Never throws. |
-| `IsServiceInstalledSimple` | `bool IsServiceInstalledSimple(string serviceName, out string message)` | Returns True if a service with the given name is installed. Never throws. |
-| `ListServiceNames` | `List<string> ListServiceNames()` | Gets the service names of every installed service. Returns an empty list if the Service Control Manager couldn't be queried. Never throws. |
-| `ListServiceNamesDelimited` | `string ListServiceNamesDelimited(string delimiter = ",")` | Same as `ListServiceNames`, joined into a single delimited string, for designers without a `List<string>` proxy. |
-| `PauseService` | `bool PauseService(string serviceName, out bool wasAlreadyPaused, out string message)` | Same as `PauseServiceSimple`, but reports the already-paused case via `wasAlreadyPaused` instead of an informational `message`. Never throws. |
-| `PauseServiceSimple` | `bool PauseServiceSimple(string serviceName, out string message)` | Pauses a running service. Idempotent: pausing an already-paused service reports success. Never throws. |
-| `RestartService` | `bool RestartService(string serviceName, int timeoutMs, out bool wasAlreadyStopped, out string message)` | Same as `RestartServiceSimple`, but reports whether the stop phase found the service already stopped via `wasAlreadyStopped`. Never throws. |
-| `RestartServiceSimple` | `bool RestartServiceSimple(string serviceName, int timeoutMs, out string message)` | Stops then starts a service; skips the start phase if the stop phase fails. Never throws. |
-| `ResumeService` | `bool ResumeService(string serviceName, out bool wasAlreadyRunning, out string message)` | Same as `ResumeServiceSimple`, but reports the already-running case via `wasAlreadyRunning` instead of an informational `message`. Never throws. |
-| `ResumeServiceSimple` | `bool ResumeServiceSimple(string serviceName, out string message)` | Resumes a paused service. Idempotent: resuming an already-running service reports success. Never throws. |
-| `SetStartType` | `bool SetStartType(string serviceName, ServiceStartType startType, out string message)` | Sets a service's startup type, including delayed-auto-start, via direct `advapi32.dll` P/Invoke calls. Never throws. |
-| `StartService` | `bool StartService(string serviceName, int timeoutMs, out bool wasAlreadyRunning, out string message)` | Same as `StartServiceSimple`, but reports the already-running case via `wasAlreadyRunning` instead of an informational `message`. Never throws. |
-| `StartServiceSimple` | `bool StartServiceSimple(string serviceName, int timeoutMs, out string message)` | Starts a service and waits for it to reach Running. Idempotent: starting an already-running service reports success. Never throws. |
-| `StopService` | `bool StopService(string serviceName, int timeoutMs, out bool wasAlreadyStopped, out string message)` | Same as `StopServiceSimple`, but reports the already-stopped case via `wasAlreadyStopped` instead of an informational `message`. Never throws. |
-| `StopServiceSimple` | `bool StopServiceSimple(string serviceName, int timeoutMs, out string message)` | Stops a service and waits for it to reach Stopped. Idempotent: stopping an already-stopped service reports success. Never throws. |
-| `TryFindFirstServiceNameByDisplayName` | `bool TryFindFirstServiceNameByDisplayName(string displayName, out string serviceName, out string message, bool exactMatch = true)` | Finds the single first service name matching a display name, for the common case where exactly one match is expected. Never throws. |
-| `TryGetStartType` | `bool TryGetStartType(string serviceName, out ServiceStartType startType, out string message)` | Gets a service's configured startup type. Never throws. |
-| `TryGetStatus` | `bool TryGetStatus(string serviceName, out ServiceStatus status, out string message)` | Gets a service's current status as the repository-owned `ServiceStatus` enum, so Pega Robot Studio does not need a reference to `System.ServiceProcess`. Never throws. |
-| `TryGetStatusAsServiceControllerStatus` | `bool TryGetStatusAsServiceControllerStatus(string serviceName, out ServiceControllerStatus status, out string message)` | Same as `TryGetStatus`, but reports the status as `ServiceControllerStatus` for .NET callers that already depend on that assembly. Never throws. |
-| `WaitForServiceStatus` | `bool WaitForServiceStatus(string serviceName, ServiceControllerStatus expectedStatus, int timeoutMs, out string message)` | Polls for a service to reach the given status until it does, or the timeout elapses. Never throws. |
-| `WaitForServiceStatus` | `bool WaitForServiceStatus(string serviceName, ServiceStatus expectedStatus, int timeoutMs, out string message)` | Same, but takes the expected status as the repository-owned `ServiceStatus` enum instead of `ServiceControllerStatus`. Never throws. |
+**Every `serviceName` is the service name (`Spooler`), not the display name (`Print Spooler`).** A display name gives "not installed"; use `TryFindFirstServiceNameByDisplayName` first. **`SetStartType` can harm the computer** if you disable a service Windows or protection software needs. More in [Notes & Caveats](docs/serviceutils/README.md#notes--caveats).
+
+**Jump to:** [Query](#serviceutils-query) · [Control](#serviceutils-control) · [Configuration](#serviceutils-configuration)
+
+### ServiceUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsServiceInstalledSimple`](docs/serviceutils/Documentation/Query.md#isserviceinstalledsimple) | serviceName | – | Tells if a service is installed. **`false` has a `message` both for "not installed" and for a failure.** Use `IsServiceInstalled` to tell them apart. **Has limits.** |
+| [`IsServiceInstalled`](docs/serviceutils/Documentation/Query.md#isserviceinstalled) | serviceName | querySucceeded | Tells if a service is installed. **`false` with `querySucceeded` `true` and no `message` means: not installed.** With `querySucceeded` `false`, the query failed. **Has limits.** |
+| [`IsRunningSimple`](docs/serviceutils/Documentation/Query.md#isrunningsimple) | serviceName | – | Tells if a service is installed and running. **`false` without a `message` means: installed, but not running. A service that is not installed gives a `message`.** **Has limits.** |
+| [`IsRunning`](docs/serviceutils/Documentation/Query.md#isrunning) | serviceName | querySucceeded | Tells if a service is installed and running. **`false` without a `message` means: installed, but not running. A service that is not installed gives a `message`, and `querySucceeded` `false`.** **Has limits.** |
+| [`TryGetStatusAsServiceControllerStatus`](docs/serviceutils/Documentation/Query.md#trygetstatusasservicecontrollerstatus) | serviceName | status | Gets a service's current status as `ServiceControllerStatus` (needs the `System.ServiceProcess` assembly). **Has limits.** |
+| [`TryGetStatus`](docs/serviceutils/Documentation/Query.md#trygetstatus) | serviceName | status | Gets a service's current status as the repository-owned `ServiceStatus` enum, so no `System.ServiceProcess` reference is needed. **Has limits.** |
+| [`TryGetStartType`](docs/serviceutils/Documentation/Query.md#trygetstarttype) | serviceName | startType | Gets a service's configured startup type, including `AutomaticDelayedStart`. **Has limits.** |
+| [`ListServiceNames`](docs/serviceutils/Documentation/Query.md#listservicenames) | – | returns the names as a list, **no message** | Gets the service names of all installed services. **Empty also when the query failed, and without drivers. Do not check for protection software with it.** **Has limits.** |
+| [`ListServiceNamesDelimited`](docs/serviceutils/Documentation/Query.md#listservicenamesdelimited) | [delimiter = ","] | returns the names as one text, **no message** | Gets the service names joined by `delimiter`, for designers without a `List<string>` proxy. **Empty also when the query failed, and without drivers. Do not check for protection software with it.** **Has limits.** |
+| [`FindServiceNamesByDisplayName`](docs/serviceutils/Documentation/Query.md#findservicenamesbydisplayname) | displayName [exactMatch = true] | returns the names as a list, **no message** | Finds installed services whose display name matches `displayName` (case-insensitive). **Empty also when the query failed, and without drivers. Do not check for protection software with it.** **Has limits.** |
+| [`TryFindFirstServiceNameByDisplayName`](docs/serviceutils/Documentation/Query.md#tryfindfirstservicenamebydisplayname) | displayName [exactMatch = true] | serviceName | Finds the service name when exactly one service matches `displayName` (case-insensitive). Returns `false` on no match, query failure, or several matches (`message` names them). **Has limits.** |
+| [`FindServiceNamesByDisplayNameDelimited`](docs/serviceutils/Documentation/Query.md#findservicenamesbydisplaynamedelimited) | displayName [exactMatch = true] [delimiter = ","] | returns the names as one text, **no message** | Same as `FindServiceNamesByDisplayName`, joined by `delimiter`. **Empty also when the query failed, and without drivers. Do not check for protection software with it.** **Has limits.** |
+| [`TryListServiceNamesDelimited`](docs/serviceutils/Documentation/Query.md#trylistservicenamesdelimited) | [includeDrivers = false] [delimiter = ","] | serviceNames | Gets the service names as delimited text, optionally with drivers, and returns `false` on failure or if a name contains `delimiter`. **`true` with an empty text means: nothing found.** **Has limits.** |
+| [`TryFindServiceNamesByDisplayNameDelimited`](docs/serviceutils/Documentation/Query.md#tryfindservicenamesbydisplaynamedelimited) | displayName [exactMatch = true] [includeDrivers = false] [delimiter = ","] | serviceNames | Finds services matching `displayName` as delimited text, optionally with drivers, and returns `false` on empty input, failure, or if a name contains `delimiter`. **`true` with an empty text means: nothing found.** **Has limits.** |
+
+### ServiceUtils: Control
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`StartServiceSimple`](docs/serviceutils/Documentation/Control.md#startservicesimple) | serviceName, timeoutMs | – | Starts a service and waits for `Running`. **`true` with text in `message`: it was already running.** **Has limits.** |
+| [`StartService`](docs/serviceutils/Documentation/Control.md#startservice) | serviceName, timeoutMs | wasAlreadyRunning | Starts a service and waits for `Running`, reporting an already-running service via `wasAlreadyRunning` so `message` stays `null` on success. **Has limits.** |
+| [`StopServiceSimple`](docs/serviceutils/Documentation/Control.md#stopservicesimple) | serviceName, timeoutMs | – | Stops active dependent services first, then the service, and waits for `Stopped`. **`true` with text in `message`: it was already stopped, or dependent services were stopped.** **Has limits.** |
+| [`StopService`](docs/serviceutils/Documentation/Control.md#stopservice) | serviceName, timeoutMs | wasAlreadyStopped | Stops active dependent services first, then the service, reporting an already-stopped service via `wasAlreadyStopped`. **`true` with text in `message`: the names of the dependent services that were stopped.** **Has limits.** |
+| [`RestartServiceSimple`](docs/serviceutils/Documentation/Control.md#restartservicesimple) | serviceName, timeoutMs | – | Stops then starts a service and its active dependent services, skipping the start if the stop fails. **`true` with text in `message`: the names of the dependent services. `false` also when the service itself was restarted, but a dependent service does not run.** **Has limits.** |
+| [`RestartService`](docs/serviceutils/Documentation/Control.md#restartservice) | serviceName, timeoutMs | wasAlreadyStopped | Same as `RestartServiceSimple`, plus `wasAlreadyStopped` from the stop phase. **`true` with text in `message`: the names of the dependent services. `false` also when the service itself was restarted, but a dependent service does not run.** **Has limits.** |
+| [`PauseServiceSimple`](docs/serviceutils/Documentation/Control.md#pauseservicesimple) | serviceName | – | Pauses a running service. **`true` means that Windows accepted the request; it does not wait. `true` with text in `message`: it was already paused.** **Has limits.** |
+| [`PauseService`](docs/serviceutils/Documentation/Control.md#pauseservice) | serviceName | wasAlreadyPaused | Pauses a running service, reporting an already-paused service via `wasAlreadyPaused`. **`true` means that Windows accepted the request; it does not wait.** **Has limits.** |
+| [`ResumeServiceSimple`](docs/serviceutils/Documentation/Control.md#resumeservicesimple) | serviceName | – | Resumes a paused service. **`true` means that Windows accepted the request; it does not wait. `true` with text in `message`: it was already running.** **Has limits.** |
+| [`ResumeService`](docs/serviceutils/Documentation/Control.md#resumeservice) | serviceName | wasAlreadyRunning | Resumes a paused service, reporting an already-running service via `wasAlreadyRunning`. **`true` means that Windows accepted the request; it does not wait.** **Has limits.** |
+| [`WaitForServiceStatus`](docs/serviceutils/Documentation/Control.md#waitforservicestatus) | serviceName, expectedStatus, timeoutMs | – | Waits for a service to reach `expectedStatus`, or until `timeoutMs` elapses. Both `ServiceStatus` and `ServiceControllerStatus` work. **Has limits.** |
+
+### ServiceUtils: Configuration
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetStartType`](docs/serviceutils/Documentation/Configuration.md#setstarttype) | serviceName, startType | – | Sets a service's startup type, including `AutomaticDelayedStart`. Refuses drivers, `Boot`, and `System`. **Can harm the computer** if you disable a service Windows or protection software needs. **Has limits.** |
 
 ## SessionUtils
 
-Pega Robot Studio-ready component that reports on and acts on Windows session/workstation state on the local machine: session identity and kind (console/RDP/service), session enumeration and connect state, logged-on user, workstation lock state, input-desktop availability, idle time, and deliberate lock/disconnect actions.
+Reports on and acts on Windows session/workstation state on the local machine: session identity and kind, session enumeration and connect state, logged-on user, lock and input desktop, idle time, uptime, and lock/disconnect actions.
 
 **Namespace:** `SessionAutomation` | **Assembly:** `SessionAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/sessionutils/README.md) · [Examples and limits](docs/sessionutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `DisconnectCurrentSession` | `bool DisconnectCurrentSession(out string message)` | Disconnects the calling process's own session (not logoff). |
-| `DisconnectSession` | `bool DisconnectSession(int sessionId, out string message)` | Disconnects an arbitrary session (not logoff); disconnecting another session typically requires administrator rights. |
-| `EnumerateSessionsJson` | `bool EnumerateSessionsJson(string connectStateFilter, out string json, out string message)` | Enumerates every session on the local machine as a JSON array of session summaries, optionally filtered by connect state. |
-| `GetActiveConsoleSessionId` | `bool GetActiveConsoleSessionId(out int sessionId, out string message)` | Gets the session ID attached to the machine's physical console. |
-| `GetCurrentSessionConnectState` | `bool GetCurrentSessionConnectState(out SessionConnectState state, out string message)` | Gets the connect state of the calling process's own session. |
-| `GetCurrentSessionId` | `bool GetCurrentSessionId(out int sessionId, out string message)` | Gets the session ID the calling process is actually running in. |
-| `GetCurrentSessionKind` | `bool GetCurrentSessionKind(out SessionKind kind, out string message)` | Gets the calling process's own session kind (Console/RDP/Service). |
-| `GetCurrentSessionUptime` | `bool GetCurrentSessionUptime(out long milliseconds, out string message)` | Gets how long the calling process's own session has been logged on, in milliseconds. |
-| `GetCurrentSessionUser` | `bool GetCurrentSessionUser(out string userName, out string domainName, out string message)` | Gets the logged-on user/domain for the calling process's own session. |
-| `GetIdleTimeMilliseconds` | `bool GetIdleTimeMilliseconds(out long idleMilliseconds, out string message)` | Gets the number of milliseconds since the last keyboard/mouse input to the calling process's own session. |
-| `GetSessionConnectState` | `bool GetSessionConnectState(int sessionId, out SessionConnectState state, out string message)` | Gets an arbitrary session's connect state. |
-| `GetSessionKind` | `bool GetSessionKind(int sessionId, out SessionKind kind, out string message)` | Gets an arbitrary session's kind (Console/RDP/Service). |
-| `GetSessionUser` | `bool GetSessionUser(int sessionId, out string userName, out string domainName, out string message)` | Gets the logged-on user/domain for an arbitrary session. |
-| `GetSystemUptime` | `bool GetSystemUptime(out long milliseconds, out string message)` | Gets how long the local machine has been running since it last booted, in milliseconds. |
-| `IsCurrentSessionDisconnected` | `bool IsCurrentSessionDisconnected(out string message)` | Returns true if the calling process's own session is disconnected (the literal "RDP disconnect" state). |
-| `IsCurrentSessionOnConsole` | `bool IsCurrentSessionOnConsole(out string message)` | Returns true if the calling process's session is the one attached to the physical console. |
-| `IsInputDesktopAvailable` | `bool IsInputDesktopAvailable(out bool querySucceeded, out string message)` | Same as `IsInputDesktopAvailableSimple`, plus a `querySucceeded` output. |
-| `IsInputDesktopAvailableSimple` | `bool IsInputDesktopAvailableSimple(out string message)` | Returns true if the default interactive desktop is currently receiving input. |
-| `IsRunningAsServiceSession` | `bool IsRunningAsServiceSession(out string message)` | Returns true if the calling process is running in Session 0 (an isolated Windows service session with no desktop access). |
-| `IsSessionDisconnected` | `bool IsSessionDisconnected(int sessionId, out string message)` | Returns true if an arbitrary session is disconnected (the literal "RDP disconnect" state). |
-| `IsSessionInteractive` | `bool IsSessionInteractive(out bool querySucceeded, out string message)` | Same as `IsSessionInteractiveSimple`, plus a `querySucceeded` output. |
-| `IsSessionInteractiveSimple` | `bool IsSessionInteractiveSimple(out string message)` | Returns true if the calling process's session is interactive (has a visible window station). |
-| `IsWorkstationLocked` | `bool IsWorkstationLocked(out bool querySucceeded, out string message)` | Same as `IsWorkstationLockedSimple`, plus a `querySucceeded` output separating "the query completed" from "the workstation is locked". |
-| `IsWorkstationLockedSimple` | `bool IsWorkstationLockedSimple(out string message)` | Returns true if the workstation is locked, via the authoritative session-flags check. |
-| `LockWorkstation` | `bool LockWorkstation(out string message)` | Locks the workstation; only works from the calling process's own interactive session and ends its desktop interaction. |
-| `WaitForInputDesktopAvailable` | `bool WaitForInputDesktopAvailable(int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until the default interactive desktop becomes available, or the timeout elapses. |
-| `WaitForInputDesktopAvailableSimple` | `bool WaitForInputDesktopAvailableSimple(int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForInputDesktopAvailable`, without the `timedOut` output. |
-| `WaitForSessionConnectState` | `bool WaitForSessionConnectState(int sessionId, SessionConnectState expectedState, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until an arbitrary session reaches the expected connect state, or the timeout elapses. |
-| `WaitForSessionConnectStateSimple` | `bool WaitForSessionConnectStateSimple(int sessionId, SessionConnectState expectedState, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForSessionConnectState`, without the `timedOut` output. |
-| `WaitForWorkstationUnlocked` | `bool WaitForWorkstationUnlocked(int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls until the workstation is unlocked, or the timeout elapses; only observes an externally-driven unlock, never performs one. |
-| `WaitForWorkstationUnlockedSimple` | `bool WaitForWorkstationUnlockedSimple(int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForWorkstationUnlocked`, without the `timedOut` output. |
+`sessionId` is the ID of a session on this machine, such as from [EnumerateSessionsJson](docs/sessionutils/Documentation/State.md#enumeratesessionsjson). `timeoutMs` and `pollIntervalMs` are milliseconds.
+
+**A `false` from the check methods can also mean that the check failed, and not that the answer is "no".** Which one it is says each row, and [Notes & Caveats](docs/sessionutils/README.md#notes--caveats).
+
+**Jump to:** [Identity](#sessionutils-identity) · [State](#sessionutils-state) · [Desktop](#sessionutils-desktop) · [IdleTime](#sessionutils-idletime) · [Uptime](#sessionutils-uptime) · [Wait](#sessionutils-wait) · [Actions](#sessionutils-actions)
+
+### SessionUtils: Identity
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCurrentSessionId`](docs/sessionutils/Documentation/Identity.md#getcurrentsessionid-getactiveconsolesessionid) | – | sessionId | Gets the ID of the session that this process actually runs in. It is not the ID of the console session over a Remote Desktop connection. **Has limits.** |
+| [`GetActiveConsoleSessionId`](docs/sessionutils/Documentation/Identity.md#getcurrentsessionid-getactiveconsolesessionid) | – | sessionId | Gets the ID of the session that is attached to the machine's physical console. **Has limits.** |
+| [`IsCurrentSessionOnConsole`](docs/sessionutils/Documentation/Identity.md#iscurrentsessiononconsole) | – | – | Tells if this process runs in the session that is attached to the physical console. **`false` has a `message` both for "not on the console" and for a failed check.** **Has limits.** |
+| [`GetCurrentSessionKind`](docs/sessionutils/Documentation/Identity.md#getcurrentsessionkind) | – | kind | Gets the kind of this session: `Console`, `Rdp`, `Service`, `Other` or `Unknown`. **`true` with `Unknown` means a disconnected session: find them by connect state alone.** **Has limits.** |
+| [`IsRunningAsServiceSession`](docs/sessionutils/Documentation/Identity.md#isrunningasservicesession) | – | – | Tells if this process runs in Session 0, the isolated session of the Windows services. **`false` has a `message` both for "not Session 0" and for a failed check.** **Has limits.** |
+
+### SessionUtils: State
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetSessionKind`](docs/sessionutils/Documentation/State.md#getsessionkind) | sessionId | kind | Gets the kind of a session by its ID. Returns `false` for a session that does not exist. **`true` with `Unknown` means a disconnected session: find them by connect state alone.** **Has limits.** |
+| [`GetCurrentSessionConnectState`](docs/sessionutils/Documentation/State.md#getcurrentsessionconnectstate-getsessionconnectstate) | – | state | Gets the connect state of this session, such as `Active` or `Disconnected`. **Has limits.** |
+| [`GetSessionConnectState`](docs/sessionutils/Documentation/State.md#getcurrentsessionconnectstate-getsessionconnectstate) | sessionId | state | Gets the connect state of a session by its ID. **Has limits.** |
+| [`IsCurrentSessionDisconnected`](docs/sessionutils/Documentation/State.md#iscurrentsessiondisconnected-issessiondisconnected) | – | – | Tells if this session is disconnected, the state that a Remote Desktop disconnect leaves. **`false` has a `message` both for "not disconnected" and for a failed check.** **Has limits.** |
+| [`IsSessionDisconnected`](docs/sessionutils/Documentation/State.md#iscurrentsessiondisconnected-issessiondisconnected) | sessionId | – | Tells if a session by its ID is disconnected. **`false` has a `message` both for "not disconnected" and for a failed check.** **Has limits.** |
+| [`GetCurrentSessionUser`](docs/sessionutils/Documentation/State.md#getcurrentsessionuser-getsessionuser) | – | userName, domainName | Gets the logged-on user and domain of this session. An empty text means that nobody is logged on, for example in Session 0. **Has limits.** |
+| [`GetSessionUser`](docs/sessionutils/Documentation/State.md#getcurrentsessionuser-getsessionuser) | sessionId | userName, domainName | Gets the logged-on user and domain of a session by its ID. **Has limits.** |
+| [`EnumerateSessionsJson`](docs/sessionutils/Documentation/State.md#enumeratesessionsjson) | connectStateFilter | json | Enumerates every session of the machine as a JSON array, with the state, user, domain and kind of each. The filter takes connect state names or defined numbers, such as "Active,Disconnected"; an empty text or `null` gives every session. **Has limits.** |
+
+### SessionUtils: Desktop
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsWorkstationLockedSimple`](docs/sessionutils/Documentation/DesktopAndLock.md#isworkstationlocked-isworkstationlockedsimple) | – | – | Tells if the workstation is locked, by the authoritative session-flags check. **`false` does not prove that the screen is unlocked.** **Has limits.** |
+| [`IsWorkstationLocked`](docs/sessionutils/Documentation/DesktopAndLock.md#isworkstationlocked-isworkstationlockedsimple) | – | querySucceeded | The same check, and it also says whether Windows could answer it. **Unlocked is only `false` with `querySucceeded` `true`.** **Has limits.** |
+| [`IsSessionInteractiveSimple`](docs/sessionutils/Documentation/DesktopAndLock.md#issessioninteractive-issessioninteractivesimple) | – | – | Tells if this session has a visible window station - `false` in Session 0. **`false` has a `message` both for "not interactive" and for a failed check.** **Has limits.** |
+| [`IsSessionInteractive`](docs/sessionutils/Documentation/DesktopAndLock.md#issessioninteractive-issessioninteractivesimple) | – | querySucceeded | The same check, and it also says whether Windows could answer it. **`false` with `querySucceeded` `true` is a real "no".** **Has limits.** |
+| [`IsInputDesktopAvailableSimple`](docs/sessionutils/Documentation/DesktopAndLock.md#isinputdesktopavailable-isinputdesktopavailablesimple) | – | – | Tells if the `Default` input desktop is open and the workstation is unlocked. **`false` has a `message` both for "not available" and for a failed check.** **Has limits.** |
+| [`IsInputDesktopAvailable`](docs/sessionutils/Documentation/DesktopAndLock.md#isinputdesktopavailable-isinputdesktopavailablesimple) | – | querySucceeded | The same check, and it also says whether Windows could answer it. **`false` with `querySucceeded` `true` is a real "no".** **Has limits.** |
+
+### SessionUtils: IdleTime
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetIdleTimeMilliseconds`](docs/sessionutils/Documentation/IdleTime.md#getidletimemilliseconds) | – | idleMilliseconds | Gets how long since the last keyboard or mouse input in this session, in milliseconds. **Has limits.** |
+
+### SessionUtils: Uptime
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCurrentSessionUptime`](docs/sessionutils/Documentation/Uptime.md#getcurrentsessionuptime) | – | milliseconds | Gets how long this session has been logged on, in milliseconds. **Has limits.** |
+| [`GetSystemUptime`](docs/sessionutils/Documentation/Uptime.md#getsystemuptime) | – | milliseconds | Gets how long the machine has been running since it last booted, in milliseconds. A different clock from the session uptime. **Has limits.** |
+
+### SessionUtils: Wait
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForSessionConnectState`](docs/sessionutils/Documentation/Wait.md#waitforsessionconnectstate-waitforsessionconnectstatesimple) | sessionId, expectedState, timeoutMs, pollIntervalMs | timedOut | Polls until a session has the wanted connect state. **`false` is also the result when the time is over; `timedOut` says which.** **Has limits.** |
+| [`WaitForSessionConnectStateSimple`](docs/sessionutils/Documentation/Wait.md#waitforsessionconnectstate-waitforsessionconnectstatesimple) | sessionId, expectedState, timeoutMs, pollIntervalMs | – | The same wait, without `timedOut`. **`false` is also the result when the time is over; `message` has text in both cases.** **Has limits.** |
+| [`WaitForInputDesktopAvailable`](docs/sessionutils/Documentation/Wait.md#waitforinputdesktopavailable-waitforinputdesktopavailablesimple) | timeoutMs, pollIntervalMs | timedOut | Waits until the `Default` input desktop is available and the workstation is unlocked, for example after a UAC prompt. **`false` is also the result when the time is over; `timedOut` says which.** **Has limits.** |
+| [`WaitForInputDesktopAvailableSimple`](docs/sessionutils/Documentation/Wait.md#waitforinputdesktopavailable-waitforinputdesktopavailablesimple) | timeoutMs, pollIntervalMs | – | The same wait, without `timedOut`. **`false` is also the result when the time is over; `message` has text in both cases.** **Has limits.** |
+| [`WaitForWorkstationUnlocked`](docs/sessionutils/Documentation/Wait.md#waitforworkstationunlocked-waitforworkstationunlockedsimple) | timeoutMs, pollIntervalMs | timedOut | Waits until the workstation is unlocked by somebody else; it never performs an unlock itself. **`false` is also the result when the time is over; `timedOut` says which.** **Has limits.** |
+| [`WaitForWorkstationUnlockedSimple`](docs/sessionutils/Documentation/Wait.md#waitforworkstationunlocked-waitforworkstationunlockedsimple) | timeoutMs, pollIntervalMs | – | The same wait, without `timedOut`. **`false` is also the result when the time is over; `message` has text in both cases.** **Has limits.** |
+
+### SessionUtils: Actions
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`LockWorkstation`](docs/sessionutils/Documentation/Actions.md#lockworkstation) | – | – | Locks the workstation from this session's interactive desktop, and so ends its desktop interaction. **`true` means that Windows accepted the request, not that the screen is locked yet.** **Has limits.** |
+| [`DisconnectSession`](docs/sessionutils/Documentation/Actions.md#disconnectsession-disconnectcurrentsession) | sessionId | – | Disconnects a session by its ID (not logoff), never Session 0. **`true` means that Windows accepted the request, not that it happened.** **Has limits.** |
+| [`DisconnectCurrentSession`](docs/sessionutils/Documentation/Actions.md#disconnectsession-disconnectcurrentsession) | – | – | Disconnects this session (not logoff). Fails in Session 0. **`true` means that Windows accepted the request, not that it happened.** **Has limits.** |
 
 ## StackUtils
 
@@ -820,110 +1438,194 @@ Provides an instance-local, in-memory LIFO stack for variable-count RPA work.
 
 **Namespace:** `StackAutomation` | **Assembly:** `StackAutomation`
 
-### Properties
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/stackutils/README.md) · [Examples and limits](docs/stackutils/Documentation/README.md)
 
-| Property | Type | Description |
-|---|---|---|
-| `MaximumItems` | `int` | Gets or sets the item capacity used by this component instance (valid range 1 through 1,000,000; default 10,000). |
+**Jump to:** [Properties](#stackutils-properties) · [Configuration](#stackutils-configuration) · [Push](#stackutils-push) · [Read](#stackutils-read) · [Remove](#stackutils-remove) · [Query](#stackutils-query)
 
-### Methods
+### StackUtils: Properties
 
-| Method | Signature | Description |
-|---|---|---|
-| `Clear` | `bool Clear(out int removedCount, out string message)` | Removes every item from the stack. |
-| `GetCount` | `bool GetCount(out int count, out string message)` | Returns the current item count. |
-| `GetMaximumItems` | `bool GetMaximumItems(out int maximumItems, out string message)` | Returns the configured item capacity. |
-| `GetSnapshotJson` | `bool GetSnapshotJson(out string snapshotJson, out string message)` | Returns a JSON snapshot of all items in next-to-pop order. |
-| `PushFileReference` | `bool PushFileReference(string filePath, out string absolutePath, out string message)` | Pushes a normalized reference to an existing file. |
-| `PushFileReferences` | `bool PushFileReferences(string directoryPath, string searchPattern, bool recursive, out int pushedCount, out string message)` | Pushes sorted references to all matching files atomically. |
-| `PushJson` | `bool PushJson(string valueJson, out string message)` | Validates and pushes one raw JSON value. |
-| `PushJsonArray` | `bool PushJsonArray(string jsonArray, out int pushedCount, out string message)` | Pushes all elements of a JSON array atomically. |
-| `PushLines` | `bool PushLines(string text, out int pushedCount, out string message)` | Pushes all non-empty lines atomically. |
-| `PushText` | `bool PushText(string value, out string message)` | Pushes one text item. |
-| `SetMaximumItems` | `bool SetMaximumItems(int maximumItems, out string message)` | Sets the maximum number of items accepted by this stack. |
-| `TryPeek` | `bool TryPeek(out bool itemAvailable, out StackItemKind itemKind, out string value, out string message)` | Returns the next item without removing it. |
-| `TryPop` | `bool TryPop(out bool itemAvailable, out StackItemKind itemKind, out string value, out string message)` | Removes and returns the next item. |
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`MaximumItems`](docs/stackutils/Documentation/Configuration.md#maximumitems-setmaximumitems-getmaximumitems) | number | can be set | Design-time item capacity. Defaults to 10,000; valid range is 1 through 1,000,000. **Can throw:** setting a value outside the range or below the current count, or reading or setting after `Dispose`, can stop the automation. Use `SetMaximumItems` and `GetMaximumItems` for a `false` result instead. **Has limits.** |
+
+### StackUtils: Configuration
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetMaximumItems`](docs/stackutils/Documentation/Configuration.md#maximumitems-setmaximumitems-getmaximumitems) | maximumItems | – | Sets runtime capacity; it cannot be outside 1 through 1,000,000 or below the current count. **Has limits.** |
+
+### StackUtils: Push
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`PushText`](docs/stackutils/Documentation/Push.md#pushtext) | value | – | Pushes text. Empty text is allowed; null is rejected. **Has limits.** |
+| [`PushJson`](docs/stackutils/Documentation/Push.md#pushjson) | valueJson | – | Validates and pushes any JSON value while preserving its raw text. **Has limits.** |
+| [`PushFileReference`](docs/stackutils/Documentation/Push.md#pushfilereference) | filePath | absolutePath | Pushes an existing file's normalized absolute path without copying or owning it. A link that you name is accepted. **Has limits.** |
+| [`PushJsonArray`](docs/stackutils/Documentation/Push.md#pushjsonarray) | jsonArray | pushedCount | Pushes every array element in array order as a JSON item. Atomic. **Has limits.** |
+| [`PushLines`](docs/stackutils/Documentation/Push.md#pushlines) | text | pushedCount | Pushes every non-empty line in source order. Atomic. **Has limits.** |
+| [`PushFileReferences`](docs/stackutils/Documentation/Push.md#pushfilereferences) | directoryPath, searchPattern, recursive | pushedCount | Pushes matching paths sorted by absolute path. `searchPattern` has no directory part, and links are skipped. Atomic. **Has limits.** |
+
+### StackUtils: Read
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryPeek`](docs/stackutils/Documentation/Read.md#trypeek) | – | itemAvailable, itemKind, value | Returns the next item without removing it. Empty is successful with `itemAvailable` = `false`. **Has limits.** |
+
+### StackUtils: Remove
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryPop`](docs/stackutils/Documentation/Remove.md#trypop) | – | itemAvailable, itemKind, value | Immediately removes and returns the next item. Empty is successful with `itemAvailable` = `false`. **Has limits.** |
+| [`Clear`](docs/stackutils/Documentation/Remove.md#clear) | – | removedCount | Removes every item and returns the number removed. **Has limits.** |
+
+### StackUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCount`](docs/stackutils/Documentation/Configuration.md#getcount) | – | count | Returns the current item count. **Has limits.** |
+| [`GetMaximumItems`](docs/stackutils/Documentation/Configuration.md#maximumitems-setmaximumitems-getmaximumitems) | – | maximumItems | Returns capacity through automation-friendly output ports. **Has limits.** |
+| [`GetSnapshotJson`](docs/stackutils/Documentation/Configuration.md#getsnapshotjson) | – | snapshotJson | Returns items in next-to-pop order as `{ "kind": "...", "value": "..." }` objects. **Has limits.** |
 
 ## StateMachineUtils
 
-Models a process as states, triggers, and guarded transitions declared in JSON or method calls, with events on every state change and optional crash-safe persistence.
+Models a process as states, triggers and guarded transitions, with an event on each state change. It can save its run and go on after a crash.
 
 **Namespace:** `StateMachineAutomation` | **Assembly:** `StateMachineAutomation`
 
-### Properties
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/statemachineutils/README.md) · [Examples and limits](docs/statemachineutils/Documentation/README.md)
 
-| Property | Type | Description |
+**`true` from `Fire` and `FireSimple` does not always mean that the trigger fired.** Text in `message` then says why it was declined.
+
+**Jump to:** [Properties](#statemachineutils-properties) · [Events](#statemachineutils-events) · [Definition](#statemachineutils-definition) · [Run](#statemachineutils-run) · [Query](#statemachineutils-query) · [Context](#statemachineutils-context) · [Persistence](#statemachineutils-persistence)
+
+### StateMachineUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`CurrentState`](docs/statemachineutils/Documentation/Properties.md#currentstate-isfinished-machinename) | text | read-only | The current state. Empty before the machine is started. **Has limits.** |
+| [`IsFinished`](docs/statemachineutils/Documentation/Properties.md#currentstate-isfinished-machinename) | true/false | read-only | `true` when the machine was started and has reached a final state. **Has limits.** |
+| [`MachineName`](docs/statemachineutils/Documentation/Properties.md#currentstate-isfinished-machinename) | text | read-only | The `name` from the loaded definition, or empty. **Has limits.** |
+| [`MaximumHistoryEntries`](docs/statemachineutils/Documentation/Properties.md#maximumhistoryentries-setmaximumhistoryentries) | number | can be set | How many history entries are kept: 1 to 10,000, 100 when not set. The oldest go first. **Can throw:** setting a number outside the range stops the automation. Use `SetMaximumHistoryEntries`: it returns `false` instead. **Has limits.** |
+
+### StateMachineUtils: Events
+
+| Event | When | Data that it carries |
 |---|---|---|
-| `CurrentState` | `string` | Read-only. The current state, or an empty string if the machine has not been started. |
-| `IsFinished` | `bool` | Read-only. True once the machine has been started and has reached a final state. |
-| `MachineName` | `string` | Read-only. The `name` from the loaded definition, or an empty string. |
-| `MaximumHistoryEntries` | `int` | History entries kept (1-10,000, default 100); oldest are dropped first. |
+| [`StateExited`](docs/statemachineutils/Documentation/Events.md#stateexited) | The machine leaves a state. Comes before `TransitionFired` and `StateEntered`. **Has limits.** | PreviousState, NewState, Trigger, ElapsedMs |
+| [`TransitionFired`](docs/statemachineutils/Documentation/Events.md#transitionfired) | Once for each transition that worked. | PreviousState, NewState, Trigger |
+| [`StateEntered`](docs/statemachineutils/Documentation/Events.md#stateentered) | The machine enters a state, also the first one on `Start` or `Reset`. | PreviousState, NewState, Trigger |
+| [`MachineFinished`](docs/statemachineutils/Documentation/Events.md#machinefinished) | After `StateEntered`, when the new state is final. | PreviousState, NewState, Trigger |
+| [`TransitionRejected`](docs/statemachineutils/Documentation/Events.md#transitionrejected) | A trigger was declined: `NoTransition`, `GuardFailed`, `Finished` or `NotStarted`. **Has limits.** | State, Trigger, Reason, Detail |
 
-### Methods
+### StateMachineUtils: Definition
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddState` | `bool AddState(string name, out string message, bool isFinal = false)` | Adds a state. |
-| `AddTransition` | `bool AddTransition(string fromState, string trigger, string toState, out string message, string guardKey = null, GuardOperator guardOp = GuardOperator.None, string guardValue = null)` | Adds a transition, optionally with one guard. `guardOp` is a drop-down (`GuardOperator`: `None`, `Equal`, `NotEqual`, `In`, `NotIn`, `GreaterThan`, `LessThan`, `Exists`, `NotExists`); leave it at `None` for no guard. Use JSON for several guards on one transition. |
-| `AddTransitionSimple` | `bool AddTransitionSimple(string fromState, string trigger, string toState, out string message)` | The minimal `AddTransition`: an unconditional transition, nothing else. Use `AddTransition` when it needs a guard. |
-| `CanFire` | `bool CanFire(string trigger, out bool canFire, out string rejectionReason, out string message)` | Reports whether a trigger would fire right now, without firing or raising events. |
-| `ClearContext` | `bool ClearContext(out string message)` | Removes every key. |
-| `ClearDefinition` | `bool ClearDefinition(out string message)` | Removes the whole definition and stops the machine. |
-| `DisablePersistence` | `bool DisablePersistence(out string message)` | Stops persisting and releases ownership; the saved file is kept. |
-| `DiscardPersistedState` | `bool DiscardPersistedState(string machineName, out bool discarded, out string message)` | Deletes a machine's saved state. A missing one is `True` with `discarded == False`. |
-| `EnablePersistence` | `bool EnablePersistence(string machineName, out string statePath, out bool restored, out string message)` | Makes state, context and history durable under `%LOCALAPPDATA%\AwesomeRpaUtils\StateMachines\<machineName>`. Call after loading the definition and **before** `Start`; restores a matching saved run. |
-| `Fire` | `bool Fire(string trigger, out string newState, out string message)` | Fires a trigger. `True` means the call worked: an empty `message` means it fired; text is the reason it was declined (`NoTransition`, `GuardFailed`, `Finished`, `NotStarted`, `ReentrancyLimit`). `False` means an error and `message` says what. |
-| `FireSimple` | `bool FireSimple(string trigger, out string message)` | The minimal `Fire`, same result and message rules, without `newState`. |
-| `GetAvailableTriggersDelimited` | `bool GetAvailableTriggersDelimited(out string triggers, out string message, string delimiter = ",")` | Triggers that would fire right now (guards evaluated), joined by a delimiter. Requires a started machine. |
-| `GetAvailableTriggersJson` | `bool GetAvailableTriggersJson(out string json, out string message)` | The same, as a JSON array. |
-| `GetContext` | `bool GetContext(string key, out bool exists, out string value, out string message)` | Reads a value; a missing key is `True` with `exists == False`. |
-| `GetContextJson` | `bool GetContextJson(out string json, out string message)` | The whole context as a JSON object, keys sorted. |
-| `GetCurrentState` | `bool GetCurrentState(out string currentState, out string message)` | The current state (empty before `Start`). |
-| `GetDefinitionJson` | `bool GetDefinitionJson(out string definitionJson, out string message)` | Returns the current definition as JSON. |
-| `GetHistoryJson` | `bool GetHistoryJson(out string json, out string message, int maxEntries = 100)` | The most recent history entries, oldest first: `{seq, utc, kind, trigger, from, to, reason, detail}`. |
-| `GetSecondsInState` | `bool GetSecondsInState(out double seconds, out string message)` | Seconds since the current state was entered - poll it to detect a stuck step. |
-| `IsInFinalState` | `bool IsInFinalState(out bool isFinal, out string message)` | Whether the machine has reached a final state. |
-| `IsStarted` | `bool IsStarted(out bool isStarted, out string message)` | Whether `Start`/`Reset` has been called. |
-| `LoadDefinitionJson` | `bool LoadDefinitionJson(string definitionJson, out string message)` | Validates and loads a JSON definition, replacing the current one and stopping the machine (context is kept). An invalid definition is rejected whole. |
-| `RemoveContext` | `bool RemoveContext(string key, out bool removed, out string message)` | Removes a key; a missing key is `True` with `removed == False`. |
-| `Reset` | `bool Reset(bool clearContext, out string currentState, out string message)` | Returns to the initial state (also starts an unstarted machine), clears history, raises `StateEntered`. |
-| `SetContext` | `bool SetContext(string key, string value, out string message)` | Sets a text value that guards can test. Keys are case-insensitive. |
-| `SetInitialState` | `bool SetInitialState(string name, out string message)` | Sets the state entered on `Start`. |
-| `SetMaximumHistoryEntries` | `bool SetMaximumHistoryEntries(int maximumEntries, out string message)` | Never-throws form of the `MaximumHistoryEntries` property. |
-| `Start` | `bool Start(out string currentState, out string message)` | Validates the definition and enters the initial state, raising `StateEntered`. Refused if already started. |
-| `ValidateDefinitionJson` | `bool ValidateDefinitionJson(string definitionJson, out string reportJson, out string message)` | Validates without loading. Returns `True` with `{valid, errors, warnings, stateCount, transitionCount}`; an invalid definition is reported inside the JSON. |
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`LoadDefinitionJson`](docs/statemachineutils/Documentation/Definition.md#loaddefinitionjson) | definitionJson | – | Checks and loads a JSON definition. It replaces the current one and stops the machine; the context is kept. An invalid definition is rejected whole. **Has limits.** |
+| [`ValidateDefinitionJson`](docs/statemachineutils/Documentation/Definition.md#validatedefinitionjson) | definitionJson | reportJson | Checks a definition without loading it. **`true` means that the check ran:** the report says if the definition is valid, with its errors and warnings. **Has limits.** |
+| [`GetDefinitionJson`](docs/statemachineutils/Documentation/Definition.md#getdefinitionjson) | – | definitionJson | Gives the current definition as JSON. |
+| [`AddState`](docs/statemachineutils/Documentation/Definition.md#addstate) | name [isFinal = false] | – | Adds a state. **Has limits.** |
+| [`SetInitialState`](docs/statemachineutils/Documentation/Definition.md#setinitialstate) | name | – | Sets the state that the machine enters on `Start`. **Has limits.** |
+| [`AddTransition`](docs/statemachineutils/Documentation/Definition.md#addtransition) | fromState, trigger, toState [guardKey = null] [guardOp = GuardOperator.None] [guardValue = null] | – | Adds a transition, with one guard if you want. Use JSON for several guards on one transition. **Has limits.** |
+| [`AddTransitionSimple`](docs/statemachineutils/Documentation/Definition.md#addtransitionsimple) | fromState, trigger, toState | – | Adds a transition without a guard. Use `AddTransition` when it needs one. **Has limits.** |
+| [`ClearDefinition`](docs/statemachineutils/Documentation/Definition.md#cleardefinition) | – | – | Removes the whole definition and stops the machine. The context is kept. **Has limits.** |
 
-### Events
+### StateMachineUtils: Run
 
-| Event | Type | Description |
-|---|---|---|
-| `StateExited` | `EventHandler<StateMachineExitEventArgs>` | Raised when the machine leaves a state, before `TransitionFired` and `StateEntered`. Also carries `ElapsedMs`. |
-| `TransitionFired` | `EventHandler<StateMachineTransitionEventArgs>` | Raised once per successful transition. |
-| `StateEntered` | `EventHandler<StateMachineTransitionEventArgs>` | Raised when the machine enters a state - including the initial state on `Start`/`Reset`. |
-| `MachineFinished` | `EventHandler<StateMachineTransitionEventArgs>` | Raised after `StateEntered` when the new state is final. |
-| `TransitionRejected` | `EventHandler<StateMachineRejectedEventArgs>` | Raised when a trigger is declined (`NoTransition`, `GuardFailed`, `Finished`, `NotStarted`). |
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Start`](docs/statemachineutils/Documentation/Running.md#start) | – | currentState | Checks the definition and enters the initial state. Raises `StateEntered`. Refused when already started. **Has limits.** |
+| [`Reset`](docs/statemachineutils/Documentation/Running.md#reset) | clearContext | currentState | Goes back to the initial state and clears the history. Also starts a machine that was not started. Raises `StateEntered`. **Has limits.** |
+| [`Fire`](docs/statemachineutils/Documentation/Running.md#fire) | trigger | newState | Fires a trigger. **`true` with text in `message` means that the trigger was declined**: `NoTransition`, `GuardFailed`, `Finished`, `NotStarted` or `ReentrancyLimit`. `true` with an empty `message` means that it fired. **Has limits.** |
+| [`FireSimple`](docs/statemachineutils/Documentation/Running.md#firesimple) | trigger | – | The same as `Fire`, without `newState`. **`true` with text in `message` means that the trigger was declined.** **Has limits.** |
+| [`CanFire`](docs/statemachineutils/Documentation/Running.md#canfire) | trigger | canFire, rejectionReason | Tells if a trigger would fire right now. It fires nothing and raises no events. |
+
+### StateMachineUtils: Query
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCurrentState`](docs/statemachineutils/Documentation/Running.md#getcurrentstate) | – | currentState | Gives the current state. Empty before `Start`. |
+| [`IsStarted`](docs/statemachineutils/Documentation/Running.md#isstarted) | – | isStarted | Tells if the machine was started. |
+| [`IsInFinalState`](docs/statemachineutils/Documentation/Running.md#isinfinalstate) | – | isFinal | Tells if the machine has reached a final state. |
+| [`GetAvailableTriggersDelimited`](docs/statemachineutils/Documentation/Running.md#getavailabletriggersdelimited-getavailabletriggersjson) | [delimiter = ","] | triggers | Gives the triggers that would fire right now, with a delimiter between them. Guards are tested. **Has limits.** |
+| [`GetAvailableTriggersJson`](docs/statemachineutils/Documentation/Running.md#getavailabletriggersdelimited-getavailabletriggersjson) | – | json | Gives the same triggers as a JSON array. **Has limits.** |
+| [`GetSecondsInState`](docs/statemachineutils/Documentation/Running.md#getsecondsinstate) | – | seconds | Gives the seconds since the machine entered the current state. Call it from time to time to find a stuck step. **Has limits.** |
+| [`GetHistoryJson`](docs/statemachineutils/Documentation/Running.md#gethistoryjson) | [maxEntries = 100] | json | Gives the most recent history entries, the oldest first: `{seq, utc, kind, trigger, from, to, reason, detail}`. **Has limits.** |
+| [`SetMaximumHistoryEntries`](docs/statemachineutils/Documentation/Properties.md#maximumhistoryentries-setmaximumhistoryentries) | maximumEntries | – | Sets `MaximumHistoryEntries`, and returns `false` where the property throws. **Has limits.** |
+
+### StateMachineUtils: Context
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetContext`](docs/statemachineutils/Documentation/Context.md#setcontext) | key, value | – | Sets a text value that guards can test. Put no secrets in it. **Has limits.** |
+| [`GetContext`](docs/statemachineutils/Documentation/Context.md#getcontext) | key | exists, value | Reads a value. A missing key is `true`, with `exists` = `false`. |
+| [`RemoveContext`](docs/statemachineutils/Documentation/Context.md#removecontext) | key | removed | Removes a key. A missing key is `true`, with `removed` = `false`. **Has limits.** |
+| [`ClearContext`](docs/statemachineutils/Documentation/Context.md#clearcontext) | – | – | Removes every key. **Has limits.** |
+| [`GetContextJson`](docs/statemachineutils/Documentation/Context.md#getcontextjson) | – | json | Gives the whole context as a JSON object, with the keys sorted. |
+
+### StateMachineUtils: Persistence
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`EnablePersistence`](docs/statemachineutils/Documentation/Persistence.md#enablepersistence) | machineName | statePath, restored | Saves state, context and history on disk, and restores a saved run. Call it after loading the definition and **before** `Start`. The context is saved as plain text: put no passwords or other secrets in it. **Has limits.** |
+| [`DisablePersistence`](docs/statemachineutils/Documentation/Persistence.md#disablepersistence) | – | – | Stops saving, and releases the saved run for another owner. The saved file is kept. |
+| [`DiscardPersistedState`](docs/statemachineutils/Documentation/Persistence.md#discardpersistedstate) | machineName | discarded | Deletes the saved run of a machine. When there is none, the result is `true`, with `discarded` = `false`. **Has limits.** |
 
 ## TerminalUtils
 
-Pega Robot Studio-ready component for terminal-style console applications that expose text poorly through normal UI automation: reading a target process's live console screen buffer, waiting for a prompt or a screen change, injecting keystrokes, and starting/attaching to a console process.
+Reads the screen of a console program and types into it, also when its window is minimized or behind other windows. For programs whose text normal UI automation cannot see well.
 
 **Namespace:** `TerminalAutomation` | **Assembly:** `TerminalAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/terminalutils/README.md) · [Examples and limits](docs/terminalutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `CaptureScreenText` | `bool CaptureScreenText(int processId, bool preserveAnsi, out string text, out string message)` | Captures the console's visible viewport as plain text, one line per row. |
-| `GetCursorPosition` | `bool GetCursorPosition(int processId, out int row, out int column, out string message)` | Gets the cursor's row and column within the console's visible viewport. |
-| `IsConsoleAttachable` | `bool IsConsoleAttachable(int processId, out bool attachable, out string message)` | Checks whether the calling process can currently attach to the given process's console, via a real attach/detach cycle. |
-| `ReadScreenRowsJson` | `bool ReadScreenRowsJson(int processId, out string json, out string message)` | Reads the console's visible viewport as a JSON array of rows, each with its full text and a heuristic field split. |
-| `StartConsoleProcess` | `bool StartConsoleProcess(string fileName, string arguments, string workingDirectory, out int processId, out string message)` | Starts a new process with its own real console window, so it can be attached to afterward. |
-| `WaitForScreenChange` | `bool WaitForScreenChange(int processId, int timeoutMs, int pollIntervalMs, out bool changed, out bool timedOut, out string message)` | Captures the console's visible screen text as a baseline, then polls until a later capture differs from it, or the timeout elapses. |
-| `WaitForScreenChangeSimple` | `bool WaitForScreenChangeSimple(int processId, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForScreenChange`, without the `changed`/`timedOut` outputs. |
-| `WaitForScreenText` | `bool WaitForScreenText(int processId, string pattern, bool useRegex, int timeoutMs, int pollIntervalMs, out bool timedOut, out string message)` | Polls the console's visible screen text until it contains `pattern` (or matches it as a regular expression), or the timeout elapses. |
-| `WaitForScreenTextSimple` | `bool WaitForScreenTextSimple(int processId, string pattern, bool useRegex, int timeoutMs, int pollIntervalMs, out string message)` | Same as `WaitForScreenText`, without the `timedOut` output. |
-| `WriteLine` | `bool WriteLine(int processId, string text, out string message)` | Same as `WriteText`, appending a trailing carriage return so a shell or REPL submits the line. |
-| `WriteText` | `bool WriteText(int processId, string text, out string message)` | Injects text as keystrokes directly into the console's input buffer via `WriteConsoleInputW`. |
+**If somebody closes the target window during a call, Windows ends the robot too.** The component cannot prevent it. This is true for every method except `StartConsoleProcess`, and a wait with many polls has the most risk. Read [Before you use it](docs/terminalutils/README.md#before-you-use-it) first: it also says what to do with text from outside, and with secrets.
+
+`processId` is the ID from `StartConsoleProcess`, or that of another console program. Only the visible part of the window is read.
+
+**Jump to:** [Attach Lifecycle](#terminalutils-attach-lifecycle) · [Read — Screen Buffer](#terminalutils-read--screen-buffer) · [Capture — Plain Text](#terminalutils-capture--plain-text) · [Wait — Prompt / Text Pattern](#terminalutils-wait--prompt--text-pattern) · [Detect — Screen Change](#terminalutils-detect--screen-change) · [Write — Console Input](#terminalutils-write--console-input)
+
+### TerminalUtils: Attach Lifecycle
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsConsoleAttachable`](docs/terminalutils/Documentation/StartAndAttach.md#isconsoleattachable) | processId | attachable | Checks once if the other methods can use the console of a process. **`true` means only that the check ran:** the answer is in `attachable`, and when it is `false`, `message` says why. `false` means that there is no answer, and `message` says why. **Has limits.** |
+| [`StartConsoleProcess`](docs/terminalutils/Documentation/StartAndAttach.md#startconsoleprocess) | fileName, arguments, workingDirectory | processId | Starts a program in a console window of its own. Give the full path. It returns before the console is ready: wait for the prompt with `WaitForScreenText`. **Has limits.** |
+
+### TerminalUtils: Read — Screen Buffer
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetCursorPosition`](docs/terminalutils/Documentation/ReadAndCapture.md#getcursorposition) | processId | row, column | Gives the row and the column of the cursor in the visible part of the window. Both start at 0. **Has limits.** |
+| [`ReadScreenRowsJson`](docs/terminalutils/Documentation/ReadAndCapture.md#readscreenrowsjson) | processId | json | Gives the visible rows as JSON, each with its text and its columns. The columns are a guess: they are split at 2 or more spaces. The JSON can contain a password that is on the screen. **Has limits.** |
+
+### TerminalUtils: Capture — Plain Text
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`CaptureScreenText`](docs/terminalutils/Documentation/ReadAndCapture.md#capturescreentext) | processId, preserveAnsi | text | Gives the visible text, one line for each row, and with `preserveAnsi` also color codes. The text can contain a password that is on the screen. **Has limits.** |
+
+### TerminalUtils: Wait — Prompt / Text Pattern
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForScreenText`](docs/terminalutils/Documentation/WaitAndDetectChange.md#waitforscreentext-waitforscreentextsimple) | processId, pattern, useRegex, timeoutMs, pollIntervalMs | timedOut | Waits until a text is on the screen, or matches a regular expression. `true` means that it is there. **After `false`, `timedOut` says if the time ran out or an error ended the wait:** `message` has text for both. **Has limits.** |
+| [`WaitForScreenTextSimple`](docs/terminalutils/Documentation/WaitAndDetectChange.md#waitforscreentext-waitforscreentextsimple) | processId, pattern, useRegex, timeoutMs, pollIntervalMs | – | The same, without `timedOut`. `true` means that the text is there. **`false` is a timeout or an error, and you cannot tell which:** `message` has text for both. **Has limits.** |
+
+### TerminalUtils: Detect — Screen Change
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForScreenChange`](docs/terminalutils/Documentation/WaitAndDetectChange.md#waitforscreenchange-waitforscreenchangesimple) | processId, timeoutMs, pollIntervalMs | changed, timedOut | Waits until the visible text is different from the start of the call. `true` means that it changed. **After `false`, `timedOut` says if the time ran out or an error ended the wait:** `message` has text for both. **Has limits.** |
+| [`WaitForScreenChangeSimple`](docs/terminalutils/Documentation/WaitAndDetectChange.md#waitforscreenchange-waitforscreenchangesimple) | processId, timeoutMs, pollIntervalMs | – | The same, without `changed` and `timedOut`. `true` means that the text changed. **`false` is a timeout or an error, and you cannot tell which:** `message` has text for both. **Has limits.** |
+
+### TerminalUtils: Write — Console Input
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WriteText`](docs/terminalutils/Documentation/WriteInput.md#writetext) | processId, text | – | Types a text, without Enter after it. A line break in the text submits the line: for text from outside, use `WriteTextWithoutControls`. **`false` does not always mean that nothing was typed.** **Has limits.** |
+| [`WriteTextWithoutControls`](docs/terminalutils/Documentation/WriteInput.md#writetextwithoutcontrols) | processId, text | – | The same, but refuses a text with a control character, such as a line break, a tab or Esc. Use it for each value that the automation did not make itself. It does not make a value safe for a shell. **`false` does not always mean that nothing was typed.** **Has limits.** |
+| [`WriteLine`](docs/terminalutils/Documentation/WriteInput.md#writeline) | processId, text | – | Types a text and presses Enter. `true` means that the keys were sent, not that a command ran. It does not check the text. **`false` does not always mean that nothing was typed.** **Has limits.** |
 
 ## TextExtractUtils
 
@@ -931,93 +1633,146 @@ Extracts labelled, typed fields (invoice numbers, totals, dates, IBANs) and fixe
 
 **Namespace:** `TextExtractAutomation` | **Assembly:** `TextExtractAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/textextractutils/README.md) · [Examples and limits](docs/textextractutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddLabelField` | `bool AddLabelField(string name, string labels, ValuePosition position, FieldType type, DecimalStyle decimalStyle, string dateFormats, bool required, Occurrence occurrence, out string message)` | Adds a field with every option: where the value sits relative to the label, how numbers are written (DecimalStyle, used by Integer, Decimal, Amount and Percentage fields), the date formats for a Date field (separated by \|; empty for yyyy-MM-dd, and empty for every other type), whether it is required, and what to do when the label appears more than once. |
-| `AddLabelFieldSimple` | `bool AddLabelFieldSimple(string name, string labels, FieldType type, out string message)` | Adds a required field whose value follows one of its labels on the same line. Labels are alternatives separated by \|, for example Invoice No\|Invoice Number. The type decides what a valid value is; numbers use DotDecimal (1,234.56) and dates yyyy-MM-dd. |
-| `AddPatternField` | `bool AddPatternField(string name, string pattern, FieldType type, DecimalStyle decimalStyle, string dateFormats, out string message)` | Adds a required field found by a regular expression with a named group called value, for text that has no stable label (an escape hatch; label fields need no pattern). DecimalStyle and date formats work as in AddLabelField. The match times out rather than hanging the robot. |
-| `AddTableColumn` | `bool AddTableColumn(string table, string header, FieldType type, DecimalStyle decimalStyle, string dateFormats, out string message)` | Adds a column to a table (rows under a header line), creating the table when the name is new. The header text is found on the header line like a label and names the column for GetRowValue; the type, decimal style and date formats read each cell as they read a field. |
-| `ClearResults` | `bool ClearResults(out string message)` | Discards the last extraction's results. Succeeds even when there are none. |
-| `ClearTemplate` | `bool ClearTemplate(out string message)` | Removes every field and table and restores the default limits. Also clears any results. |
-| `ConfigureLimits` | `bool ConfigureLimits(int maximumTextCharacters, out string message)` | Sets the longest text ExtractFromText accepts, in characters (default 1,000,000; maximum 10,000,000). Longer text fails whole. |
-| `ExtractFromText` | `bool ExtractFromText(string text, out int foundCount, out int missingRequiredCount, out string message)` | Extracts every field and table of the template from the text. True means the extraction ran, even when fields were not found; foundCount and missingRequiredCount summarize the fields, GetField reads each field and TryReadNextRow each table row. |
-| `GetField` | `bool GetField(string name, out bool found, out string value, out string raw, out string reason, out int lineNumber, out string message)` | Reads one field of the last extraction: found, the normalized value, the text as it appeared, a reason code when it was not found or not valid, and the 1-based line number (0 when none). |
-| `GetResultJson` | `bool GetResultJson(out string resultJson, out string message)` | Returns every field and table of the last extraction as JSON, with values, text as found, reasons and line numbers. |
-| `GetRowValue` | `bool GetRowValue(string column, out bool found, out string value, out string raw, out string reason, out string message)` | Reads one cell (by column header, ignoring case) of the row TryReadNextRow read last: found, the normalized value, the text as it appeared, and a reason (MissingValue or InvalidValue) when it was not found. |
-| `GetTemplateJson` | `bool GetTemplateJson(out string templateJson, out string message)` | Returns the current template, including limits, as canonical JSON that LoadTemplateJson accepts. |
-| `LoadTemplateJson` | `bool LoadTemplateJson(string templateJson, out string message)` | Replaces the whole template from JSON. An invalid template is rejected whole and the previous one stays in force. |
-| `ResetFieldCursor` | `bool ResetFieldCursor(out string message)` | Restarts TryReadNextField from the first field. |
-| `TryReadNextField` | `bool TryReadNextField(out bool hasItem, out string name, out string value, out string raw, out string reason, out int lineNumber, out string message)` | Reads the next field of the last extraction, in template order. hasItem is False when there are no more; reason is null when the field was found and valid. |
-| `TryReadNextRow` | `bool TryReadNextRow(string table, out bool hasItem, out int rowNumber, out string rowJson, out string message)` | Reads the next row of a table from the last extraction. hasItem is False when there are no more rows (or the table's header was not found). rowNumber is 1-based within the table; rowJson holds every cell; GetRowValue then reads one cell of this row. |
-| `ValidateTemplateJson` | `bool ValidateTemplateJson(string templateJson, out int errorCount, out string reportJson, out string message)` | Checks a JSON template without loading it. Returns True when the check ran; errorCount is 0 for a valid template and reportJson lists every problem with its path. |
+**The sender controls the whole text, also the labels.** The component checks the form of a value, not whether it is true. Before a payment, compare the IBAN with your supplier record and the amount with the order: see [Text from outside](docs/textextractutils/Documentation/Labels.md#text-from-outside).
+
+**`raw`, and the `value` of a `Text` field, can hold formulas for Excel and invisible characters.** More in [Notes & Caveats](docs/textextractutils/README.md#notes--caveats).
+
+`type` decides what a valid value is, such as `Amount`, `Date` or `Iban`. `decimalStyle` is `DotDecimal` (1,234.56) or `CommaDecimal` (1.234,56), and it is never guessed.
+
+**Jump to:** [Template](#textextractutils-template) · [Run](#textextractutils-run) · [Results](#textextractutils-results)
+
+### TextExtractUtils: Template
+
+A method that changes the template discards the results of the last extraction.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ClearTemplate`](docs/textextractutils/Documentation/Template.md#cleartemplate) | – | – | Removes every field and table, and goes back to the default limits. **Has limits.** |
+| [`AddLabelFieldSimple`](docs/textextractutils/Documentation/Template.md#addlabelfieldsimple-addlabelfield) | name, labels, type | – | Adds a required field with its value after a label on the same line. Separate the labels with `\|`, such as `Invoice No\|Invoice Number`. Numbers are read as 1,234.56 and dates as `yyyy-MM-dd`. **Has limits.** |
+| [`AddLabelField`](docs/textextractutils/Documentation/Template.md#addlabelfieldsimple-addlabelfield) | name, labels, position, type, decimalStyle, dateFormats, required, occurrence | – | Adds a field with every option: where the value is, how numbers and dates are written, if it is required, and what to do when a label is there more than once. Separate the labels, and the date formats, with `\|`. **Has limits.** |
+| [`AddPatternField`](docs/textextractutils/Documentation/Template.md#addpatternfield) | name, pattern, type, decimalStyle, dateFormats | – | Adds a required field that is found by a regular expression with a group named `value`, for text that has no stable label. **Your pattern decides where the value ends.** A slow pattern is stopped. **Has limits.** |
+| [`AddTableColumn`](docs/textextractutils/Documentation/Template.md#addtablecolumn) | table, header, type, decimalStyle, dateFormats | – | Adds a column to a table: rows under a header line. A new table name makes a new table. **Has limits.** |
+| [`LoadTemplateJson`](docs/textextractutils/Documentation/Template.md#loadtemplatejson) | templateJson | – | Replaces the whole template with one from JSON. With any problem, the template from before stays. **Has limits.** |
+| [`GetTemplateJson`](docs/textextractutils/Documentation/Template.md#gettemplatejson) | – | templateJson | Gives the current template as JSON, to save and load again. |
+| [`ValidateTemplateJson`](docs/textextractutils/Documentation/Template.md#validatetemplatejson) | templateJson | errorCount, reportJson | Checks a template without loading it. **`true` means only that the check ran:** the template is valid when `errorCount` is 0 too. **Has limits.** |
+| [`ConfigureLimits`](docs/textextractutils/Documentation/Template.md#configurelimits) | maximumTextCharacters | – | Sets how long the text may be: 1,000,000 characters when not set, 10,000,000 at most. A longer text is refused whole. **Has limits.** |
+
+### TextExtractUtils: Run
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ExtractFromText`](docs/textextractutils/Documentation/Results.md#extractfromtext) | text | foundCount, missingRequiredCount | Looks for every field and table of the template in a text. **`true` means that the extraction ran, also when nothing was found.** `missingRequiredCount` is the number of required fields that were not found; it does not count tables, and it is also 0 when the result is `false`. **Has limits.** |
+
+### TextExtractUtils: Results
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetField`](docs/textextractutils/Documentation/Results.md#getfield) | name | found, value, raw, reason, lineNumber | Reads one field. `value` is normalized, and `raw` is the text as it was. When `found` is `false`, `reason` is a fixed code such as `MissingLabel` or `InvalidValue`. **A value that was found has the right form, but it can be false.** **Has limits.** |
+| [`GetResultJson`](docs/textextractutils/Documentation/Results.md#getresultjson) | – | resultJson | Gives every field and table as JSON, also the label that matched, the currency, and why a table has no rows. **It has data from the text.** **Has limits.** |
+| [`ResetFieldCursor`](docs/textextractutils/Documentation/Results.md#resetfieldcursor-tryreadnextfield) | – | – | Starts `TryReadNextField` again at the first field. **Has limits.** |
+| [`TryReadNextField`](docs/textextractutils/Documentation/Results.md#resetfieldcursor-tryreadnextfield) | – | hasItem, name, value, raw, reason, lineNumber | Reads the next field, in the order of the template. `hasItem` is `false` when there are no more. `reason` is null when the field was found. **Has limits.** |
+| [`TryReadNextRow`](docs/textextractutils/Documentation/Results.md#tryreadnextrow-getrowvalue) | table | hasItem, rowNumber, rowJson | Reads the next row of a table. `hasItem` is `false` when there are no more, and also when the table was not found. **A table can end before its last row, without a reason.** **Has limits.** |
+| [`GetRowValue`](docs/textextractutils/Documentation/Results.md#tryreadnextrow-getrowvalue) | column | found, value, raw, reason | Reads one cell of the row that `TryReadNextRow` gave last. `column` is the header above it. **Has limits.** |
+| [`ClearResults`](docs/textextractutils/Documentation/Results.md#clearresults) | – | – | Removes the results of the last extraction. It also returns `true` when there are none. |
 
 ## UIAutomationUtils
 
-Finds and drives modern (WinUI3/UWP/WPF/browser-hosted) UI via Windows UI Automation (UIA) — the controls that `WindowUtils`/`DialogUtils` can't see, since those operate on native Win32 windows/controls by handle and window class.
+Finds controls, reads their state and acts on them through Windows UI Automation.
 
 **Namespace:** `UIAutomation` | **Assembly:** `UIAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/uiautomationutils/README.md) · [Examples and limits](docs/uiautomationutils/Documentation/README.md) · [Safe use: other programs and web pages](docs/uiautomationutils/README.md#safe-use-other-programs-and-web-pages)
 
-| Method | Signature | Description |
-|---|---|---|
-| `Collapse` | `bool Collapse(AutomationElement element, out string message)` | Collapses an element via ExpandCollapsePattern. Returns True on success; never throws. |
-| `Expand` | `bool Expand(AutomationElement element, out string message)` | Expands an element (e.g. a combo box or tree node) via ExpandCollapsePattern. Returns True on success; never throws. |
-| `FindAllByControlType` | `bool FindAllByControlType(AutomationElement parent, UiControlType controlType, out List<AutomationElement> elements, out string message, bool descendantsOnly = true)` | Finds every descendant (or child) element of the given control type. Returns True on success; never throws. |
-| `FindByAutomationId` | `bool FindByAutomationId(AutomationElement parent, string automationId, out AutomationElement element, out string message, bool descendantsOnly = true)` | Finds a descendant (or child) element by its AutomationId. Returns True if found; never throws. |
-| `FindByClassName` | `bool FindByClassName(AutomationElement parent, string className, out AutomationElement element, out string message, bool descendantsOnly = true)` | Finds a descendant (or child) element by its window class name. Returns True if found; never throws. |
-| `FindByControlType` | `bool FindByControlType(AutomationElement parent, UiControlType controlType, out AutomationElement element, out string message, bool descendantsOnly = true)` | Finds the first descendant (or child) element of the given control type. Returns True if found; never throws. |
-| `FindByName` | `bool FindByName(AutomationElement parent, string name, out AutomationElement element, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant (or child) element by its Name (exact or substring match). Returns True if found; never throws. |
-| `FromPoint` | `AutomationElement FromPoint(int x, int y)` | Gets the UI Automation element at a screen point (bridges MouseUtils coordinates), or null on failure. |
-| `FromWindowHandle` | `AutomationElement FromWindowHandle(IntPtr hWnd)` | Gets the UI Automation element for a window handle (bridges WindowUtils/DialogUtils), or null if invalid. |
-| `GetAutomationId` | `bool GetAutomationId(AutomationElement element, out string automationId, out string message)` | Gets an element's AutomationId property. Returns True on success; never throws. |
-| `GetBoundingRectangle` | `bool GetBoundingRectangle(AutomationElement element, out int left, out int top, out int width, out int height, out string message)` | Same as `GetBoundingRectangleAsRectangle`, as scalar left/top/width/height outputs for designers without a Rectangle proxy. |
-| `GetBoundingRectangleAsRectangle` | `bool GetBoundingRectangleAsRectangle(AutomationElement element, out Rectangle bounds, out string message)` | Gets an element's screen-space bounding rectangle; false (+ message) if it has no on-screen bounding rectangle. |
-| `GetChildren` | `bool GetChildren(AutomationElement parent, out List<AutomationElement> children, out string message)` | Gets all immediate children of an element. Returns True on success; never throws. |
-| `GetChildrenFromWindowHandle` | `bool GetChildrenFromWindowHandle(IntPtr hWnd, out List<AutomationElement> children, out string message)` | Gets all immediate children of a top-level window from its handle, in one call. |
-| `GetChildrenSummaryJson` | `bool GetChildrenSummaryJson(AutomationElement parent, out string json, out string message)` | Same as `GetChildren`, summarized as a JSON array (name/automationId/className/controlType/bounds). |
-| `GetChildrenSummaryJsonFromWindowHandle` | `bool GetChildrenSummaryJsonFromWindowHandle(IntPtr hWnd, out string json, out string message)` | Same as `GetChildrenFromWindowHandle`, summarized as JSON. |
-| `GetClassName` | `bool GetClassName(AutomationElement element, out string className, out string message)` | Gets an element's window class name. Returns True on success; never throws. |
-| `GetControlTypeName` | `bool GetControlTypeName(AutomationElement element, out string controlTypeName, out string message)` | Gets a friendly name for an element's control type (e.g. "Button"); false + message if it reports no ControlType. |
-| `GetElementAt` | `bool GetElementAt(List<AutomationElement> elements, int index, out AutomationElement element, out string message)` | Gets the element at a given index in a list from `GetChildren`/`FindAllByControlType`. |
-| `GetElementCount` | `bool GetElementCount(List<AutomationElement> elements, out int count, out string message)` | Gets the number of elements in a list from `GetChildren`/`FindAllByControlType`. |
-| `GetName` | `bool GetName(AutomationElement element, out string name, out string message)` | Gets an element's Name property. Returns True on success; never throws. |
-| `GetRootElement` | `AutomationElement GetRootElement()` | Gets the desktop root element. |
-| `GetValue` | `bool GetValue(AutomationElement element, out string value, out string message)` | Gets an element's value via ValuePattern. Returns True on success; never throws. |
-| `GetValueByAutomationId` | `bool GetValueByAutomationId(IntPtr hWnd, string automationId, out string value, out string message, bool descendantsOnly = true)` | Finds a descendant of a window by AutomationId and gets its value, in one call. |
-| `GetValueByName` | `bool GetValueByName(IntPtr hWnd, string name, out string value, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and gets its value, in one call. |
-| `HighlightElement` | `bool HighlightElement(AutomationElement element, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3, int colorRef = 0x0000FF)` | Flashes an inverting rectangle around an element to visually confirm which on-screen element it corresponds to. |
-| `HighlightElement` | `bool HighlightElement(AutomationElement element, System.Drawing.Color color, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3)` | Same, taking a `System.Drawing.Color` instead of a packed colorRef. |
-| `HighlightElement` | `bool HighlightElement(AutomationElement element, int red, int green, int blue, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3)` | Same, as RGB color components (0-255 each) instead of a packed colorRef. |
-| `Invoke` | `bool Invoke(AutomationElement element, out string message)` | Invokes an element (click-equivalent for buttons/menu items) via InvokePattern. Returns True on success; never throws. |
-| `InvokeByAutomationId` | `bool InvokeByAutomationId(IntPtr hWnd, string automationId, out string message, bool descendantsOnly = true)` | Finds a descendant of a window by AutomationId and invokes it, in one call. |
-| `InvokeByName` | `bool InvokeByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and invokes it (e.g. clicks a button), in one call. |
-| `IsElementAvailable` | `bool IsElementAvailable(AutomationElement element)` | Returns True if the element is still available (its underlying UI hasn't gone away). Accepts null without an out message. |
-| `IsEnabled` | `bool IsEnabled(AutomationElement element, out bool querySucceeded, out string message)` | Same as `IsEnabledSimple`, plus a querySucceeded output equivalent to message == null. |
-| `IsEnabledByName` | `bool IsEnabledByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and returns True if it's enabled, in one call. |
-| `IsEnabledSimple` | `bool IsEnabledSimple(AutomationElement element, out string message)` | Returns True if the element is enabled. Never throws. |
-| `IsOffscreen` | `bool IsOffscreen(AutomationElement element, out bool querySucceeded, out string message)` | Same as `IsOffscreenSimple`, plus a querySucceeded output. |
-| `IsOffscreenSimple` | `bool IsOffscreenSimple(AutomationElement element, out string message)` | Returns True if the element is offscreen. Never throws. |
-| `IsSelected` | `bool IsSelected(AutomationElement element, out bool querySucceeded, out string message)` | Same as `IsSelectedSimple`, plus a querySucceeded output. |
-| `IsSelectedByName` | `bool IsSelectedByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and returns True if it's selected, in one call. |
-| `IsSelectedSimple` | `bool IsSelectedSimple(AutomationElement element, out string message)` | Returns True if a selectable element is currently selected. Never throws. |
-| `IsToggled` | `bool IsToggled(AutomationElement element, out bool querySucceeded, out string message)` | Same as `IsToggledSimple`, plus a querySucceeded output. |
-| `IsToggledByName` | `bool IsToggledByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and returns True if it's toggled On, in one call. |
-| `IsToggledSimple` | `bool IsToggledSimple(AutomationElement element, out string message)` | Returns True if a toggleable element is currently On. Never throws. |
-| `Select` | `bool Select(AutomationElement element, out string message)` | Selects an element (e.g. a list item) via SelectionItemPattern. Returns True on success; never throws. |
-| `SelectByName` | `bool SelectByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and selects it (e.g. switches to a tab, picks a radio button), in one call. |
-| `SelectListItemByName` | `bool SelectListItemByName(IntPtr hWnd, string containerName, string itemName, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a combo box/list box/tree by name, expands it if needed, then finds and selects an item within it by name, in one call. |
-| `SetValue` | `bool SetValue(AutomationElement element, string value, out string message)` | Sets an element's value via ValuePattern. Returns True on success; never throws. |
-| `SetValueByAutomationId` | `bool SetValueByAutomationId(IntPtr hWnd, string automationId, string value, out string message, bool descendantsOnly = true)` | Finds a descendant of a window by AutomationId and sets its value, in one call. |
-| `SetValueByName` | `bool SetValueByName(IntPtr hWnd, string name, string value, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and sets its value, in one call. |
-| `Toggle` | `bool Toggle(AutomationElement element, out string message)` | Toggles an element (e.g. a checkbox) via TogglePattern. Returns True on success; never throws. |
-| `ToggleByName` | `bool ToggleByName(IntPtr hWnd, string name, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant of a window by its visible name and toggles it (e.g. checks/unchecks a checkbox), in one call. |
-| `WaitForElementByAutomationId` | `bool WaitForElementByAutomationId(AutomationElement parent, string automationId, int timeoutMs, int pollIntervalMs, out AutomationElement element, out bool timedOut, out string message)` | Same as `WaitForElementByAutomationIdSimple`, plus a timedOut output distinguishing a genuine timeout from a real argument error. |
-| `WaitForElementByAutomationIdSimple` | `bool WaitForElementByAutomationIdSimple(AutomationElement parent, string automationId, int timeoutMs, int pollIntervalMs, out AutomationElement element, out string message)` | Polls for a descendant element matching the given AutomationId until it appears or the timeout elapses. |
-| `WaitForElementByName` | `bool WaitForElementByName(AutomationElement parent, string name, bool exactMatch, int timeoutMs, int pollIntervalMs, out AutomationElement element, out bool timedOut, out string message)` | Same as `WaitForElementByNameSimple`, plus a timedOut output. |
-| `WaitForElementByNameSimple` | `bool WaitForElementByNameSimple(AutomationElement parent, string name, bool exactMatch, int timeoutMs, int pollIntervalMs, out AutomationElement element, out string message)` | Polls for a descendant element matching the given Name until it appears or the timeout elapses. |
+The state queries (such as `IsEnabled`) return the answer itself. `querySucceeded` or `message` says if the query failed.
+
+**Jump to:** [Find](#uiautomationutils-find) · [One-Shot (Window-Handle-Scoped)](#uiautomationutils-one-shot-window-handle-scoped) · [Properties](#uiautomationutils-properties) · [Actions](#uiautomationutils-actions) · [Wait](#uiautomationutils-wait) · [Visual](#uiautomationutils-visual)
+
+### UIAutomationUtils: Find
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetRootElement`](docs/uiautomationutils/Documentation/Find.md#getrootelement) | – | returns an element or `null`, **no message** | Gets the desktop root element, or null on failure. **Has limits.** |
+| [`FromWindowHandle`](docs/uiautomationutils/Documentation/Find.md#fromwindowhandle) | hWnd | returns an element or `null`, **no message** | Gets the UI Automation element for a window handle, or null on failure. **Has limits.** |
+| [`FromPoint`](docs/uiautomationutils/Documentation/Find.md#frompoint) | x, y | returns an element or `null`, **no message** | Gets the UI Automation element at a screen point, or null on failure. **Has limits.** |
+| [`FindByAutomationId`](docs/uiautomationutils/Documentation/Find.md#findbyautomationid) | parent, automationId [descendantsOnly = true] | element | Finds a descendant (or child) element by its AutomationId. A miss returns `false` without a message. This does not prove the element is absent. Windows can omit a hung part of the target after about 15 seconds. **Has limits.** |
+| [`FindByName`](docs/uiautomationutils/Documentation/Find.md#findbyname) | parent, name [exactMatch = true] [descendantsOnly = true] | element | Finds a descendant (or child) element by its Name (exact or substring match). A miss returns `false` without a message. This does not prove the element is absent. Windows can omit a hung part of the target after about 15 seconds. **Has limits.** |
+| [`FindByClassName`](docs/uiautomationutils/Documentation/Find.md#findbyclassname) | parent, className [descendantsOnly = true] | element | Finds a descendant (or child) element by its window class name. A miss returns `false` without a message. This does not prove the element is absent. Windows can omit a hung part of the target after about 15 seconds. **Has limits.** |
+| [`FindByControlType`](docs/uiautomationutils/Documentation/Find.md#findbycontroltype) | parent, controlType [descendantsOnly = true] | element | Finds the first descendant (or child) element of the given control type. A miss returns `false` without a message. This does not prove the element is absent. Windows can omit a hung part of the target after about 15 seconds. **Has limits.** |
+| [`FindAllByControlType`](docs/uiautomationutils/Documentation/Find.md#findallbycontroltype) | parent, controlType [descendantsOnly = true] | elements | Finds every descendant (or child) element of the given control type. **Has limits.** |
+| [`GetChildren`](docs/uiautomationutils/Documentation/Find.md#getchildren) | parent | children | Gets all immediate children of an element. **Has limits.** |
+| [`GetElementCount`](docs/uiautomationutils/Documentation/Find.md#getelementcount) | elements | count | Counts the elements in a result list for an indexed loop. |
+| [`GetElementAt`](docs/uiautomationutils/Documentation/Find.md#getelementat) | elements, index | element | Reads the element at a zero-based index in a result list. |
+| [`GetChildrenSummaryJson`](docs/uiautomationutils/Documentation/Find.md#getchildrensummaryjson) | parent | json | Lists each immediate child’s name, AutomationId, class, control type and bounds as JSON. **Has limits.** |
+| [`GetDescendantsSummaryJson`](docs/uiautomationutils/Documentation/Find.md#getdescendantssummaryjson) | parent [maxDepth = 5] [maxNodes = 500] | json, truncated | Describes the subtree as JSON with a nested `children` array for each node. **Has limits.** |
+
+### UIAutomationUtils: One-Shot (Window-Handle-Scoped)
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetChildrenFromWindowHandle`](docs/uiautomationutils/Documentation/OneShot.md#getchildrenfromwindowhandle) | hWnd | children | Gets all immediate children of a top-level window from its handle, in one call - `FromWindowHandle` + `GetChildren` without the intermediate proxy. **Has limits.** |
+| [`GetChildrenSummaryJsonFromWindowHandle`](docs/uiautomationutils/Documentation/OneShot.md#getchildrensummaryjsonfromwindowhandle) | hWnd | json | Lists the window’s immediate children and their names, IDs, classes, control types and bounds as JSON. **Has limits.** |
+| [`GetDescendantsSummaryJsonFromWindowHandle`](docs/uiautomationutils/Documentation/OneShot.md#getdescendantssummaryjsonfromwindowhandle) | hWnd [maxDepth = 5] [maxNodes = 500] | json, truncated | Describes a window’s subtree as JSON with nested `children` arrays. **Has limits.** |
+| [`InvokeByAutomationId`](docs/uiautomationutils/Documentation/OneShot.md#invokebyautomationid) | hWnd, automationId [descendantsOnly = true] | – | Finds a descendant of a window by AutomationId and invokes it, in one call. **Has limits.** |
+| [`SetValueByAutomationId`](docs/uiautomationutils/Documentation/OneShot.md#setvaluebyautomationid) | hWnd, automationId, value [descendantsOnly = true] | – | Finds a descendant of a window by AutomationId and sets its value, in one call. **Has limits.** |
+| [`GetValueByAutomationId`](docs/uiautomationutils/Documentation/OneShot.md#getvaluebyautomationid) | hWnd, automationId [descendantsOnly = true] | value | Finds a descendant of a window by AutomationId and gets its value, in one call. **Has limits.** |
+| [`InvokeByName`](docs/uiautomationutils/Documentation/OneShot.md#invokebyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Finds a descendant of a window by its visible name and invokes it (e.g. clicks a button), in one call - for when only the control's on-screen text, not an AutomationId, is known. **Has limits.** |
+| [`SetValueByName`](docs/uiautomationutils/Documentation/OneShot.md#setvaluebyname) | hWnd, name, value [exactMatch = true] [descendantsOnly = true] | – | Finds a descendant of a window by its visible name and sets its value, in one call. **Has limits.** |
+| [`GetValueByName`](docs/uiautomationutils/Documentation/OneShot.md#getvaluebyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | value | Finds a descendant of a window by its visible name and gets its value, in one call. **Has limits.** |
+| [`SelectListItemByName`](docs/uiautomationutils/Documentation/OneShot.md#selectlistitembyname) | hWnd, containerName, itemName [exactMatch = true] [descendantsOnly = true] | – | Finds a combo box/list box/tree by name, expands it if needed, then finds and selects an item within it by name, in one call. **Has limits.** |
+| [`ToggleByName`](docs/uiautomationutils/Documentation/OneShot.md#togglebyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Finds a descendant of a window by its visible name and toggles it (e.g. checks/unchecks a checkbox), in one call. **Has limits.** |
+| [`SelectByName`](docs/uiautomationutils/Documentation/OneShot.md#selectbyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Finds a descendant of a window by its visible name and selects it (e.g. switches to a tab, picks a radio button), in one call - use `SelectListItemByName` instead when the target needs a separate container name to find. **Has limits.** |
+| [`IsToggledByName`](docs/uiautomationutils/Documentation/OneShot.md#istoggledbyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Reports whether the first matching control is toggled on. `message` contains text on failure. **Has limits.** |
+| [`IsSelectedByName`](docs/uiautomationutils/Documentation/OneShot.md#isselectedbyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Reports whether the first matching control is selected. `message` contains text on failure. **Has limits.** |
+| [`IsEnabledByName`](docs/uiautomationutils/Documentation/OneShot.md#isenabledbyname) | hWnd, name [exactMatch = true] [descendantsOnly = true] | – | Reports whether the first matching control is enabled. `message` contains text on failure. **Has limits.** |
+
+### UIAutomationUtils: Properties
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetName`](docs/uiautomationutils/Documentation/Properties.md#getname) | element | name | Gets an element's Name property. **Has limits.** |
+| [`GetAutomationId`](docs/uiautomationutils/Documentation/Properties.md#getautomationid) | element | automationId | Gets an element's AutomationId property. **Has limits.** |
+| [`GetClassName`](docs/uiautomationutils/Documentation/Properties.md#getclassname) | element | className | Gets an element's window class name. **Has limits.** |
+| [`GetControlTypeName`](docs/uiautomationutils/Documentation/Properties.md#getcontroltypename) | element | controlTypeName | Reads a friendly control type such as `Button`. **Has limits.** |
+| [`GetBoundingRectangleAsRectangle`](docs/uiautomationutils/Documentation/Properties.md#getboundingrectangleasrectangle) | element | bounds | Reads the element’s screen bounds as a rectangle. **Has limits.** |
+| [`GetBoundingRectangle`](docs/uiautomationutils/Documentation/Properties.md#getboundingrectangle) | element | left, top, width, height | Reads screen bounds as four numbers for designers without a `Rectangle` proxy. **Has limits.** |
+| [`IsEnabledSimple`](docs/uiautomationutils/Documentation/Properties.md#isenabledsimple) | element | – | Reports whether the element is enabled. `message` contains text on failure. **Has limits.** |
+| [`IsEnabled`](docs/uiautomationutils/Documentation/Properties.md#isenabled) | element | querySucceeded | Reports whether the element is enabled. `querySucceeded` is `false` on failure. **Has limits.** |
+| [`IsOffscreenSimple`](docs/uiautomationutils/Documentation/Properties.md#isoffscreensimple) | element | – | Reports whether the element is offscreen. `message` contains text on failure. **Has limits.** |
+| [`IsOffscreen`](docs/uiautomationutils/Documentation/Properties.md#isoffscreen) | element | querySucceeded | Reports whether the element is offscreen. `querySucceeded` is `false` on failure. **Has limits.** |
+| [`IsElementAvailable`](docs/uiautomationutils/Documentation/Properties.md#iselementavailable) | element | returns `true` when available, **no message** | Returns `true` when the element is still available (its underlying UI hasn't gone away). **Has limits.** |
+
+### UIAutomationUtils: Actions
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Invoke`](docs/uiautomationutils/Documentation/Actions.md#invoke) | element | – | Invokes an element (click-equivalent for buttons/menu items) via InvokePattern. **Has limits.** |
+| [`SetValue`](docs/uiautomationutils/Documentation/Actions.md#setvalue) | element, value | – | Sets an element's value via ValuePattern. **Has limits.** |
+| [`GetValue`](docs/uiautomationutils/Documentation/Actions.md#getvalue) | element | value | Gets an element's value via ValuePattern. **Has limits.** |
+| [`Toggle`](docs/uiautomationutils/Documentation/Actions.md#toggle) | element | – | Toggles an element (e.g. a checkbox) via TogglePattern. **Has limits.** |
+| [`IsToggledSimple`](docs/uiautomationutils/Documentation/Actions.md#istoggledsimple) | element | – | Reports whether the element is toggled on. `message` contains text on failure. **Has limits.** |
+| [`IsToggled`](docs/uiautomationutils/Documentation/Actions.md#istoggled) | element | querySucceeded | Reports whether the element is toggled on. `querySucceeded` is `false` on failure. **Has limits.** |
+| [`Expand`](docs/uiautomationutils/Documentation/Actions.md#expand) | element | – | Expands an element (e.g. a combo box or tree node) via ExpandCollapsePattern. **Has limits.** |
+| [`Collapse`](docs/uiautomationutils/Documentation/Actions.md#collapse) | element | – | Collapses an element via ExpandCollapsePattern. **Has limits.** |
+| [`Select`](docs/uiautomationutils/Documentation/Actions.md#select) | element | – | Selects an element (e.g. a list item) via SelectionItemPattern. **Has limits.** |
+| [`IsSelectedSimple`](docs/uiautomationutils/Documentation/Actions.md#isselectedsimple) | element | – | Reports whether the element is selected. `message` contains text on failure. **Has limits.** |
+| [`IsSelected`](docs/uiautomationutils/Documentation/Actions.md#isselected) | element | querySucceeded | Reports whether the element is selected. `querySucceeded` is `false` on failure. **Has limits.** |
+
+### UIAutomationUtils: Wait
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForElementByAutomationIdSimple`](docs/uiautomationutils/Documentation/Wait.md#waitforelementbyautomationidsimple) | parent, automationId, timeoutMs, pollIntervalMs | element | Waits for a descendant with the requested AutomationId. **Has limits.** |
+| [`WaitForElementByAutomationId`](docs/uiautomationutils/Documentation/Wait.md#waitforelementbyautomationid) | parent, automationId, timeoutMs, pollIntervalMs | element, timedOut | Waits for a descendant with the requested AutomationId. **Has limits.** |
+| [`WaitForElementByNameSimple`](docs/uiautomationutils/Documentation/Wait.md#waitforelementbynamesimple) | parent, name, exactMatch, timeoutMs, pollIntervalMs | element | Waits for a descendant with the requested name. **Has limits.** |
+| [`WaitForElementByName`](docs/uiautomationutils/Documentation/Wait.md#waitforelementbyname) | parent, name, exactMatch, timeoutMs, pollIntervalMs | element, timedOut | Waits for a descendant with the requested name. **Has limits.** |
+
+### UIAutomationUtils: Visual
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`HighlightElement`](docs/uiautomationutils/Documentation/Visual.md#highlightelement) | element [flashes = 3] [flashMs = 200] [lineWidth = 3] [colorRef = 0x0000FF]<br>**or** element, red, green, blue [flashes = 3] [flashMs = 200] [lineWidth = 3]<br>**or** element, color [flashes = 3] [flashMs = 200] [lineWidth = 3] | – | Flashes an inverting rectangle around an element to visually confirm which on-screen element it corresponds to. **Has limits.** |
 
 ## ValueStoreUtils
 
@@ -1025,113 +1780,182 @@ Provides an instance-local, freeform key/value bag for passing loosely-typed dat
 
 **Namespace:** `ValueStoreAutomation` | **Assembly:** `ValueStoreAutomation`
 
-### Properties
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/valuestoreutils/README.md) · [Examples and limits](docs/valuestoreutils/Documentation/README.md)
 
-| Property | Type | Description |
-|---|---|---|
-| `CaseSensitiveKeys` | `bool` | Whether keys use case-sensitive comparison. Default False. Changing this rebuilds the internal map with the new comparer, preserving existing entries. |
+**20 methods do not say why there is no value.** The `Get...` and `GetPath...` methods then give `defaultValue`, and the `TryGet...` methods for one type give `false`. After `Dispose` they do the same. [Normal negative vs. operational failure](docs/valuestoreutils/README.md#normal-negative-vs-operational-failure) says why.
 
-### Methods
+**Jump to:** [Properties](#valuestoreutils-properties) · [Core](#valuestoreutils-core) · [Set](#valuestoreutils-set) · [Get (default-on-failure)](#valuestoreutils-get-default-on-failure) · [Try Get](#valuestoreutils-try-get) · [Helpers](#valuestoreutils-helpers) · [Path](#valuestoreutils-path) · [Json](#valuestoreutils-json)
 
-| Method | Signature | Description |
-|---|---|---|
-| `AddIfMissing` | `bool AddIfMissing(string key, object value, out bool added, out string message)` | Sets a value only if the key is not already present. |
-| `Clear` | `bool Clear(out int removedCount, out string message)` | Removes every entry and returns the number removed. |
-| `ContainsKey` | `bool ContainsKey(string key, out bool exists, out string message)` | Checks whether a key is present. |
-| `FindKeysJson` | `bool FindKeysJson(string wildcardPattern, out string keysJson, out string message)` | Returns keys matching a simple `*` wildcard pattern as a JSON array. |
-| `GetBoolean` | `bool GetBoolean(string key, bool defaultValue = false)` | Gets the value as a Boolean. Accepts true/false, 1/0, and yes/no/y/n. Returns defaultValue on failure. |
-| `GetCount` | `bool GetCount(out int count, out string message)` | Returns the current entry count. |
-| `GetDateTime` | `DateTime GetDateTime(string key, DateTime defaultValue = default, string format = null)` | Gets the value as a DateTime, with an optional exact parse format. Returns defaultValue on failure. |
-| `GetDecimal` | `decimal GetDecimal(string key, decimal defaultValue = 0m)` | Gets the value as a Decimal, converting from string/numeric sources. Returns defaultValue on failure. |
-| `GetDouble` | `double GetDouble(string key, double defaultValue = 0d)` | Gets the value as a Double, converting from string/numeric sources. Returns defaultValue on failure. |
-| `GetGuid` | `Guid GetGuid(string key, Guid defaultValue = default)` | Gets the value as a Guid, parsing from string if necessary. Returns defaultValue on failure. |
-| `GetInt32` | `int GetInt32(string key, int defaultValue = 0)` | Gets the value as an Int32, converting from string/numeric sources. Returns defaultValue on failure. |
-| `GetInt64` | `long GetInt64(string key, long defaultValue = 0L)` | Gets the value as an Int64, converting from string/numeric sources. Returns defaultValue on failure. |
-| `GetKeys` | `bool GetKeys(out string[] keys, out string message)` | Returns every key as a string array, in insertion order, for direct iteration. |
-| `GetKeysJson` | `bool GetKeysJson(out string keysJson, out string message)` | Returns every key as a JSON array, in insertion order. |
-| `GetPathBoolean` | `bool GetPathBoolean(string path, bool defaultValue = false)` | Dot-notation get returning a Boolean, accepting the same formats as `GetBoolean`. |
-| `GetPathDateTime` | `DateTime GetPathDateTime(string path, DateTime defaultValue = default)` | Dot-notation get returning a DateTime. Returns defaultValue if any segment is missing. |
-| `GetPathInt32` | `int GetPathInt32(string path, int defaultValue = 0)` | Dot-notation get returning an Int32. Returns defaultValue if any segment is missing. |
-| `GetPathString` | `string GetPathString(string path, string defaultValue = null)` | Dot-notation get returning a string. Returns defaultValue if any segment is missing or unconvertible. |
-| `GetString` | `string GetString(string key, string defaultValue = null)` | Gets the value as a string, converting non-string values. Returns defaultValue if missing, null, or unconvertible. |
-| `IsEmpty` | `bool IsEmpty(string key, out bool isEmpty, out string message)` | Reports whether a key is missing, null, or blank/whitespace text. |
-| `Merge` | `bool Merge(string sourceJson, bool overwrite, out int mergedCount, out string message)` | Merges a flat JSON object's top-level properties into this store. The operation is atomic. |
-| `Remove` | `bool Remove(string key, out bool removed, out string message)` | Removes a key. Removing a key that is not present is a normal result with removed False. |
-| `RemoveAndGetValue` | `bool RemoveAndGetValue(string key, out bool found, out object value, out string message)` | Removes a key and returns its raw value in one step. |
-| `SetBoolean` | `bool SetBoolean(string key, bool value, out string message)` | Sets a Boolean entry. |
-| `SetDateTime` | `bool SetDateTime(string key, DateTime value, out string message)` | Sets a DateTime entry. |
-| `SetDecimal` | `bool SetDecimal(string key, decimal value, out string message)` | Sets a Decimal entry. |
-| `SetDouble` | `bool SetDouble(string key, double value, out string message)` | Sets a Double entry. |
-| `SetGuid` | `bool SetGuid(string key, Guid value, out string message)` | Sets a Guid entry. |
-| `SetInt32` | `bool SetInt32(string key, int value, out string message)` | Sets an Int32 entry. |
-| `SetInt64` | `bool SetInt64(string key, long value, out string message)` | Sets an Int64 entry. |
-| `SetJson` | `bool SetJson(string key, string valueJson, out string message)` | Validates and sets an entry from a JSON fragment. Objects/arrays become nested structures. |
-| `SetNull` | `bool SetNull(string key, out string message)` | Sets an entry to null without removing the key. |
-| `SetPath` | `bool SetPath(string path, object value, out string message)` | Dot-notation set, creating intermediate nested structures as needed. |
-| `SetString` | `bool SetString(string key, string value, out string message)` | Sets a String entry. |
-| `SetValue` | `bool SetValue(string key, object value, out string message)` | Sets a value for a key, creating or overwriting it. |
-| `TryGetBoolean` | `bool TryGetBoolean(string key, out bool value)` | Attempts to read the value as a Boolean (true/false, 1/0, yes/no/y/n). |
-| `TryGetDateTime` | `bool TryGetDateTime(string key, out DateTime value)` | Attempts to read the value as a DateTime. |
-| `TryGetDecimal` | `bool TryGetDecimal(string key, out decimal value)` | Attempts to read the value as a Decimal. |
-| `TryGetDouble` | `bool TryGetDouble(string key, out double value)` | Attempts to read the value as a Double. |
-| `TryGetEnum` | `bool TryGetEnum(string key, string enumTypeName, out bool found, out object value, out string message)` | Attempts to read the value as a member of a named enum type, parsed by name (case-insensitive). |
-| `TryGetGuid` | `bool TryGetGuid(string key, out Guid value)` | Attempts to read the value as a Guid. |
-| `TryGetInt32` | `bool TryGetInt32(string key, out int value)` | Attempts to read the value as an Int32. |
-| `TryGetInt64` | `bool TryGetInt64(string key, out long value)` | Attempts to read the value as an Int64. |
-| `TryGetJson` | `bool TryGetJson(out string json, out string message)` | Serializes the whole store to a JSON string. |
-| `TryGetPathValue` | `bool TryGetPathValue(string path, out bool found, out object value, out string message)` | Dot-notation get through nested structures. A path that does not resolve is a normal result with found False. |
-| `TryGetString` | `bool TryGetString(string key, out string value)` | Attempts to read the value as a string. |
-| `TryGetValue` | `bool TryGetValue(string key, out bool found, out object value, out string message)` | Gets the raw value for a key. A missing key is a normal result with found False. |
-| `TryLoadFromJson` | `bool TryLoadFromJson(string json, bool clearExisting, out int loadedCount, out string message)` | Loads a JSON object's properties into the store. The operation is atomic. |
-| `TryLoadFromObject` | `bool TryLoadFromObject(object source, bool clearExisting, out int loadedCount, out string message)` | Loads a POCO's public readable properties into the store via reflection (shallow, atomic). |
+### ValueStoreUtils: Properties
+
+| Property | Type | Read or set | What it is |
+|---|---|---|---|
+| [`CaseSensitiveKeys`](docs/valuestoreutils/Documentation/Configuration.md#casesensitivekeys) | true/false | can be set | Tells if `Name` and `name` are two different keys. `false` when not set. **A change from `true` to `false` can lose entries:** keys that differ only in case become one entry, without a message. **Can throw:** reading or setting it after `Dispose` stops the automation. **Has limits.** |
+| [`MaximumInputCharacters`](docs/valuestoreutils/Documentation/Configuration.md#maximuminputcharacters) | number | can be set | The longest JSON text that `SetJson`, `Merge` and `TryLoadFromJson` read, in characters. 10,000,000 when not set or `0`; a negative number means no limit. **Has limits.** |
+
+### ValueStoreUtils: Core
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetValue`](docs/valuestoreutils/Documentation/Core.md#setvalue) | key, value | – | Sets a value of any type for a key. It makes the key, or replaces the value. Refuses NaN and Infinity. **Has limits.** |
+| [`TryGetValue`](docs/valuestoreutils/Documentation/Core.md#trygetvalue) | key | found, value | Reads a value as it is. An object is the stored one, not a copy. A missing key is `true`, with `found` = `false`. **Has limits.** |
+| [`ContainsKey`](docs/valuestoreutils/Documentation/Core.md#containskey) | key | exists | Tells if a key is there, also when its value is null. |
+| [`Remove`](docs/valuestoreutils/Documentation/Core.md#remove) | key | removed | Removes a key and its value. A missing key is `true`, with `removed` = `false`. |
+| [`Clear`](docs/valuestoreutils/Documentation/Core.md#clear) | – | removedCount | Removes every entry. **Has limits.** |
+| [`GetCount`](docs/valuestoreutils/Documentation/Core.md#getcount) | – | count | Gives the number of entries. |
+| [`GetKeysJson`](docs/valuestoreutils/Documentation/Core.md#getkeys-getkeysjson) | – | keysJson | Gives every key as a JSON array. **Has limits.** |
+| [`GetKeys`](docs/valuestoreutils/Documentation/Core.md#getkeys-getkeysjson) | – | keys | Gives every key as a list of texts, to go through one by one. **Has limits.** |
+
+### ValueStoreUtils: Set
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetString`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a text. |
+| [`SetInt32`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a whole number. |
+| [`SetInt64`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a large whole number. |
+| [`SetDouble`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a number with a fraction. Refuses NaN and Infinity. **Has limits.** |
+| [`SetDecimal`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets an exact decimal number, such as an amount of money. |
+| [`SetBoolean`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets `true` or `false`. |
+| [`SetDateTime`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a date and time. |
+| [`SetGuid`](docs/valuestoreutils/Documentation/Set.md#setstring-setint32-setint64-setdouble-setdecimal-setboolean-setdatetime-setguid) | key, value | – | Sets a Guid. |
+| [`SetNull`](docs/valuestoreutils/Documentation/Set.md#setnull) | key | – | Makes the value null, and keeps the key. |
+| [`SetJson`](docs/valuestoreutils/Documentation/Set.md#setjson) | key, valueJson | – | Checks JSON text and stores it. An object or a list becomes a nested structure, which you can read with a path. **Has limits.** |
+
+### ValueStoreUtils: Get (default-on-failure)
+
+**No message:** a missing key, a null value and a value that cannot be converted all give `defaultValue`. [Why](docs/valuestoreutils/README.md#normal-negative-vs-operational-failure). Use the methods under [Try Get](#valuestoreutils-try-get) to see if there was a value.
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetString`](docs/valuestoreutils/Documentation/Get.md#getstring) | key [defaultValue = null] | returns the text, or `defaultValue`, **no message** | Reads a value as text. Another type is converted. **Has limits.** |
+| [`GetInt32`](docs/valuestoreutils/Documentation/Get.md#getint32-getint64-getdouble-getdecimal) | key [defaultValue = 0] | returns the number, or `defaultValue`, **no message** | Reads a whole number, from a number or text. A stored fraction is rounded. **Has limits.** |
+| [`GetInt64`](docs/valuestoreutils/Documentation/Get.md#getint32-getint64-getdouble-getdecimal) | key [defaultValue = 0L] | returns the number, or `defaultValue`, **no message** | Reads a large whole number, from a number or text. A stored fraction is rounded. **Has limits.** |
+| [`GetDouble`](docs/valuestoreutils/Documentation/Get.md#getint32-getint64-getdouble-getdecimal) | key [defaultValue = 0d] | returns the number, or `defaultValue`, **no message** | Reads a number with a fraction, from a number or text. In text, a comma is accepted only between groups of three digits: `1,5` is refused and `1,234.56` works. `1,500` is 1500, and `1.234` is 1.234. **Has limits.** |
+| [`GetDecimal`](docs/valuestoreutils/Documentation/Get.md#getint32-getint64-getdouble-getdecimal) | key [defaultValue = 0m] | returns the number, or `defaultValue`, **no message** | Reads an exact decimal number, from a number or text. In text, a comma is accepted only between groups of three digits: `1,5` is refused and `1,234.56` works. `1,500` is 1500, and `1.234` is 1.234. **Has limits.** |
+| [`GetBoolean`](docs/valuestoreutils/Documentation/Get.md#getboolean) | key [defaultValue = false] | returns `true` or `false`, or `defaultValue`, **no message** | Reads a Boolean. Accepts true/false, 1/0 and yes/no/y/n. **Has limits.** |
+| [`GetDateTime`](docs/valuestoreutils/Documentation/Get.md#getdatetime) | key [defaultValue = default] [format = null] | returns the date, or `defaultValue`, **no message** | Reads a date and time. With `format`, only text in exactly that format is read. Without it, the month comes first. **Has limits.** |
+| [`GetGuid`](docs/valuestoreutils/Documentation/Get.md#getguid) | key [defaultValue = default] | returns the Guid, or `defaultValue`, **no message** | Reads a Guid, from a Guid or text. **Has limits.** |
+
+### ValueStoreUtils: Try Get
+
+**No message, except for `TryGetEnum`:** a missing key, a null value and a value that cannot be converted all give `false`. [Why](docs/valuestoreutils/README.md#normal-negative-vs-operational-failure).
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetString`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a value as text. Another type is converted. **Has limits.** |
+| [`TryGetInt32`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a whole number. A stored fraction is rounded. **Has limits.** |
+| [`TryGetInt64`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a large whole number. A stored fraction is rounded. **Has limits.** |
+| [`TryGetDouble`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a number with a fraction. In text, a comma is accepted only between groups of three digits: `1,5` is refused and `1,234.56` works. `1,500` is 1500, and `1.234` is 1.234. **Has limits.** |
+| [`TryGetDecimal`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads an exact decimal number. In text, a comma is accepted only between groups of three digits: `1,5` is refused and `1,234.56` works. `1,500` is 1500, and `1.234` is 1.234. **Has limits.** |
+| [`TryGetBoolean`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a Boolean. Accepts true/false, 1/0 and yes/no/y/n. **Has limits.** |
+| [`TryGetDateTime`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a date and time. The month comes first. **Has limits.** |
+| [`TryGetGuid`](docs/valuestoreutils/Documentation/TryGet.md#trygetstring-trygetint32-trygetint64-trygetdouble-trygetdecimal-trygetboolean-trygetdatetime-trygetguid) | key | value, returns `true` when there was a value that could be converted, **no message** | Reads a Guid. **Has limits.** |
+| [`TryGetEnum`](docs/valuestoreutils/Documentation/TryGet.md#trygetenum) | key, enumTypeName | found, value | Reads a member of an enum type, from its name or number. Refuses what the enum does not define. **Never take `enumTypeName` from data.** A missing key is `true`, with `found` = `false`. **Has limits.** |
+
+### ValueStoreUtils: Helpers
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`IsEmpty`](docs/valuestoreutils/Documentation/Helpers.md#isempty) | key | isEmpty | Tells if a key is missing, is null, or has only blank text. **Has limits.** |
+| [`AddIfMissing`](docs/valuestoreutils/Documentation/Helpers.md#addifmissing) | key, value | added | Sets a value only when the key is not there yet. Refuses NaN and Infinity. **Has limits.** |
+| [`RemoveAndGetValue`](docs/valuestoreutils/Documentation/Helpers.md#removeandgetvalue) | key | found, value | Removes a key and gives its value. A missing key is `true`, with `found` = `false`. **Has limits.** |
+| [`Merge`](docs/valuestoreutils/Documentation/Helpers.md#merge) | sourceJson, overwrite | mergedCount | Adds the top-level properties of a JSON object. A nested object is replaced as a whole. All or nothing. **Has limits.** |
+| [`FindKeysJson`](docs/valuestoreutils/Documentation/Helpers.md#findkeysjson) | wildcardPattern | keysJson | Gives the keys that match a pattern with `*`, as a JSON array. Case follows `CaseSensitiveKeys`. |
+
+### ValueStoreUtils: Path
+
+A path is a text such as `Customer.Address.City`. The four `GetPath...` methods have **no message**: they give `defaultValue` when there is no usable value. [Why](docs/valuestoreutils/README.md#normal-negative-vs-operational-failure).
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetPathValue`](docs/valuestoreutils/Documentation/Path.md#trygetpathvalue) | path | found, value | Reads the value at a path as it is. An object is the stored one, not a copy. A missing part is `true`, with `found` = `false`. **Has limits.** |
+| [`GetPathString`](docs/valuestoreutils/Documentation/Path.md#getpathstring-getpathint32-getpathboolean-getpathdatetime) | path [defaultValue = null] | returns the text, or `defaultValue`, **no message** | Reads a text at a path. **Has limits.** |
+| [`GetPathInt32`](docs/valuestoreutils/Documentation/Path.md#getpathstring-getpathint32-getpathboolean-getpathdatetime) | path [defaultValue = 0] | returns the number, or `defaultValue`, **no message** | Reads a whole number at a path. A stored fraction is rounded. **Has limits.** |
+| [`GetPathBoolean`](docs/valuestoreutils/Documentation/Path.md#getpathstring-getpathint32-getpathboolean-getpathdatetime) | path [defaultValue = false] | returns `true` or `false`, or `defaultValue`, **no message** | Reads a Boolean at a path. Accepts the same words as `GetBoolean`. **Has limits.** |
+| [`GetPathDateTime`](docs/valuestoreutils/Documentation/Path.md#getpathstring-getpathint32-getpathboolean-getpathdatetime) | path [defaultValue = default] | returns the date, or `defaultValue`, **no message** | Reads a date and time at a path. The month comes first. **Has limits.** |
+| [`SetPath`](docs/valuestoreutils/Documentation/Path.md#setpath) | path, value | – | Sets the value at a path, and makes the levels that are missing. It does not replace a value on the way, except null. **Has limits.** |
+
+### ValueStoreUtils: Json
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`TryGetJson`](docs/valuestoreutils/Documentation/Json.md#trygetjson) | – | json | Gives the whole store as JSON text. **Every value is in it as plain text, also passwords.** **Has limits.** |
+| [`TryLoadFromJson`](docs/valuestoreutils/Documentation/Json.md#tryloadfromjson) | json, clearExisting | loadedCount | Loads the properties of a JSON object. All or nothing. **Has limits.** |
+| [`TryLoadFromObject`](docs/valuestoreutils/Documentation/Json.md#tryloadfromobject) | source, clearExisting | loadedCount | Loads the public properties of a .NET object. It runs every getter, **and loads a `Password` too**. All or nothing. **Has limits.** |
 
 ## WindowUtils
 
-Enumerates, locates, moves/resizes, activates, and closes windows using the Win32 window APIs (`EnumWindows`, `GetWindowRect`, `SetWindowPos`, and friends).
+Finds windows and the controls in them. Also moves, resizes, activates and closes windows, and waits for them.
 
 **Namespace:** `WindowAutomation` | **Assembly:** `WindowAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/windowutils/README.md) · [Examples and limits](docs/windowutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `ActivateWindow` | `bool ActivateWindow(IntPtr hWnd, out string message)` | Brings a window to the foreground and gives it input focus. Returns True on success; never throws. |
-| `CloseWindow` | `bool CloseWindow(IntPtr hWnd, out string message)` | Asks a window to close by posting `WM_CLOSE` to it. Returns True on success; never throws. |
-| `EnumerateWindowsJson` | `bool EnumerateWindowsJson(out string json, out string message, bool visibleOnly = true, int processId = 0)` | Lists top-level windows as a JSON array of handle/title/class/process/visibility/enabled/state/bounds objects, with no collection proxy needed. Never throws. |
-| `FindChildWindow` | `IntPtr FindChildWindow(IntPtr hWndParent, string title, string className, bool exactMatch = true)` | Finds a child window matching the given title and/or class name (exact and case-sensitive by default; exactMatch: false switches to case-insensitive substring). |
-| `FindFirstWindowByProcessId` | `IntPtr FindFirstWindowByProcessId(int processId)` | Finds the first top-level window owned by the given process ID, for the common single-window case. |
-| `FindWindowByClass` | `IntPtr FindWindowByClass(string className)` | Finds the first top-level window of the given window class. |
-| `FindWindowByTitle` | `IntPtr FindWindowByTitle(string title, bool exactMatch = true)` | Finds a top-level window by title (exact or substring match). Returns IntPtr.Zero if none matches. |
-| `FindWindowsByProcessId` | `List<IntPtr> FindWindowsByProcessId(int processId)` | Finds all top-level windows owned by the given process ID (a process can own more than one). |
-| `GetChildWindows` | `List<IntPtr> GetChildWindows(IntPtr hWndParent)` | Gets all descendant windows/controls of a parent window (recursively, not just immediate children). |
-| `GetForegroundWindow` | `IntPtr GetForegroundWindow()` | Gets the handle of the current foreground (active) window. |
-| `GetTopLevelWindows` | `List<IntPtr> GetTopLevelWindows()` | Gets all top-level windows via `EnumWindows`. |
-| `GetWindowBounds` | `bool GetWindowBounds(IntPtr hWnd, out int left, out int top, out int width, out int height, out string message)` | Gets the screen-space bounding rectangle of a window, as scalar left/top/width/height outputs. |
-| `GetWindowBoundsAsRectangle` | `bool GetWindowBoundsAsRectangle(IntPtr hWnd, out Rectangle bounds, out string message)` | Gets the screen-space bounding rectangle of a window. Returns True on success; never throws. |
-| `GetWindowClassName` | `string GetWindowClassName(IntPtr hWnd)` | Gets a window's window-class name (empty string for an invalid handle too). |
-| `GetWindowProcessId` | `int GetWindowProcessId(IntPtr hWnd)` | Gets the process ID that owns a window (0 for an invalid handle too). |
-| `GetWindowTitle` | `string GetWindowTitle(IntPtr hWnd)` | Gets a window's title text (empty string for both an invalid handle and a legitimately titleless window). |
-| `IsWindowEnabled` | `bool IsWindowEnabled(IntPtr hWnd)` | Returns true if the window accepts input; false while a modal dialog blocks it (or for an invalid handle). |
-| `IsWindowMaximized` | `bool IsWindowMaximized(IntPtr hWnd)` | Returns true if the window is maximized and not minimized. |
-| `IsWindowMinimized` | `bool IsWindowMinimized(IntPtr hWnd)` | Returns true if the window is minimized (including one minimized from a maximized state). |
-| `IsWindowResponding` | `bool IsWindowResponding(IntPtr hWnd)` | Returns true if the window is responding to messages (inverse of `IsHungAppWindow`). |
-| `IsWindowVisible` | `bool IsWindowVisible(IntPtr hWnd)` | Returns true if the window is visible. |
-| `MoveWindow` | `bool MoveWindow(IntPtr hWnd, int left, int top, out string message)` | Moves a window without changing its size. Returns True on success; never throws. |
-| `ResizeWindow` | `bool ResizeWindow(IntPtr hWnd, int width, int height, out string message)` | Resizes a window without changing its position. Returns True on success; never throws. |
-| `SetAlwaysOnTop` | `bool SetAlwaysOnTop(IntPtr hWnd, bool alwaysOnTop, out string message)` | Makes a window always-on-top (or removes that state). Returns True on success; never throws. |
-| `SetWindowBounds` | `bool SetWindowBounds(IntPtr hWnd, int left, int top, int width, int height, out string message)` | Moves and/or resizes a window to the given rectangle. Returns True on success; never throws. |
-| `SetWindowState` | `void SetWindowState(IntPtr hWnd, ShowWindowCommand command)` | Applies a show/hide/minimize/maximize/restore state to a window. |
-| `TryFindChildWindowByRegex` | `bool TryFindChildWindowByRegex(IntPtr hWndParent, string titlePattern, string classNamePattern, out IntPtr hWnd, out string message, bool ignoreCase = true)` | Finds the first descendant window whose text and/or class name matches a regular expression. Returns True if found; never throws. |
-| `TryFindWindowByRegex` | `bool TryFindWindowByRegex(string titlePattern, string classNamePattern, out IntPtr hWnd, out string message, bool ignoreCase = true)` | Finds the first top-level window whose title and/or class name matches a regular expression. Returns True if found; never throws. |
-| `TryGetWindowClassName` | `bool TryGetWindowClassName(IntPtr hWnd, out string className, out string message)` | Same as `GetWindowClassName`, but returns False for an invalid/nonexistent handle instead of collapsing it to an empty string. |
-| `TryGetWindowEnabled` | `bool TryGetWindowEnabled(IntPtr hWnd, out bool enabled, out string message)` | Same as IsWindowEnabled, but returns False for an invalid/nonexistent handle instead of collapsing it to disabled. Never throws. |
-| `TryGetWindowProcessId` | `bool TryGetWindowProcessId(IntPtr hWnd, out int processId, out string message)` | Same as `GetWindowProcessId`, but returns False for an invalid/nonexistent handle instead of collapsing it to 0. |
-| `TryGetWindowState` | `bool TryGetWindowState(IntPtr hWnd, out WindowDisplayState state, out string message)` | Gets whether a window is normal, minimized, or maximized. Returns True on success; never throws. |
-| `TryGetWindowTitle` | `bool TryGetWindowTitle(IntPtr hWnd, out string title, out string message)` | Same as `GetWindowTitle`, but returns False for an invalid/nonexistent handle instead of collapsing it to an empty string. |
-| `WaitForWindow` | `bool WaitForWindow(string title, int timeoutMs, int pollIntervalMs, out IntPtr hWnd, out string message)` | Same as `WaitForWindowSimple`, plus a message output distinguishing a genuine timeout from an invalid title. |
-| `WaitForWindowActive` | `bool WaitForWindowActive(IntPtr hWnd, int timeoutMs, int pollIntervalMs)` | Polls until the given window becomes the foreground window, or the timeout elapses. |
-| `WaitForWindowSimple` | `bool WaitForWindowSimple(string title, int timeoutMs, int pollIntervalMs, out IntPtr hWnd)` | Polls for a window matching the title (substring, case-insensitive) until it appears or the timeout elapses. |
-| `WaitForWindowToClose` | `bool WaitForWindowToClose(IntPtr hWnd, int timeoutMs, int pollIntervalMs)` | Polls until a window handle is no longer valid (the window closed), or the timeout elapses. |
+Many methods here have **no message**. **Outputs** says what you get when there is nothing, such as zero or an empty list.
+
+**A title does not prove which program a window belongs to.** Before you type a password or other data, [check which program the window belongs to](docs/windowutils/Documentation/ActivationAndZOrder.md#check-which-program-the-window-belongs-to).
+
+`hWnd` is the handle of a window. Use it directly after you found it: it is not valid any more when the window closes, and Windows uses the number again. Zero means that nothing was found. More in [Notes & Caveats](docs/windowutils/README.md#notes--caveats).
+
+**Jump to:** [Enumeration & Lookup](#windowutils-enumeration--lookup) · [State & Geometry](#windowutils-state--geometry) · [Activation & Z-Order](#windowutils-activation--z-order) · [Child / Multi-Window Enumeration](#windowutils-child--multi-window-enumeration)
+
+### WindowUtils: Enumeration & Lookup
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetTopLevelWindows`](docs/windowutils/Documentation/EnumerationAndLookup.md#gettoplevelwindows) | – | returns a list of handles, or an empty list, **no message** | Gets all top-level windows, also hidden ones. The list needs a collection proxy and a loop: `EnumerateWindowsJson` does not. **Has limits.** |
+| [`FindWindowByTitle`](docs/windowutils/Documentation/EnumerationAndLookup.md#findwindowbytitle) | title [exactMatch = true] | returns the handle, or zero, **no message** | Finds the first window with this title, or with this text in its title. `TryFindWindowByRegex` has a `message`. **Has limits.** |
+| [`FindWindowByClass`](docs/windowutils/Documentation/EnumerationAndLookup.md#findwindowbyclass) | className | returns the handle, or zero, **no message** | Finds the first window of this window class. Upper and lower case do not matter. `TryFindWindowByRegex` has a `message`. **Has limits.** |
+| [`FindWindowsByProcessId`](docs/windowutils/Documentation/EnumerationAndLookup.md#findwindowsbyprocessid) | processId | returns a list of handles, or an empty list, **no message** | Finds all windows of a process. The list needs a collection proxy and a loop. **Has limits.** |
+| [`FindFirstWindowByProcessId`](docs/windowutils/Documentation/EnumerationAndLookup.md#findfirstwindowbyprocessid) | processId | returns the handle, or zero, **no message** | Finds the first window of a process, for a process with one window. **Has limits.** |
+| [`GetForegroundWindow`](docs/windowutils/Documentation/EnumerationAndLookup.md#getforegroundwindow) | – | returns the handle, or zero when no window is active, **no message** | Gets the window that is active now. |
+| [`TryFindWindowByRegex`](docs/windowutils/Documentation/EnumerationAndLookup.md#tryfindwindowbyregex) | titlePattern, classNamePattern [ignoreCase = true] | hWnd | Finds the first window whose title or class name, or both, match a regular expression. **`message` can have text with `true`:** windows before this one were skipped. **`false` with an empty `message` means not found.** **Has limits.** |
+| [`EnumerateWindowsJson`](docs/windowutils/Documentation/EnumerationAndLookup.md#enumeratewindowsjson) | [visibleOnly = true] [processId = 0] | json | Lists the windows as JSON, with handle, title, class, process, state and position. It needs no collection proxy. **Has limits.** |
+
+### WindowUtils: State & Geometry
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetWindowBoundsAsRectangle`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowboundsasrectangle-getwindowbounds) | hWnd | bounds | Gets the position and size of a window as a `System.Drawing.Rectangle`. **Has limits.** |
+| [`GetWindowBounds`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowboundsasrectangle-getwindowbounds) | hWnd | left, top, width, height | Gets the position and size of a window as four numbers. **Has limits.** |
+| [`SetWindowBounds`](docs/windowutils/Documentation/StateAndGeometry.md#setwindowbounds-movewindow-resizewindow) | hWnd, left, top, width, height | – | Moves and resizes a window. Restore a minimized window first. **Has limits.** |
+| [`MoveWindow`](docs/windowutils/Documentation/StateAndGeometry.md#setwindowbounds-movewindow-resizewindow) | hWnd, left, top | – | Moves a window. Its size stays the same. Restore a minimized window first. **Has limits.** |
+| [`ResizeWindow`](docs/windowutils/Documentation/StateAndGeometry.md#setwindowbounds-movewindow-resizewindow) | hWnd, width, height | – | Changes the size of a window. Its position stays the same. Restore a minimized window first. **Has limits.** |
+| [`GetWindowTitle`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowtitle-trygetwindowtitle) | hWnd | returns the title, or an empty text, **no message** | Gets the title of a window. Empty can also mean that the handle is not valid: `TryGetWindowTitle` tells you. **Has limits.** |
+| [`TryGetWindowTitle`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowtitle-trygetwindowtitle) | hWnd | title | Gets the title of a window. `false` means that the handle is not valid. **Has limits.** |
+| [`GetWindowClassName`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowclassname-trygetwindowclassname) | hWnd | returns the class name, or an empty text, **no message** | Gets the class name of a window. `TryGetWindowClassName` tells you if the handle is not valid. |
+| [`TryGetWindowClassName`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowclassname-trygetwindowclassname) | hWnd | className | Gets the class name of a window. `false` means that the handle is not valid. |
+| [`GetWindowProcessId`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowprocessid-trygetwindowprocessid) | hWnd | returns the process ID, or 0, **no message** | Gets the ID of the process that a window belongs to. `TryGetWindowProcessId` tells you if the handle is not valid. |
+| [`TryGetWindowProcessId`](docs/windowutils/Documentation/StateAndGeometry.md#getwindowprocessid-trygetwindowprocessid) | hWnd | processId | Gets the ID of the process that a window belongs to. `false` means that the handle is not valid. |
+| [`IsWindowVisible`](docs/windowutils/Documentation/StateAndGeometry.md#iswindowvisible) | hWnd | returns `true` or `false`, and `false` for a handle that is not valid, **no message** | Tells if a window is visible. **Has limits.** |
+| [`IsWindowResponding`](docs/windowutils/Documentation/StateAndGeometry.md#iswindowresponding) | hWnd | returns `true` or `false`, and `false` for a zero handle or a closed window, **no message** | Tells if the program of a window answers. Check with `TryGetWindowState` before you say that it hangs. **Has limits.** |
+| [`IsWindowEnabled`](docs/windowutils/Documentation/StateAndGeometry.md#iswindowenabled-trygetwindowenabled) | hWnd | returns `true` or `false`, and `false` for a handle that is not valid, **no message** | Tells if a window accepts input. `false` while a modal dialog blocks it. `TryGetWindowEnabled` tells you if the handle is not valid. **Has limits.** |
+| [`TryGetWindowEnabled`](docs/windowutils/Documentation/StateAndGeometry.md#iswindowenabled-trygetwindowenabled) | hWnd | enabled | Tells if a window accepts input. `false` as the result means that the handle is not valid. **Has limits.** |
+| [`TryGetWindowState`](docs/windowutils/Documentation/StateAndGeometry.md#trygetwindowstate-iswindowminimized-iswindowmaximized) | hWnd | state | Gets if a window is `Normal`, `Minimized` or `Maximized`. **Has limits.** |
+| [`IsWindowMinimized`](docs/windowutils/Documentation/StateAndGeometry.md#trygetwindowstate-iswindowminimized-iswindowmaximized) | hWnd | returns `true` or `false`, and `false` for a handle that is not valid, **no message** | Tells if a window is minimized, also from a maximized state. `TryGetWindowState` tells you if the handle is not valid. **Has limits.** |
+| [`IsWindowMaximized`](docs/windowutils/Documentation/StateAndGeometry.md#trygetwindowstate-iswindowminimized-iswindowmaximized) | hWnd | returns `true` or `false`, and `false` for a handle that is not valid, **no message** | Tells if a window is maximized and not minimized. `TryGetWindowState` tells you if the handle is not valid. **Has limits.** |
+| [`SetWindowState`](docs/windowutils/Documentation/StateAndGeometry.md#setwindowstate) | hWnd, command | returns nothing, **no message** | Shows, hides, minimizes, maximizes or restores a window. **It does not tell you if that worked:** `TrySetWindowState` does. **Has limits.** |
+| [`TrySetWindowState`](docs/windowutils/Documentation/StateAndGeometry.md#trysetwindowstate) | hWnd, command, timeoutMs | – | Shows, hides, minimizes, maximizes or restores a window, and waits until it has that state. `true` means that it is in that state, also when it already was. **Has limits.** |
+| [`CloseWindow`](docs/windowutils/Documentation/StateAndGeometry.md#closewindow) | hWnd | – | Asks a window to close. **`true` means that the request was sent, not that the window closed:** wait with `WaitForWindowToClose`. **Has limits.** |
+
+### WindowUtils: Activation & Z-Order
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`ActivateWindow`](docs/windowutils/Documentation/ActivationAndZOrder.md#activatewindow) | hWnd | – | Brings a window to the front and gives it the input focus. **`true` does not prove that it is in front:** check with `WaitForWindowActive` before you type. **Has limits.** |
+| [`SetAlwaysOnTop`](docs/windowutils/Documentation/ActivationAndZOrder.md#setalwaysontop) | hWnd, alwaysOnTop | – | Keeps a window on top of all others, or ends that. **Has limits.** |
+| [`WaitForWindowSimple`](docs/windowutils/Documentation/ActivationAndZOrder.md#waitforwindowsimple) | title, timeoutMs, pollIntervalMs | hWnd, returns `true` when found, and `false` when the time is over or `title` is empty, **no message** | Waits until a window with this text in its title appears. `WaitForWindow` tells the two reasons for `false` apart. **Has limits.** |
+| [`WaitForWindow`](docs/windowutils/Documentation/ActivationAndZOrder.md#waitforwindow) | title, timeoutMs, pollIntervalMs | hWnd | Waits until a window with this text in its title appears. **`false` with an empty `message` means that the time is over.** **Has limits.** |
+| [`WaitForWindowToClose`](docs/windowutils/Documentation/ActivationAndZOrder.md#waitforwindowtoclose) | hWnd, timeoutMs, pollIntervalMs | returns `true` when it is closed, and `false` when the time is over or for a zero handle, **no message** | Waits until a window is closed. **Has limits.** |
+| [`WaitForWindowActive`](docs/windowutils/Documentation/ActivationAndZOrder.md#waitforwindowactive) | hWnd, timeoutMs, pollIntervalMs | returns `true` when it is active, and `false` when the time is over or for a zero handle, **no message** | Waits until a window is the active window. Use it after `ActivateWindow`. **Has limits.** |
+
+### WindowUtils: Child / Multi-Window Enumeration
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`GetChildWindows`](docs/windowutils/Documentation/ChildWindows.md#getchildwindows) | hWndParent | returns a list of handles, or an empty list, **no message** | Gets all controls in a window, on all levels. **A zero `hWndParent` lists the windows of all programs.** The list needs a collection proxy and a loop. **Has limits.** |
+| [`FindChildWindow`](docs/windowutils/Documentation/ChildWindows.md#findchildwindow) | hWndParent, title, className [exactMatch = true] | returns the handle, or zero, **no message** | Finds the first control with this title or class name, or both. Needs a valid parent. `TryFindChildWindowByRegex` has a `message`. **Has limits.** |
+| [`TryFindChildWindowByRegex`](docs/windowutils/Documentation/ChildWindows.md#tryfindchildwindowbyregex) | hWndParent, titlePattern, classNamePattern [ignoreCase = true] | hWnd | Finds the first control whose text or class name, or both, match a regular expression. **`message` can have text with `true`:** controls before this one were skipped. **`false` with an empty `message` means not found.** **Has limits.** |
 
 ## WinEventUtils
 
@@ -1139,41 +1963,65 @@ Watches Windows UI events via the `SetWinEventHook` API and delivers them the mo
 
 **Namespace:** `WinEventAutomation` | **Assembly:** `WinEventAutomation`
 
-### Methods
+[How to read this page](#how-to-read-this-page) · [Exact signatures](docs/wineventutils/README.md) · [Examples and limits](docs/wineventutils/Documentation/README.md)
 
-| Method | Signature | Description |
-|---|---|---|
-| `BuildFilterJson` | `string BuildFilterJson(WinEventFilterField field, string value, bool? hasButtonChildren = null)` | Same as the full overload, but takes a single designer-selectable `WinEventFilterField` instead of naming all seven parameters — the common case of filtering on exactly one field. |
-| `BuildFilterJson` | `string BuildFilterJson(string process = null, string processesCsv = null, string className = null, string titleContains = null, string titleMatches = null, bool? hasButtonChildren = null, bool? excludeSelf = null)` | Builds a compact filter JSON string from scalar parameters for `Subscribe`/`WaitForX`/`WasWindowCreated`; omitted parameters are left out of the JSON. Never throws. |
-| `CancelWaits` | `bool CancelWaits(out string message)` | Releases all pending waits immediately; each returns False and reports a timeout. |
-| `ClearQueue` | `bool ClearQueue(string subscriptionId, out string message)` | Drops all queued events for a subscription. Returns True when the subscription exists. |
-| `DumpRecentEvents` | `bool DumpRecentEvents(int count, out string json, out string message)` | Returns the last count events (newest last) as a JSON array, regardless of subscriptions. |
-| `GetNextEvent` | `bool GetNextEvent(string subscriptionId, int timeoutMs, out WinEventData eventData, out string message)` | Blocks up to timeoutMs for the next queued event; exactly one `WinEventData` is dequeued on success. |
-| `GetNextEvents` | `bool GetNextEvents(string subscriptionId, int maxCount, int drainMs, out WinEventData[] events, out string message)` | Drains up to maxCount queued events, waiting up to drainMs for the first one. |
-| `GetNextEventsJson` | `bool GetNextEventsJson(string subscriptionId, int maxCount, int drainMs, out string json, out string message)` | Same as `GetNextEvents`, but reports the drained events as a JSON array. |
-| `HasEvents` | `bool HasEvents(string subscriptionId, out int count, out string message)` | Reports the number of queued events for a subscription. Returns True when the subscription exists. |
-| `Initialize` | `bool Initialize(out string message)` | Starts the background hook thread (idempotent). Call before `Start`/`StartCategories`. |
-| `IsDialog` | `bool IsDialog(string filterJson, out IntPtr hwnd, out string message)` | Non-blocking check for a matching live `#32770` dialog window; returns its handle. |
-| `IsMenu` | `bool IsMenu(string filterJson, out IntPtr hwnd, out string message)` | Non-blocking check for a matching live `#32768` menu window; returns its handle. |
-| `IsWindow` | `bool IsWindow(string filterJson, out IntPtr hwnd, out string message)` | Non-blocking check for a matching live top-level window; returns its handle. |
-| `SetDebounce` | `bool SetDebounce(string eventName, int debounceMs, out string message)` | Sets the debounce window (ms) for an event name; a second identical (hwnd, event-name) event within the window is dropped. |
-| `SetDebounce` | `bool SetDebounce(WinEventName eventName, int debounceMs, out string message)` | Same as the string overload, but takes the repository-owned `WinEventName` enum instead of a free-form, typo-prone string. |
-| `SetQueueLimits` | `bool SetQueueLimits(int maxEvents, string overflowPolicy, out string message)` | Sets the per-subscription queue limit and overflow policy ("DropOldest" \| "DropNewest" \| "Block"). |
-| `SetQueueLimits` | `bool SetQueueLimits(int maxEvents, WinEventOverflowPolicy overflowPolicy, out string message)` | Same as the string overload, but takes the repository-owned `WinEventOverflowPolicy` enum instead of a free-form string. |
-| `Start` | `bool Start(WinEventCategory category, out string message)` | Activates a single category and installs the WinEvent hook — the common case for a wait that only needs one category. |
-| `StartCategories` | `bool StartCategories(bool? windows, bool? foreground, bool? dialogs, bool? titles, bool? states, bool? menus, bool? windowOps, bool? session, out string message)` | Same as `Start`, but with one Boolean checkbox per category instead of a comma-separated, typo-prone string. |
-| `Stop` | `bool Stop(out string message)` | Unhooks the WinEvent hook and clears the active category set; queues are preserved so they can still be drained. |
-| `Subscribe` | `bool Subscribe(WinEventCategory category, string filterJson, string subscriptionId, out string message)` | Registers a subscription for a single category — the common case; matching events are queued under subscriptionId. |
-| `SubscribeCategories` | `bool SubscribeCategories(bool? windows, bool? foreground, bool? dialogs, bool? titles, bool? states, bool? menus, bool? windowOps, bool? session, string filterJson, string subscriptionId, out string message)` | Same as `Subscribe`, but with one Boolean checkbox per category instead of a comma-separated, typo-prone string. |
-| `Unsubscribe` | `bool Unsubscribe(string subscriptionId, out string message)` | Removes a subscription and drops its queue; a blocked `GetNextEvent` is woken and returns False with a message. |
-| `WaitForDialogAppeared` | `bool WaitForDialogAppeared(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a dialog event (SYSTEM_DIALOGSTART/END or a "#32770" window being created/shown) matching the filter. |
-| `WaitForForegroundChanged` | `bool WaitForForegroundChanged(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a foreground-change event matching the filter. |
-| `WaitForMenuOpened` | `bool WaitForMenuOpened(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a menu-opened or menu-popup-opened event matching the filter. |
-| `WaitForStateChanged` | `bool WaitForStateChanged(string filterJson, string stateRegex, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a state-change event matching the filter whose normalized state matches stateRegex (null/empty matches any). |
-| `WaitForTitleChanged` | `bool WaitForTitleChanged(string filterJson, string titleRegex, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a title-change event matching the filter whose new title matches titleRegex (null/empty matches any). |
-| `WaitForWindowCreated` | `bool WaitForWindowCreated(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a window-created event matching the filter. |
-| `WaitForWindowDestroyed` | `bool WaitForWindowDestroyed(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a window-destroyed event matching the filter. |
-| `WaitForWindowShown` | `bool WaitForWindowShown(string filterJson, int timeoutMs, out WinEventData eventData, out string message)` | Waits for a window-shown event matching the filter. |
-| `WasWindowCreated` | `bool WasWindowCreated(string filterJson, int withinLastMs, out string message)` | Non-blocking lookback: reports whether a window-created event matching filterJson was captured within the last withinLastMs milliseconds. |
+`false` without a message can mean that nothing was found; the row says so.
 
-*Generated by reading every component's source (`.cs`) files directly, cross-checked against each component's own README. If a component's public API changes, regenerate the affected section(s) from source rather than hand-editing, so this stays trustworthy as a search index.*
+**An event is a hint, not a proof.** Any program can raise an event for another program's window or copy a title, class, or process name; verify the live window (for example with `IsWindow` or `IsDialog`) before clicking or typing. Windows also drops events when the watch falls behind. More in [Notes & Caveats](docs/wineventutils/README.md#notes--caveats).
+
+**Jump to:** [Lifecycle](#wineventutils-lifecycle) · [Filters](#wineventutils-filters) · [Wait methods](#wineventutils-wait-methods) · [Subscribe methods](#wineventutils-subscribe-methods) · [Tuning / ops](#wineventutils-tuning--ops)
+
+### WinEventUtils: Lifecycle
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Initialize`](docs/wineventutils/Documentation/Lifecycle.md#initialize) | – | – | Starts the background hook thread (idempotent). Call before `Start`/`StartCategories`. **Has limits.** |
+| [`Start`](docs/wineventutils/Documentation/Lifecycle.md#start-startcategories) | category | – | Activates one `WinEventCategory` and installs the WinEvent hook. Call `Stop` before changing categories. **Has limits.** |
+| [`StartCategories`](docs/wineventutils/Documentation/Lifecycle.md#start-startcategories) | windows, foreground, dialogs, titles, states, menus, windowOps, session | – | Activates one or more categories via nullable Boolean checkboxes and installs the hook. Call `Stop` before changing categories. **Has limits.** |
+| [`Stop`](docs/wineventutils/Documentation/Lifecycle.md#stop) | – | – | Unhooks and clears active categories; subscription queues stay so you can still drain them. **Has limits.** |
+
+### WinEventUtils: Filters
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`BuildFilterJson`](docs/wineventutils/Documentation/Filters.md#buildfilterjson) | [process = null] [processesCsv = null] [className = null] [titleContains = null] [titleMatches = null] [hasButtonChildren = null] [excludeSelf = null]<br>**or** field, value [hasButtonChildren = null] | returns filter JSON, **no message** | Builds a compact filter JSON string from scalar parameters or one `WinEventFilterField`; omitted parameters are wildcards. **Has limits.** |
+
+### WinEventUtils: Wait methods
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`WaitForWindowCreated`](docs/wineventutils/Documentation/WaitMethods.md#waitforwindowcreated) | filterJson, timeoutMs | eventData | Waits for a matching `WindowCreated` event (`Windows` category). **Has limits.** |
+| [`WaitForWindowDestroyed`](docs/wineventutils/Documentation/WaitMethods.md#waitforwindowdestroyed) | filterJson, timeoutMs | eventData | Waits for a matching `WindowDestroyed` event (`Windows` category); carries the last known identity. **Has limits.** |
+| [`WaitForWindowShown`](docs/wineventutils/Documentation/WaitMethods.md#waitforwindowshown) | filterJson, timeoutMs | eventData | Waits for a matching `WindowShown` event (`Windows` category). **Has limits.** |
+| [`WaitForForegroundChanged`](docs/wineventutils/Documentation/WaitMethods.md#waitforforegroundchanged) | filterJson, timeoutMs | eventData | Waits for a matching `ForegroundChanged` event (`Foreground` category). **Has limits.** |
+| [`WaitForTitleChanged`](docs/wineventutils/Documentation/WaitMethods.md#waitfortitlechanged) | filterJson, titleRegex, timeoutMs | eventData | Waits for a matching `TitleChanged` event (`Titles` category) whose new title matches `titleRegex`. **Has limits.** |
+| [`WaitForDialogAppeared`](docs/wineventutils/Documentation/WaitMethods.md#waitfordialogappeared) | filterJson, timeoutMs | eventData | Waits for a matching dialog event (`Dialogs` category: `DialogAppeared`, `#32770` create/show, **and also returns when a dialog closes (`DialogClosed`)** — check `eventData.Category`). **Has limits.** |
+| [`WaitForStateChanged`](docs/wineventutils/Documentation/WaitMethods.md#waitforstatechanged) | filterJson, stateRegex, timeoutMs | eventData | Waits for a matching `StateChanged` event (`States` category) whose normalized state matches `stateRegex`. **Has limits.** |
+| [`WaitForMenuOpened`](docs/wineventutils/Documentation/WaitMethods.md#waitformenuopened) | filterJson, timeoutMs | eventData | Waits for a matching `MenuOpened` or `MenuPopupOpened` event (`Menus` category). **Has limits.** |
+| [`IsWindow`](docs/wineventutils/Documentation/WaitMethods.md#iswindow-isdialog-ismenu) | filterJson | hwnd | Non-blocking check for a matching live top-level window. **`false` without a message means nothing was found.** **Has limits.** |
+| [`IsDialog`](docs/wineventutils/Documentation/WaitMethods.md#iswindow-isdialog-ismenu) | filterJson | hwnd | Non-blocking check for a matching live `#32770` dialog window. **`false` without a message means nothing was found.** **Has limits.** |
+| [`IsMenu`](docs/wineventutils/Documentation/WaitMethods.md#iswindow-isdialog-ismenu) | filterJson | hwnd | Non-blocking check for a matching live `#32768` menu window. **`false` without a message means nothing was found.** **Has limits.** |
+| [`WasWindowCreated`](docs/wineventutils/Documentation/WaitMethods.md#waswindowcreated) | filterJson, withinLastMs | – | Non-blocking lookback for a matching `WindowCreated` event within `withinLastMs`. **`false` without a message means nothing was found**; `false` with a message means a failure or that the answer is not sure. **Has limits.** |
+| [`CancelWaits`](docs/wineventutils/Documentation/WaitMethods.md#cancelwaits) | – | – | Releases all pending waits immediately; each returns `false` and reports a timeout. **Has limits.** |
+
+### WinEventUtils: Subscribe methods
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`Subscribe`](docs/wineventutils/Documentation/Subscribe.md#subscribe-subscribecategories) | category, filterJson, subscriptionId | – | Registers a background subscription for one category; matching events are queued under `subscriptionId`. **Has limits.** |
+| [`SubscribeCategories`](docs/wineventutils/Documentation/Subscribe.md#subscribe-subscribecategories) | windows, foreground, dialogs, titles, states, menus, windowOps, session, filterJson, subscriptionId | – | Registers a background subscription across one or more categories via nullable Boolean checkboxes. **Has limits.** |
+| [`Unsubscribe`](docs/wineventutils/Documentation/Subscribe.md#unsubscribe) | subscriptionId | – | Removes a subscription and drops its queue; wakes a blocked `GetNextEvent` so it returns `false` with a message. **Has limits.** |
+| [`GetNextEvent`](docs/wineventutils/Documentation/Subscribe.md#getnextevent) | subscriptionId, timeoutMs | eventData | Blocks up to `timeoutMs` for the next queued event. **`false` without a message means nothing was found (empty queue).** **Has limits.** |
+| [`GetNextEvents`](docs/wineventutils/Documentation/Subscribe.md#getnextevents-getnexteventsjson) | subscriptionId, maxCount, drainMs | events | Takes up to `maxCount` events until `maxCount` is reached or `drainMs` is over (including after the first one); `drainMs` 0 does not wait. **Has limits.** |
+| [`GetNextEventsJson`](docs/wineventutils/Documentation/Subscribe.md#getnextevents-getnexteventsjson) | subscriptionId, maxCount, drainMs | json | Same as `GetNextEvents`, returning the drained events as a JSON array. **Has limits.** |
+| [`HasEvents`](docs/wineventutils/Documentation/Subscribe.md#hasevents) | subscriptionId | count | Reports the number of events currently queued for a subscription. |
+| [`GetMissedEvents`](docs/wineventutils/Documentation/Subscribe.md#getmissedevents) | subscriptionId | droppedCount, patternTimeoutCount, eventsMayBeMissing | Reports queue drops, slow-pattern skips, and whether Windows may have dropped events or the watch is behind. **`true` can still set `message`** when Windows denied access to a process name. **Has limits.** |
+| [`ClearQueue`](docs/wineventutils/Documentation/Subscribe.md#clearqueue) | subscriptionId | – | Drops all queued events for a subscription. **Has limits.** |
+
+### WinEventUtils: Tuning / ops
+
+| Method | Inputs | Outputs | What it does |
+|---|---|---|---|
+| [`SetDebounce`](docs/wineventutils/Documentation/Tuning.md#setdebounce) | eventName, debounceMs | – | Sets the per-`(hwnd, eventName)` debounce window (ms) using a string or `WinEventName`; also enables `ValueChanged`. **Has limits.** |
+| [`SetQueueLimits`](docs/wineventutils/Documentation/Tuning.md#setqueuelimits) | maxEvents, overflowPolicy | – | Sets the per-subscription queue size limit and policy (`DropOldest`, `DropNewest`, or `Block`); a lower limit drops excess events immediately. **Has limits.** |
+| [`DumpRecentEvents`](docs/wineventutils/Documentation/Tuning.md#dumprecentevents) | count | json | Returns the last `count` events (max 500) as a JSON array regardless of subscriptions; titles may contain customer names, remove them before logging. **Has limits.** |

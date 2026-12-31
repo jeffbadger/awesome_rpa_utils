@@ -22,13 +22,12 @@ corrupted entry otherwise reads back silently with no error — so
 `ValidateArchiveCrc`/`Json` compute CRC-32 independently (hand-rolled, no
 new dependency) rather than trusting the archive's own declared checksum.
 
-Like `FileWatchUtils`, every method except `CreateEncryptedArchive`/
-`ExtractArchiveWithPassword` is plain cross-platform BCL
+Most methods use the cross-platform BCL
 (`System.IO.Compression`, `System.IO`) — the `-windows`
 target framework is kept only for suite consistency. The one exception is
 internal: on Windows, the extraction methods read the identity of a file
 (`GetFileInformationByHandle`) to find two entries that reach one file.
-The two password methods
+The password methods and the checks for encrypted files before updates
 depend on `ICSharpCode.SharpZipLib` (also cross-platform), the only
 dependency in this component, added because `System.IO.Compression` cannot
 write or read encrypted ZIP entries under any circumstance. Its `.Tests`
@@ -39,9 +38,16 @@ archives), not just guard-clause coverage.
 ## Types
 
 ### `ArchiveEntryInfo`
-The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
+The JSON shape produced by `ListArchiveContentsJson`:
 `FullName`, `Length`, `CompressedLength`, `CompressionRatio`,
 `LastWriteUtcIso8601`, `Crc32`, `IsEncrypted`, `IsDirectory`.
+
+`IsDirectory` reflects only entries actually present in the archive. Some ZIP
+writers omit directory entries, and a directory that only the path of a file
+implies is not listed.
+
+`ValidateArchiveCrcJson` has another shape: see
+[its section](Documentation/Validate.md#validatearchivecrcjson).
 
 ## Constructors
 
@@ -54,17 +60,23 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
 
 ### Create & Publish
 
+Examples and limits: [CreateArchive](Documentation/CreateExtract.md#createarchive)
+
 | Method | Signature | Description |
 |---|---|---|
 | `CreateArchive` | `bool CreateArchive(string sourceDirectoryPath, string archivePath, bool overwrite, bool includeBaseDirectory, bool normalizeTimestamps, string normalizedTimestampUtcIso8601, out string message)` | Creates a ZIP archive from a directory, built to a temp file and published atomically only once complete - never a partially-written archive at the final path. |
 
 ### Create Encrypted
 
+Examples and limits: [CreateEncryptedArchive](Documentation/CreateExtract.md#createencryptedarchive)
+
 | Method | Signature | Description |
 |---|---|---|
 | `CreateEncryptedArchive` | `bool CreateEncryptedArchive(string sourceDirectoryPath, string archivePath, string password, bool overwrite, bool includeBaseDirectory, bool useLegacyZipCrypto, out string message)` | Creates a password-protected ZIP archive from a directory, via `ICSharpCode.SharpZipLib`. AES-256 by default; `useLegacyZipCrypto: true` opts into the older, weaker ZipCrypto scheme for compatibility with tools that can't read AES-encrypted zips. |
 
 ### Extract
+
+Examples and limits: [Create and extract](Documentation/CreateExtract.md#extractarchive) · What is refused, and why: [Extraction safety](Documentation/ExtractionSafety.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -74,6 +86,8 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
 
 ### Extract — Single File
 
+Examples and limits: [Create and extract](Documentation/CreateExtract.md#extractsinglefile) · What is refused, and why: [Extraction safety](Documentation/ExtractionSafety.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `ExtractSingleFile` | `bool ExtractSingleFile(string archivePath, string entryFullName, string destinationDirectoryPath, bool overwrite, long maxExpandedSizeBytes, double maxCompressionRatio, out string message)` | Extracts one entry by its exact name. Guarded against path traversal (the destination check is case-sensitive) - .NET's per-entry extraction API has no built-in protection. If it fails, an existing file keeps its old content. |
@@ -81,13 +95,17 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
 
 ### Extract Encrypted
 
+Examples and limits: [ExtractArchiveWithPassword](Documentation/CreateExtract.md#extractarchivewithpassword) · What is refused, and why: [Extraction safety](Documentation/ExtractionSafety.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, out string message)` | Extracts a password-protected ZIP archive, via `ICSharpCode.SharpZipLib`. The only extraction method able to open an encrypted entry; same zip-slip guard and declared-size/ratio pre-check as `ExtractArchive`; also fails if an entry's real size or CRC-32 does not match its header, and removes what it wrote when it fails. Also rejects an archive of more than 10,000 entries, or one that would create more than 10,000 files and folders. | **Rejects an archive with a ZipCrypto entry** (see the notes).
-| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, int maxEntryCount, out string message)` | Same, with the entry-count limit as an input. `0`/negative means no limit. Still rejects ZipCrypto. |
+| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, out string message)` | Extracts a password-protected ZIP archive, via `ICSharpCode.SharpZipLib`. The only extraction method able to open an encrypted entry; same zip-slip guard and declared-size/ratio pre-check as `ExtractArchive`; also fails if an entry's real size or CRC-32 does not match its header, and removes what it wrote when it fails. Also rejects an archive of more than 10,000 entries, or one that would create more than 10,000 files and folders. **Rejects an archive with a ZipCrypto entry** (see [its limits](Documentation/CreateExtract.md#extractarchivewithpassword)). |
+| `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, int maxEntryCount, out string message)` | Same, with the entry-count limit as an input. `0` means the default of 10,000; a negative value means no limit. Still rejects ZipCrypto. |
 | `ExtractArchiveWithPassword` | `bool ExtractArchiveWithPassword(string archivePath, string destinationDirectoryPath, string password, bool overwrite, long maxTotalExpandedSizeBytes, double maxCompressionRatio, bool allowLegacyZipCrypto, out string message)` | Same, but `allowLegacyZipCrypto: true` also extracts ZipCrypto entries, which are not protected against tampering. `false` is the same as the first method above. Uses the default limit of 10,000 entries. There is no overload with both `maxEntryCount` and `allowLegacyZipCrypto`: a ZipCrypto archive of more than 10,000 entries (or one that would create more than 10,000 files and folders) cannot be extracted with any of the three. |
 
 ### Inspect
+
+Examples and limits: [Inspect](Documentation/Inspect.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -95,6 +113,8 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
 | `TryGetArchiveMetadata` | `bool TryGetArchiveMetadata(string archivePath, out int entryCount, out long totalUncompressedBytes, out long totalCompressedBytes, out bool hasEncryptedEntries, out string message)` | Gets summary metadata: entry count, total declared sizes, and whether any entry is encrypted. |
 
 ### Validate
+
+Examples and limits: [Validate](Documentation/Validate.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -104,164 +124,64 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
 
 ### Diagnostic Bundles
 
+Examples and limits: [Diagnostic bundles](Documentation/DiagnosticBundles.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `CreateDiagnosticBundle` | `bool CreateDiagnosticBundle(string sourceFilePathsCsv, string outputArchivePath, bool overwrite, string manifestText, out string message)` | Zips a list of files into a diagnostic/failure bundle, with an optional `manifest.txt` entry, published atomically like `CreateArchive`. |
+| `CreateDiagnosticBundle` | `bool CreateDiagnosticBundle(string sourceFilePathsCsv, string outputArchivePath, bool overwrite, string manifestText, out string message)` | Zips a list of files into a diagnostic/failure bundle, with an optional `manifest.txt` entry (reserving `manifest.txt` and numbering any colliding source file when `manifestText` is given), published atomically like `CreateArchive`. |
 | `CreateDiagnosticBundleSimple` | `bool CreateDiagnosticBundleSimple(string sourceFilePathsCsv, string outputDirectoryPath, out string createdArchivePath, out string message)` | Same, auto-naming the archive with a timestamp (`diagnostic-bundle-yyyyMMdd-HHmmss.zip`) and returning its resolved path. |
 
 ### Update Existing Archive
 
+Examples and limits: [Update and merge](Documentation/UpdateMerge.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `AddOrReplaceFilesInArchive` | `bool AddOrReplaceFilesInArchive(string archivePath, string sourceFilePathsCsv, string entryNamesCsv, out string message)` | Adds files to an existing archive, replacing any existing entry of the same name. `entryNamesCsv` is an optional parallel CSV giving each file's exact archive path/name; blank falls back to the file's own name at the archive root. Built on the same copy-then-atomically-publish discipline as `CreateArchive`. |
+| `AddOrReplaceFilesInArchive` | `bool AddOrReplaceFilesInArchive(string archivePath, string sourceFilePathsCsv, string entryNamesCsv, out string message)` | Adds files to an existing archive, replacing any existing entry that extracts to the same file (under the new name). `entryNamesCsv` is an optional parallel CSV giving each file's exact archive path/name; blank falls back to the file's own name at the archive root. Built on the same copy-then-atomically-publish discipline as `CreateArchive`. |
 | `RemoveArchiveEntry` | `bool RemoveArchiveEntry(string archivePath, string entryFullName, out string message)` | Removes one named entry from an existing archive. |
-| `RenameArchiveEntry` | `bool RenameArchiveEntry(string archivePath, string entryFullName, string newEntryName, out string message)` | Renames one entry in an existing archive, preserving its content and timestamp. Fails, without modifying the archive, if the target name is already taken. |
+| `RenameArchiveEntry` | `bool RenameArchiveEntry(string archivePath, string entryFullName, string newEntryName, out string message)` | Renames one entry in an existing archive, preserving its content and timestamp. Fails, without modifying the archive, if the target name is already taken or extracts to the same file as another entry (changing only the entry's own case still works). |
 
 ### Merge
 
+Examples and limits: [MergeArchives](Documentation/UpdateMerge.md#mergearchives)
+
 | Method | Signature | Description |
 |---|---|---|
-| `MergeArchives` | `bool MergeArchives(string firstArchivePath, string secondArchivePath, string outputArchivePath, bool overwrite, out string message)` | Builds a new archive from every entry in two existing archives, without modifying either input. A name collision is disambiguated with a numeric suffix, the same convention `CreateDiagnosticBundle` uses. |
+| `MergeArchives` | `bool MergeArchives(string firstArchivePath, string secondArchivePath, string outputArchivePath, bool overwrite, out string message)` | Builds a new archive from every entry in two existing archives, without modifying either input. File-entry collisions (using extraction's same-file rule) are disambiguated with a numeric suffix, the same convention `CreateDiagnosticBundle` uses; folder entries ending in `/` keep exact comparison. |
 
 ## Notes & Caveats
 
+These notes are about the whole component. The limits of one method are at that method, and what
+the extraction methods refuse is on the page [Extraction safety](Documentation/ExtractionSafety.md).
+
+- **A named pipe is not a file or a folder.** On Windows, a path can name a
+  pipe of another program, such as `\\.\pipe\name` or `\\server\pipe\name`,
+  and already the question if it exists can connect to that program. Archives,
+  source files, source folders and destinations: a path that names a pipe is
+  refused before anything is read or written. Each item of
+  `sourceFilePathsCsv` counts too.
 - **Never throws.** Invalid input and runtime failures return `False` with
   a descriptive message.
 - **Zip-slip protection is built into every extraction method, not a
-  separate opt-in call.** .NET's per-entry extraction API does not reject
-  a traversal attempt on its own (verified empirically during design, not
-  assumed), so every method routes through a shared internal guard before
-  writing a single byte. On Windows, `ExtractArchive` no longer changes
-  characters that a file name cannot hold (such as `:` or `?`) to `_`: an
-  archive with such a name fails.
-- **A failed plain extraction cleans up.** `ExtractArchive`/
-  `ExtractArchiveSimple`, `ExtractSingleFile` and `ExtractFirstMatchingFile`
-  write each entry to a temp file and move it into place only once it is
-  complete. If the extraction fails (an encrypted or unreadable entry, an
-  existing file with `overwrite: false`, a path-traversal entry), every file
-  and folder the call created is removed, and the file that the failed entry
-  would replace keeps its old content. Two limits: a file that an earlier
-  entry of the same `ExtractArchive` call already replaced under
-  `overwrite: true` cannot be restored, and clean-up never deletes through a
-  link in the destination, so a file written through a link that another
-  program made during the call stays.
-- **Extraction refuses to write through a link or junction below the
-  destination.** If a folder between the destination and a file or
-  folder entry is a symbolic link or a junction, the call fails with a message,
-  before the first write, and nothing is written outside the destination. The
-  destination itself may be a link, and a cloud-synced folder (a reparse point
-  that is not a link) is not refused. **Behavior change:** an automation that
-  extracted into a tree with links or junctions below the destination now
-  fails. **Race that remains:** a link that another program makes between the
-  last check and the write is not detected (the check runs before the first
-  write and again before each one). Neither the check nor the clean-up writes
-  or deletes outside the destination.
-- **Two entries that reach one file fail the call.** Besides the
-  duplicate-name check, which predicts collisions from the names, the shared
-  writer finds two entries that reach one file through an alias that no name
-  rule predicts (an 8.3 name, a link). With `overwrite: true`, two existing
-  targets with one file identity fail the call before any old file is replaced.
-  New files are written with `File.Move(overwrite: false)`, so a file that
-  appeared in the meantime fails the call and is rolled back, and old files are
-  replaced last. Two hard links to one file are rejected with `overwrite: true`
-  (fails closed). Messages that name the files show them escaped (below).
-- **Archives with duplicate entry names are rejected by every extraction
-  method.** `ExtractArchive`, `ExtractArchiveSimple`, `ExtractSingleFile`,
-  `ExtractFirstMatchingFile` and `ExtractArchiveWithPassword` return `False`,
-  and write nothing, when two file entries would extract to the same file,
-  even when the requested entry itself is unique. Otherwise one method could
-  give the first duplicate and another the last, so content checked through
-  one path could differ from what another writes. Names count as the same
-  when they differ only in case, in `\` vs `/`, in `./`, `//` or `..`
-  segments, in trailing dots or spaces, or in characters that Windows
-  does not allow in a file name (`:*?"<>|`, compared as `_`). On Linux `\` is checked both as a separator
-  and as a plain character; on Windows only as a separator (so
-  `invoice.txt` and `a\b/../invoice.txt` are two files there). A name that
-  cannot be resolved (too long, or outside the destination) has no key and
-  is skipped; every extraction method rejects it. A segment that looks like a
-  Windows short name (`PROGRA~1`, `LONGNA~1.TXT`) is rejected when its folder
-  holds another entry, and on Windows every extraction method rejects any name
-  with `:` (an NTFS stream). Repeated directory entries are allowed.
-  `ListArchiveContentsJson` still lists every entry.
-- **Zip-bomb checks use declared sizes, and every extraction path counts the
-  real bytes.** Size/ratio limits are checked against the archive's declared
-  `Length`/`CompressedLength` before extraction. Then every extraction method
-  (plain and password) counts the bytes it really writes, fails as soon as an
-  entry passes its declared size or the total passes the total limit, and
-  fails when an entry is shorter than declared. The plain paths used to rely
-  on .NET to stop at the declared size. That holds on **.NET 10 only**: on
-  **.NET 8** the stream of a Stored entry gives its compressed size, so a
-  Stored entry that declares 1,000 bytes and holds 10 MB passed a 1 MB limit
-  and wrote 10 MB (measured on both runtimes). On .NET 8 such an
-  archive now fails; on .NET 10 the stream still stops at 1,000 bytes and the
-  call succeeds with a file of the declared size (use `ValidateArchiveCrc` to
-  detect such an archive). **Limits: `0` is the default limit (1 GiB, 100:1,
-  10,000 entries); a negative value (`-1`) means no limit.** An unset Pega
-  number is `0`, so it can no longer turn the check off by mistake.
-- **Bulk extraction has an entry-count limit: 10,000 by default.**
-  `ExtractArchive`, `ExtractArchiveSimple` and `ExtractArchiveWithPassword`
-  reject an archive with more entries than the limit before they create any
-  file or folder. Files and folder entries both count. The distinct files and
-  folders that the archive would create are held to the same limit, so parent
-  folders with no entry of their own count too (once each, by exact case): a
-  few entries with very deep names can otherwise create many folders. Without this limit, an
-  archive of many empty files passes every size limit. **Behavior change:**
-  earlier versions extracted such an archive. To extract a real archive of more
-  than 10,000 entries, use the overload with `maxEntryCount`. The limit does
-  not cover:
-  - the memory to read the archive's entry list on the plain paths, which .NET
-    reads in full before the entries can be counted (about 600 bytes for each
-    entry, so it is bounded by the size of the archive file);
-  - the methods that do not extract the whole archive (single-file extraction,
-    inspect, validate, update and merge).
-- **`ExtractArchiveWithPassword` checks integrity and cleans up on
-  failure.** It checks the CRC-32 of each entry that carries one
-  (SharpZipLib does not), checks the AES authentication code over all of an
-  AES entry's encrypted data before decrypting it, and holds the real bytes
-  to each entry's declared size and to the total limit. It rejects an
-  archive with data before or after it (such as a self-extracting archive)
-  and an archive with an unencrypted file entry. Each entry is written to a temp file and moved into
-  place only once it passed its checks; if the extraction fails (wrong
-  password, tampered or oversized entry, a path-traversal entry), every
-  file and folder it created is removed. A file it already replaced under
-  `overwrite: true` cannot be restored, and nothing is deleted through a
-  link in the destination.
-- **`ExtractArchiveWithPassword` rejects ZipCrypto archives by default.**
-  ZipCrypto cannot detect tampering: someone without the password can change
-  an entry and fix its CRC-32. An archive with a ZipCrypto file entry, also
-  one mixed with AES entries, is rejected before anything is written.
-  **Behavior change:** earlier versions extracted these archives. An existing
-  automation that extracts ZipCrypto archives still loads, but the call now
-  returns `false` until you change it to the overload with
-  `allowLegacyZipCrypto: true`. Many tools make ZipCrypto archives by default
-  when they set a password on a `.zip`, so check archives that come from other
-  parties. Use the overload only when you trust the source and the transfer of
-  the archive; if you can, ask the sender for an AES-256 archive. AES archives
-  are not affected.
-  The overload with `maxEntryCount` also rejects ZipCrypto, and the overload
-  with `allowLegacyZipCrypto` uses the default limit of 10,000 entries, so a
-  ZipCrypto archive of more than 10,000 entries cannot be extracted with any of
-  the three overloads.
-- **CRC-32 is computed independently, never trusted from the archive.**
-  .NET performs no automatic CRC check on read - a corrupted entry
-  otherwise reads back silently with no error. `ValidateArchiveCrc`/`Json`
-  decompress and hash each entry themselves (streamed, never a full entry
-  buffered into memory) and compare against the declared checksum.
-- **Encrypted entries are detection-only via `System.IO.Compression`,
-  but not via this component as a whole.** `IsEncrypted`/
-  `HasEncryptedEntries` report whether an entry is password-protected using
-  `System.IO.Compression`, which cannot decrypt or extract one under any
-  circumstance. `CreateEncryptedArchive`/`ExtractArchiveWithPassword` are
-  the exception - backed by `ICSharpCode.SharpZipLib` instead, they can
-  create and open a password-protected archive. `ValidateArchiveCrcJson`
-  still never opens an encrypted entry; it's reported as
-  `"SkippedEncrypted"`, never attempted or treated as a mismatch.
-- **`CreateEncryptedArchive` defaults to AES-256**, the modern, strong
-  choice; `useLegacyZipCrypto: true` opts into the older ZipCrypto scheme
-  only for compatibility with tools that can't read AES-encrypted zips (ZipCrypto
-  is weak and cannot detect tampering; the designer text says so). To
-  extract such an archive with this component, use the
-  `ExtractArchiveWithPassword` overload with `allowLegacyZipCrypto: true`.
+  separate opt-in call.** See
+  [Names that leave the destination](Documentation/ExtractionSafety.md#names-that-leave-the-destination).
+- **Limits: `0` is the default limit (1 GiB, 100:1, 10,000 entries); a
+  negative value (`-1`) means no limit.** An unset Pega number is `0`, so it
+  cannot turn a zip-bomb check off by mistake. See
+  [Size and ratio limits](Documentation/ExtractionSafety.md#size-and-ratio-limits).
+- **`ExtractArchiveWithPassword` rejects ZipCrypto archives by default**,
+  because ZipCrypto cannot detect tampering. See
+  [its limits](Documentation/CreateExtract.md#extractarchivewithpassword).
+- **CRC-32 is computed independently, never trusted from the archive**, by
+  `ValidateArchiveCrc`/`Json`. .NET performs no automatic CRC check on read,
+  so the plain extraction methods do not notice a corrupted entry.
+- **Only `CreateEncryptedArchive` and `ExtractArchiveWithPassword` can create
+  and open a password-protected archive.** They use `ICSharpCode.SharpZipLib`.
+  Updates also use that library to check encrypted files before writing.
+  The other methods use `System.IO.Compression`, which can tell that an entry
+  is encrypted, but cannot decrypt or extract one under any circumstance.
+  Plain extraction, rename and merge refuse encrypted files they would read. See
+  [Encrypted entries in the plain methods](Documentation/ExtractionSafety.md#encrypted-entries-in-the-plain-methods).
 - **Names in messages are escaped and shortened.** Control
   characters, line and paragraph separators, text-direction characters and broken
   surrogates in an entry name (or a path made from one) show as `\uXXXX`, and a
@@ -269,60 +189,11 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
   exception text of an unexpected failure is escaped too. The JSON outputs and
   `matchedEntryName` keep the exact name, because automations use them as data.
   An automation must not compare whole messages.
-- **`AddOrReplaceFilesInArchive` and `RenameArchiveEntry` reject unsafe entry
-  names.** A new name that starts with `/` or `\` (UNC too), has a
-  drive prefix such as `C:` (on every OS) or has a `..` segment fails, and the
-  archive is not changed. The old name in `RenameArchiveEntry` is not checked, so
-  a bad archive can be repaired. `MergeArchives` still copies the names of its
-  inputs.
-- **`RenameArchiveEntry` applies the default limits.** It checks the
-  declared size (1 GiB) and ratio (100:1) before it reads the entry and counts the
-  real bytes, so an entry above a limit fails and the archive is not changed.
-  **Behavior change:** renaming an entry above 1 GiB or 100:1 (such as a very
-  repetitive log) now fails; there is no overload to raise the limit. The entry
-  is copied through a temp file (no extra copies in memory), but an accepted
-  entry still uses memory up to its own size, because the update mode of
-  `System.IO.Compression` keeps a changed entry in memory.
-- **`RenameArchiveEntry` recompresses the entry** (always
-  `CompressionLevel.Optimal`) since `ZipArchiveEntry` exposes no way to
-  read back its original compression level for a byte-for-byte raw copy -
-  content is identical, only physical size may shift slightly.
-- **`AddOrReplaceFilesInArchive` always replaces a same-named entry** -
-  there's no separate "add" vs. "replace" mode. A fallback entry name
-  (when `entryNamesCsv` is blank) is disambiguated with a numeric suffix
-  only against other newly-added files in the same call, never against a
-  pre-existing entry, since replacing a same-named existing entry is the
-  intended behavior.
-- **`MergeArchives` never modifies either input** - it always builds a
-  third, new archive (which may reuse one input's own path), built
-  atomically like `CreateArchive`.
-- **The ZIP/DOS timestamp format has no time-zone field.** Only the
-  wall-clock date/time round-trips through an entry's `LastWriteTime` -
-  reading it back reattaches whatever machine's *local* offset, not the
-  offset originally supplied. `CreateArchive`'s "preserve" mode therefore
-  timestamps entries using each source file's own local last-write time
-  (not UTC) to match this format's actual semantics; supported range is
-  1980-01-01 through 2107-12-31, with 2-second resolution - an out-of-range
-  timestamp is a guarded, specific failure rather than a leaked exception.
-- **`ExtractArchive`'s `preserveTimestamps`** controls only the
-  *extracted-file* last-write time (`false` sets it to "now", and leaves
-  every other file in the destination alone); it's
-  independent from `CreateArchive`'s timestamp handling.
-- **Directory entries may be implicit.** Some ZIP writers omit explicit
-  directory entries entirely - `IsDirectory` in `ArchiveEntryInfo` reflects
-  only entries actually present in the archive, not directories implied by
-  nested file paths.
-- **`CreateDiagnosticBundle` disambiguates duplicate file names** with a
-  numeric suffix (`log.txt`, `log_2.txt`, ...) rather than overwriting one
-  source file's entry with another's.
-- **No `Simple`-suffix signature collisions exist in this component** -
-  every method pair that shares a similar shape differs in arity
-  (`ExtractArchive`/`ExtractArchiveSimple`,
-  `CreateDiagnosticBundle`/`Simple`), and every same-shaped-input pair uses
-  distinct names instead of an ambiguous overload
-  (`ValidateArchiveCrc`/`ValidateArchiveCrcJson`,
-  `TryGetArchiveMetadata`/`ListArchiveContentsJson`) - a genuine, notable
-  difference from every other component in this suite.
+- **No `Simple`-suffix signature collisions exist in this component.** Every
+  method pair with a similar shape differs in its number of inputs
+  (`ExtractArchive`/`ExtractArchiveSimple`, `CreateDiagnosticBundle`/`Simple`)
+  or has distinct names (`ValidateArchiveCrc`/`ValidateArchiveCrcJson`,
+  `TryGetArchiveMetadata`/`ListArchiveContentsJson`).
 - **Behavior changes for existing automations.**
   1. A limit of `0` is now the default limit, not "no limit". Pass `-1` to turn a
      limit off. This also applies to `maxEntryCount`.
@@ -330,7 +201,9 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
      extraction (it passed before).
   3. Extraction fails when a folder below the destination is a link or junction.
   4. Extraction fails when two entries reach one file through an alias, and with
-     `overwrite: true` when two existing targets are one file.
+     `overwrite: true` when two existing targets are one file. A symbolic link
+     to a file at a target is not an alias: with `overwrite: true` it is replaced
+     by a normal file, and what it pointed to is not changed.
   5. `AddOrReplaceFilesInArchive` and `RenameArchiveEntry` reject names with
      `..`, a drive or a leading separator.
   6. `RenameArchiveEntry` fails for an entry above 1 GiB or 100:1.
@@ -338,9 +211,35 @@ The JSON shape produced by `ListArchiveContentsJson`/`ValidateArchiveCrcJson`:
      raw control character.
   8. Files are written in a different order (new files first, replaced files
      last); only a program that watches the folder can see this.
+  9. `RemoveArchiveEntry`, `RenameArchiveEntry` and `AddOrReplaceFilesInArchive`
+     now return `false` if an encrypted empty file or a ZipCrypto file with a data
+     descriptor would stay. This includes every legacy file from `CreateEncryptedArchive`
+     and some additions that worked on .NET 10. [Extract and recreate the archive](Documentation/UpdateMerge.md#updating-an-encrypted-archive).
+  10. Plain extraction, rename and merge now return `false` and name the encrypted file
+      when asked to read it. Previously they could return `true` with wrong content
+      for files stored without compression. `ExtractSingleFile` can still extract a
+      plain file from the same archive.
+  11. `CreateDiagnosticBundle`, `MergeArchives`, `RenameArchiveEntry` and
+      `AddOrReplaceFilesInArchive` now compare file names using extraction's
+      same-file rule (ignoring case, path separators, trailing dots/spaces and
+      Windows-illegal characters). A bundle with `manifestText` reserves
+      `manifest.txt` and numbers a colliding source file; `MergeArchives`
+      numbers case/spelling collisions (such as `a_2.txt`); `RenameArchiveEntry`
+      returns `false` when the target collides with another entry; and
+      `AddOrReplaceFilesInArchive` replaces any colliding entry under the new
+      name instead of keeping both.
 - **Guard tests.** `ArchiveUtils.Tests` (in this folder) runs on .NET 8 and
-  .NET 10 (the two runtimes of the library) and covers not just
-  guard clauses but real functional behavior - actual archives, an actual
-  reproduced zip-slip attempt, an actual corrupted-CRC entry, and actual
-  zip-bomb-style size/ratio fixtures. It runs on Linux too - see
-  `TESTING.md` at the repo root.
+  .NET 10 (the two runtimes of the library), and on Linux too. It covers real
+  behavior and not just guard clauses: actual archives, a reproduced zip-slip
+  attempt, a corrupted-CRC entry, and zip-bomb-style size/ratio fixtures.
+- **Methods with their own limits.** Read them before you use the method:
+  - Create & Publish: [`CreateArchive`](Documentation/CreateExtract.md#createarchive)
+  - Create Encrypted: [`CreateEncryptedArchive`](Documentation/CreateExtract.md#createencryptedarchive)
+  - Extract: [`ExtractArchive`](Documentation/CreateExtract.md#extractarchive), [`ExtractArchiveSimple`](Documentation/CreateExtract.md#extractarchivesimple)
+  - Extract — Single File: [`ExtractSingleFile`](Documentation/CreateExtract.md#extractsinglefile), [`ExtractFirstMatchingFile`](Documentation/CreateExtract.md#extractfirstmatchingfile)
+  - Extract Encrypted: [`ExtractArchiveWithPassword`](Documentation/CreateExtract.md#extractarchivewithpassword)
+  - Inspect: [`ListArchiveContentsJson`](Documentation/Inspect.md#listarchivecontentsjson)
+  - Validate: [`ValidateArchiveCrc`](Documentation/Validate.md#validatearchivecrc), [`ValidateArchiveCrcJson`](Documentation/Validate.md#validatearchivecrcjson), [`HasEncryptedEntries`](Documentation/Validate.md#hasencryptedentries)
+  - Diagnostic Bundles: [`CreateDiagnosticBundle`](Documentation/DiagnosticBundles.md#creatediagnosticbundle), [`CreateDiagnosticBundleSimple`](Documentation/DiagnosticBundles.md#creatediagnosticbundlesimple)
+  - Update Existing Archive: [`AddOrReplaceFilesInArchive`](Documentation/UpdateMerge.md#addorreplacefilesinarchive), [`RemoveArchiveEntry`](Documentation/UpdateMerge.md#removearchiveentry), [`RenameArchiveEntry`](Documentation/UpdateMerge.md#renamearchiveentry)
+  - Merge: [`MergeArchives`](Documentation/UpdateMerge.md#mergearchives)

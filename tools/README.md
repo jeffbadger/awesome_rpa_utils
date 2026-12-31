@@ -146,6 +146,11 @@ The `$ref` caveat: JSON-Pointer escapes (`~0` for `~`, `~1` for `/`) are **not**
 decoded, so `$ref` pointers that rely on them cannot be resolved. Refs using
 simple names (e.g. `#/parameters/StatusFilter`) resolve normally.
 
+A request body that is too large for typed parameters (more than about 1,000
+values, objects and array slots, for example from a wide schema that refers to
+itself or a very large `maxItems`) gets one `bodyJson` string parameter instead,
+for every input format. The tool prints a warning that names the method and path.
+
 ### Postman
 
 A Postman Collection (v2.1 schema) JSON export.

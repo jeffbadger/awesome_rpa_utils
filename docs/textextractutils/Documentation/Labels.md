@@ -1,7 +1,10 @@
 # Labels and positions
 
 A label field is found by the words in front of its value. You give one or more **labels** (alternatives, `Invoice No|Invoice Number`) and a
-**position**, and the component finds every place a label appears and reads the value from there.
+**position**, and the component finds every place a label appears and reads the value from there. The methods are
+[AddLabelFieldSimple and AddLabelField](Template.md#addlabelfieldsimple-addlabelfield).
+
+Each label has a letter or digit, no line break or tab, and at most 128 characters. A field has at most 20 labels.
 
 ## How a label is matched
 
@@ -13,6 +16,7 @@ A label field is found by the words in front of its value. You give one or more 
   directly before a digit is kept, so the sign of `-12.00` and the point of `.50` stay part of the value.
 - **Typography does not matter**: typographic quotes and dashes, ligatures (`ﬁ`), full-width letters and digits and invisible characters are
   normalized before matching. The value you get back in `raw` is always the original text.
+  A value with a raised digit, a fraction, a single `|` or another doubtful character next to it is refused: see [Types](Types.md#characters-that-can-change-a-value).
 - **The longest label wins** where two labels overlap: `Due Date` is not also `Date`, and `Invoice Number` beats `Invoice`. Two fields may use the
   same label (for example `Status` read as `First` by one field and `Last` by another); both see it.
 
@@ -30,6 +34,18 @@ OCR output often misreads a character. A label still matches when it contains on
 Only in labels of **four or more** letters and digits, and at most **one slip per six** of them, rounded up: `Total` (5) tolerates one
 (`Tota1`), `Invoice No` (9) tolerates two (`lnvoice N0`), `Due` (3) must be exact. There is no other fuzzy matching. `GetResultJson` reports
 `labelSlipped: true` when a label needed a slip, so an automation can send such values for review.
+
+## Text from outside
+
+The sender of an email or a document controls all of its text, so the sender can also write your labels.
+
+- **`First` and `Last` take that occurrence, whoever wrote it.** `First` reads a false `Total: 5.00` above the real total.
+- **`RequireUnique`** (the default) reports two different valid values as `AmbiguousValue`. But it ignores occurrences with no value of the type: `Total: n/a`
+  and `Total: 5.00` together give `5.00`. `occurrences` in the result JSON shows that there was more than one. A damaged value (`Total: 9.000,00` in the
+  wrong style, or `Total: 9,000.00¹`) is not ignored: the field is `InvalidValue`. See [Results](Results.md#repeated-labels-occurrence).
+- **A label with look-alike letters of another alphabet is not found.** Then the field is `MissingLabel`.
+
+So compare the values that matter with your own records before you act on them: the IBAN with the supplier record, and the amount with the order.
 
 ## Where the value is
 

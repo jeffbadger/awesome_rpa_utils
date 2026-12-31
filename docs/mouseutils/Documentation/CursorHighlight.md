@@ -1,16 +1,19 @@
 # Cursor Highlight
 
-A flashing ring drawn around the cursor for demos, recordings, and
-attended-RPA operator guidance.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#cursor-highlight) · [All pages](README.md)
 
-`FlashCursorHighlight` returns `bool` (success) with an `out string message`
-— it never throws. Note the `out message` parameter comes before the
-optional `radius`/`flashes`/`flashMs`/`ringWidth`/`colorRef` parameters, since
-an `out` parameter can't follow one with a default value in C#.
+Draw a flashing ring around the cursor for demos and recordings, or to show an operator where to look.
 
-## `FlashCursorHighlight(out string message, int radius = 30, int flashes = 3, int flashMs = 200, int ringWidth = 3, int colorRef = 0x0000FF)`
+## FlashCursorHighlight
 
-**Scenario:** During a live training demo, the presenter wants viewers to
+Flashes a ring around the cursor, for demos and recordings.
+
+**In:** [radius = 30] [flashes = 3] [flashMs = 200] [ringWidth = 3] [colorRef = 0x0000FF]
+
+The result is `true` or `false`. When it is `false`, `message` says why. In C#, `message` comes before
+the optional inputs. The examples skip it with `out _`.
+
+**Example.** During a live training demo, the presenter wants viewers to
 notice exactly where the automation is about to click before it happens, since
 a plain cursor move is easy to miss on a projector.
 
@@ -20,7 +23,7 @@ mouse.FlashCursorHighlight(out _); // default: 3 red flashes, 30px radius
 mouse.LeftClick(out _);
 ```
 
-**Scenario:** A QA recording needs a larger, longer-lasting, green highlight so
+**Example with the optional inputs.** A QA recording needs a larger, longer-lasting, green highlight so
 reviewers watching the recorded video at a distance can clearly see each click
 target across a series of five form fields.
 
@@ -33,11 +36,8 @@ foreach (var field in formFields)
 }
 ```
 
-> The ring uses XOR drawing so it erases itself exactly, but it won't draw over
-> exclusive fullscreen (DirectX) applications, and a window repaint while the
-> ring is visible can leave artifacts the erase pass can't clean up.
+**Limits**
 
-The total blocking duration - `(2 * flashes - 1) * flashMs` (each flash
-sleeps once visible, plus once hidden except the last) - is capped at 60
-seconds - exceeding it returns `false` with a message rather than blocking
-the automation thread for that long.
+- It does not draw over programs that use the full screen exclusively (DirectX).
+- The ring erases itself exactly (XOR drawing). But when a window draws itself again while the ring is visible, parts of the ring can stay on the screen.
+- All flashes together, `(2 * flashes - 1) * flashMs`, can take at most 60 seconds. With a longer time the result is `false` with a message, and no ring is drawn. Each flash waits once while the ring is visible, and once more before the next flash.

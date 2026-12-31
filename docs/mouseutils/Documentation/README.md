@@ -1,7 +1,9 @@
 # MouseUtils Documentation
 
-Real-world usage examples for every method on the `MouseUtils` component, organized
-by the same categories used in the source code and the top-level [README](../README.md).
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md)
+
+Real-world usage examples for every method on the `MouseUtils` component, and the limits
+of the methods that have them. The pages have the same groups as the [README](../README.md).
 
 - [Position](Position.md) — reading and moving the cursor
 - [Clicks](Clicks.md) — click, double-click, hold, and modifier-key clicks

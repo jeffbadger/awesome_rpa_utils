@@ -1,16 +1,24 @@
 # Cursor Appearance / Visibility / Confinement
 
-Changing the system cursor, hiding it, and confining it to a region.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#cursor-appearance--visibility--confinement) · [All pages](README.md)
 
-Every method here that could previously fail (all except `HideCursor`,
-`ShowCursor`, `IsCursorVisible`) returns `bool` (success) with an
-`out string message` explaining why on failure — none of them throw. The
-examples below discard `message` via `out _` where the failure reason isn't
-needed.
+Change how the cursor looks, hide it, and keep it inside a part of the screen.
 
-## `SetCursor(SystemCursorType cursor)`
+**For every method on this page**
 
-**Scenario:** A long-running batch automation shows a Wait cursor so anyone
+- The result is `true` or `false`. When it is `false`, `message` says why. The examples skip `message` with `out _`.
+- `HideCursor`, `ShowCursor` and `IsCursorVisible` are different: they have **no message**.
+
+**On this page:** [SetCursor](#setcursor) · [ReplaceSystemCursor](#replacesystemcursor) · [SetCursorFromFile](#setcursorfromfile) · [ResetSystemCursors](#resetsystemcursors) · [HideCursor, ShowCursor, IsCursorVisible](#hidecursor-showcursor-iscursorvisible) · [ClipCursor](#clipcursor) · [ReleaseCursorClip](#releasecursorclip) · [GetCursorClipAsRectangle, GetCursorClip](#getcursorclipasrectangle-getcursorclip)
+
+## SetCursor
+
+Changes the normal arrow cursor to the given system cursor. Call `ResetSystemCursors` afterwards.
+It does the same as `ReplaceSystemCursor` for the `Arrow` slot.
+
+**In:** cursor
+
+**Example.** A long-running batch automation shows a Wait cursor so anyone
 glancing at the screen understands the machine is busy and shouldn't touch it.
 
 ```csharp
@@ -25,9 +33,20 @@ finally
 }
 ```
 
-## `ReplaceSystemCursor(SystemCursorType slotToReplace, SystemCursorType newCursor)`
+**Limits**
 
-**Scenario:** During a guided data-entry demo, the automation swaps the I-beam
+- **The change is for all programs**, and it stays for the whole Windows session until you call `ResetSystemCursors`. Always call it, best in a `Finally` block.
+- When the component is disposed, it puts back each cursor that it changed. It uses the cursor from just before the change, which is not always the Windows default. Do not rely on this.
+- It puts a cursor back only when that cursor is still the one that it set itself. This is checked at that moment only, so a change that another program makes just then can still be lost.
+- If the cursor from before cannot be saved first (rare, for example when Windows has no graphics resources left), nothing changes and the result is `false`.
+
+## ReplaceSystemCursor
+
+Replaces a specific system cursor slot with another standard system cursor.
+
+**In:** slotToReplace, newCursor
+
+**Example.** During a guided data-entry demo, the automation swaps the I-beam
 cursor for a crosshair to make text-field targeting more visible on the
 recording, while leaving the normal arrow untouched.
 
@@ -43,19 +62,20 @@ finally
 }
 ```
 
-If this instance can't capture the slot's current cursor before replacing
-it (a `LoadCursor`/`CopyIcon` failure - rare, but possible under GDI resource
-exhaustion), the replacement itself now fails rather than proceeding with
-nothing recorded to restore later. Disposing the component without calling
-`ResetSystemCursors` restores each slot it touched as a backstop, but that
-restore only actually applies if the slot's active cursor still matches what
-this instance itself last installed there - the same narrowing (not
-eliminating) ownership check `ClipCursor`/`ReleaseCursorClip` use, described
-further down.
+**Limits**
 
-## `SetCursorFromFile(SystemCursorType slotToReplace, string filePath)`
+- **The change is for all programs**, and it stays for the whole Windows session until you call `ResetSystemCursors`. Always call it, best in a `Finally` block.
+- When the component is disposed, it puts back each cursor that it changed. It uses the cursor from just before the change, which is not always the Windows default. Do not rely on this.
+- It puts a cursor back only when that cursor is still the one that it set itself. This is checked at that moment only, so a change that another program makes just then can still be lost.
+- If the cursor from before cannot be saved first (rare, for example when Windows has no graphics resources left), nothing changes and the result is `false`.
 
-**Scenario:** Branding an attended-automation session with the company's custom
+## SetCursorFromFile
+
+Loads a cursor from a `.cur`/`.ani` file into the given system cursor slot.
+
+**In:** slotToReplace, filePath
+
+**Example.** Branding an attended-automation session with the company's custom
 animated cursor (`.ani`) in place of the default arrow, for the duration of the
 automation's on-screen guidance.
 
@@ -74,9 +94,21 @@ finally
 }
 ```
 
-## `ResetSystemCursors()`
+**Limits**
 
-**Scenario:** Cleanup step that always runs at the end of an automation
+- **The change is for all programs**, and it stays for the whole Windows session until you call `ResetSystemCursors`. Always call it, best in a `Finally` block.
+- When the component is disposed, it puts back each cursor that it changed. It uses the cursor from just before the change, which is not always the Windows default. Do not rely on this.
+- It puts a cursor back only when that cursor is still the one that it set itself. This is checked at that moment only, so a change that another program makes just then can still be lost.
+- If the cursor from before cannot be saved first (rare, for example when Windows has no graphics resources left), nothing changes and the result is `false`.
+- **A named pipe is not a file or a folder.** A path can name a pipe of another program, such as `\\.\pipe\name` or `\\server\pipe\name`. Windows can connect to that program as soon as something asks if the file exists. For such a path the result is `false`.
+
+## ResetSystemCursors
+
+Restores all system cursors to the Windows defaults.
+
+**In:** nothing
+
+**Example.** Cleanup step that always runs at the end of an automation
 (success or failure) to guarantee the operator gets their normal Windows
 cursors back, even if an earlier step failed.
 
@@ -92,14 +124,19 @@ finally
 }
 ```
 
-Disposing the component also restores each individual slot it touched (to
-whatever was there immediately before, not necessarily the Windows default)
-as a backstop, but that should not be relied on instead of calling
-`ResetSystemCursors` yourself.
+## HideCursor, ShowCursor, IsCursorVisible
 
-## `HideCursor()` / `ShowCursor()` / `IsCursorVisible()`
+- `HideCursor`: Hides the cursor. Counterbalanced by `ShowCursor`.<br>
+  **In:** nothing<br>
+  **Out:** returns nothing, **no message**
+- `ShowCursor`: Shows the cursor again after `HideCursor`.<br>
+  **In:** nothing<br>
+  **Out:** returns nothing, **no message**
+- `IsCursorVisible`: Returns `false` if the cursor was hidden via this component's `HideCursor` method.<br>
+  **In:** nothing<br>
+  **Out:** returns `true` when visible, **no message**
 
-**Scenario:** A kiosk application hides the mouse cursor entirely while an
+**Example.** A kiosk application hides the mouse cursor entirely while an
 idle-screen video plays, then restores it as soon as the attract-mode video
 ends and the touchscreen becomes interactive again.
 
@@ -112,9 +149,18 @@ if (!mouse.IsCursorVisible())
 }
 ```
 
-## `ClipCursor(int left, int top, int right, int bottom)`
+**Limits**
 
-**Scenario:** During an unattended kiosk demo, the cursor must stay on the
+- `HideCursor`, `ShowCursor`: **Call both on the same thread.** Windows counts hide and show for each thread, so `ShowCursor` on another thread does not bring the cursor back.
+- `HideCursor`: When the component is disposed on that same thread, it shows the cursor again. On another thread it cannot. Do not rely on this: call `ShowCursor`.
+
+## ClipCursor
+
+Confines the cursor to the given screen rectangle until `ReleaseCursorClip` is called.
+
+**In:** left, top, right, bottom
+
+**Example.** During an unattended kiosk demo, the cursor must stay on the
 primary display and never wander onto a secondary monitor that shows
 back-office diagnostics.
 
@@ -130,30 +176,40 @@ finally
 }
 ```
 
-## `ReleaseCursorClip()`
+**Limits**
 
-**Scenario:** Restoring free multi-monitor cursor movement once the kiosk demo
+- **Always call `ReleaseCursorClip` afterwards**, best in a `Finally` block. It puts back the area that was set just before `ClipCursor`.
+- When the component is disposed, it also puts that area back, with the same check as [`ReleaseCursorClip`](#releasecursorclip). Do not rely on this.
+
+## ReleaseCursorClip
+
+Removes cursor confinement set by `ClipCursor`.
+
+**In:** nothing
+
+**Example.** Restoring free multi-monitor cursor movement once the kiosk demo
 above finishes, so the operator regains normal control.
 
 ```csharp
 mouse.ReleaseCursorClip(out _);
 ```
 
-This restores the exact clip (or lack of one) that was in effect immediately
-before the matching `ClipCursor` call, rather than always clearing to "no
-clip". It also checks, right before restoring, whether the active clip still
-matches what this instance itself last applied - if another app or another
-`ClipCursor` call has since taken over the clip, this leaves that newer clip
-alone instead of overwriting it with a now-stale rectangle. That check is not
-a hard guarantee: it only covers the instant this method runs, so a change
-that happens in the brief window between the check and the underlying Win32
-call can still be overwritten. Disposing the component also restores that
-same saved clip, with the same check, as a backstop if `ReleaseCursorClip`
-was never called.
+**Limits**
 
-## `GetCursorClipAsRectangle()`
+- **It does not always make the cursor free.** It puts back exactly what was there just before `ClipCursor`: no confinement, or an older area.
+- If another program or another `ClipCursor` call set a new area in the meantime, that newer area stays.
+- This is checked only at the moment of the call. A change that another program makes just then can still be overwritten.
 
-**Scenario:** A diagnostic step logs the current clip rectangle before changing
+## GetCursorClipAsRectangle, GetCursorClip
+
+- `GetCursorClipAsRectangle`: Gets the rectangle the cursor is currently confined to (full virtual screen when unclipped).<br>
+  **In:** nothing<br>
+  **Out:** clip
+- `GetCursorClip`: Gets the rectangle that the cursor is confined to, as four numbers, for designers that cannot use a `Rectangle`.<br>
+  **In:** nothing<br>
+  **Out:** left, top, width, height
+
+**Example.** A diagnostic step logs the current clip rectangle before changing
 it, so a support engineer can see whether a prior automation run left the
 cursor confined by mistake.
 
@@ -161,9 +217,6 @@ cursor confined by mistake.
 mouse.GetCursorClipAsRectangle(out System.Drawing.Rectangle clip, out _);
 Logger.Info($"Cursor currently confined to {clip}");
 ```
-
-A `bool GetCursorClip(out int left, out int top, out int width, out int height, out string message)`
-scalar overload is also available for designers without a `Rectangle` proxy.
 
 ## Checking why a cursor change failed
 

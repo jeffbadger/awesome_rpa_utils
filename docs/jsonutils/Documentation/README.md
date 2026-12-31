@@ -1,10 +1,11 @@
 # JsonUtils Documentation
 
-Real-world usage examples for every method on the `JsonUtils` component,
-organized by the same categories used in the source code (each method's
-`[Category]` attribute, which is also how Robot Studio's own designer
-surface groups them) and the top-level [README](../README.md).
+Real-world usage examples and limits for every property and method on the
+`JsonUtils` component, organized by the same categories used in the source code
+(each member's `[Category]` attribute, which is also how Robot Studio's own
+designer surface groups them) and the top-level [README](../README.md).
 
+- [Properties](Properties.md) — configuring input size, result count, and output size limits
 - [Core](Core.md) — deserialize/serialize a .NET object, and get/set a single JSONPath value
 - [Validation](Validation.md) — checking whether text is well-formed JSON
 - [Get](Get.md) — extracting a JSONPath value as a specific .NET type

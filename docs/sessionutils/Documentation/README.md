@@ -1,8 +1,11 @@
 # SessionUtils Documentation
 
+[Find a method](../../../CrossReference.md#sessionutils) · [Exact signatures](../README.md)
+
 Real-world usage examples for every method on the `SessionUtils` component,
-organized by the same categories used in the source code and the top-level
-[README](../README.md).
+and the limits of the methods that have them, organized by the same groups
+used in the [README](../README.md) and the
+[cross-reference](../../../CrossReference.md#sessionutils).
 
 - [Identity](Identity.md) — who am I: session ID, console vs. RDP vs. service
 - [State](State.md) — connect state, logged-on user, enumerating every session

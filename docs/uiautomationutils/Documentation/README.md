@@ -1,5 +1,7 @@
 # UIAutomationUtils Documentation
 
+[Find a method](../../../CrossReference.md#uiautomationutils) · [Exact signatures](../README.md) · [Safe use: other programs and web pages](../README.md#safe-use-other-programs-and-web-pages)
+
 Real-world usage examples for every method on the `UIAutomationUtils`
 component, organized by the same categories used in the source code and the
 top-level [README](../README.md).

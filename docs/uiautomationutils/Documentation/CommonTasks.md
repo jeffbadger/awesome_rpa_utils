@@ -1,5 +1,7 @@
 # Common Tasks
 
+[Find a method](../../../CrossReference.md#uiautomationutils) · [Exact signatures](../README.md) · [Safe use: other programs and web pages](../README.md#safe-use-other-programs-and-web-pages)
+
 Start here if you just want to accomplish one of three everyday things —
 click a button, read or set a text field, or pick an item from a combo
 box — without first learning UI Automation's `Find`/element-proxy model.
@@ -20,6 +22,9 @@ uia.InvokeByName(hWnd, "Save", out string message);
 Works on any control whose text you can read on screen — not just buttons —
 as long as it supports being invoked (`InvokePattern`).
 
+If two elements have the same name, the first one in the window is used. A web
+page can add one. For a secret or a payment, read the warning at [top of OneShot](OneShot.md) first.
+
 ## Read or set a text field
 
 ```csharp
@@ -29,7 +34,8 @@ uia.GetValueByName(hWnd, "Username", out string current, out message);
 ```
 
 `"Username"` here is the field's visible name — usually its label text, or
-its own text if it has none — not an internal identifier.
+its own text if it has none — not an internal identifier. The value of a password
+field can be set, but not read.
 
 ## Select an item in a combo box
 
@@ -51,7 +57,7 @@ one), dump every child of the window first:
 IntPtr hWnd = window.FindWindowByTitle("Settings", exactMatch: false);
 if (uia.GetChildrenSummaryJsonFromWindowHandle(hWnd, out string json, out string message))
 {
-    Logger.Info(json); // [{"name":"...","automationId":"...","className":"...","controlType":"...","bounds":{...}}]
+    // Example JSON: [{"name":"...","automationId":"...","className":"...","controlType":"...","bounds":{...}}]
 }
 ```
 

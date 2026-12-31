@@ -1,14 +1,20 @@
 # Input Blocking (Attended Sessions)
 
-Temporarily locking out the operator's real keyboard/mouse input so a critical
-sequence of synthetic clicks cannot be interrupted or interleaved with.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#input-blocking-attended-sessions) · [All pages](README.md)
 
-`BlockUserInput` returns `bool` (success) with an `out string message` — it
-never throws; `UnblockUserInput` was already never-throw and is unchanged.
+Switch off the real keyboard and mouse of the operator for a short time, so that nothing gets
+between the clicks of a critical sequence.
 
-## `BlockUserInput()` / `UnblockUserInput()`
+## BlockUserInput, UnblockUserInput
 
-**Scenario:** An attended bot is about to submit a financial transaction using
+- `BlockUserInput`: Blocks the real keyboard and mouse for all programs until `UnblockUserInput`. Injected input still works.
+  The result is `true` or `false`, and `message` says why it is `false`.<br>
+  **In:** nothing
+- `UnblockUserInput`: Gives the keyboard and mouse back. Safe to call when nothing is blocked.<br>
+  **In:** nothing<br>
+  **Out:** returns nothing, **no message**
+
+**Example.** An attended bot is about to submit a financial transaction using
 a sequence of five precisely-timed clicks. If the operator moves the mouse or
 clicks anything mid-sequence, the transaction could be submitted twice or to
 the wrong account. The automation locks out real input for the few seconds the
@@ -35,8 +41,11 @@ finally
 }
 ```
 
-Note that the operator can always break the block with Ctrl+Alt+Del as a
-Windows safety hatch, and the block requires an interactive, non-secure desktop.
-Only the thread that called `BlockUserInput` can unblock it - disposing the
-component on that same thread also attempts an unblock as a backstop, but
-that should not be relied on instead of the `finally` block above.
+**Limits**
+
+- `BlockUserInput`: **Always call `UnblockUserInput` afterwards**, in a `Finally` block as in the example.
+- `BlockUserInput`, `UnblockUserInput`: **Call both on the same thread.** Only the thread that blocked the input can unblock it.
+- `BlockUserInput`: The operator can always end the block with Ctrl+Alt+Del. Windows keeps this way out.
+- `BlockUserInput`: It blocks real input, but not the input that this component sends.
+- `BlockUserInput`: It needs an interactive desktop. It does not work on the lock screen or the secure desktop.
+- `BlockUserInput`: When the component is disposed on that same thread, it also tries to unblock. Do not rely on this.

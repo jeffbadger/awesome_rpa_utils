@@ -1,14 +1,25 @@
 # Position
 
-Reading and moving the cursor around the screen.
+[Find a method](../../../CrossReference.md#mouseutils) · [Exact signatures](../README.md#position) · [All pages](README.md)
 
-Every method here returns `bool` (success) with an `out string message` explaining
-why on failure — none of them throw. The examples below discard `message` via
-`out _` where the failure reason isn't needed.
+Read where the cursor is, and move it.
 
-## `GetX()` / `GetY()`
+**For every method on this page**
 
-**Scenario:** An automation needs to log where the cursor was right before an
+- The result is `true` or `false`. When it is `false`, `message` says why. The examples skip `message` with `out _`.
+
+**On this page:** [GetX, GetY](#getx-gety) · [GetPositionAsPoint, GetPosition](#getpositionaspoint-getposition) · [MoveTo](#moveto) · [MoveBy](#moveby) · [SmoothMoveTo](#smoothmoveto) · [JiggleMouse](#jigglemouse)
+
+## GetX, GetY
+
+- `GetX`: Gets the current X coordinate of the cursor.<br>
+  **In:** nothing<br>
+  **Out:** x
+- `GetY`: Gets the current Y coordinate of the cursor.<br>
+  **In:** nothing<br>
+  **Out:** y
+
+**Example.** An automation needs to log where the cursor was right before an
 unexpected dialog appeared, to help diagnose a selector failure later.
 
 ```csharp
@@ -17,9 +28,17 @@ mouse.GetY(out int y, out _);
 Logger.Warn($"Selector timed out; cursor was at ({x}, {y}) when it failed.");
 ```
 
-## `GetPositionAsPoint()`
+## GetPositionAsPoint, GetPosition
 
-**Scenario:** Before clicking a draggable splitter in a legacy Win32 app, the
+- `GetPositionAsPoint`: Gets the current cursor position as a `System.Drawing.Point`.<br>
+  **In:** nothing<br>
+  **Out:** position
+- `GetPosition`: Gets the current cursor position as two numbers, for designers that cannot use a `Point`.
+  It reads both numbers at the same moment. `GetX` and then `GetY` are two separate steps.<br>
+  **In:** nothing<br>
+  **Out:** x, y
+
+**Example.** Before clicking a draggable splitter in a legacy Win32 app, the
 automation captures the current position so it can restore it if the drag fails.
 
 ```csharp
@@ -31,13 +50,13 @@ if (!mouse.DragAndDrop(before.X, before.Y, before.X + 200, before.Y, out string 
 }
 ```
 
-A `bool GetPosition(out int x, out int y, out string message)` scalar overload is
-also available for designers without a `Point` proxy — it reads both coordinates
-from the same native call, unlike calling `GetX` then `GetY` as two separate steps.
+## MoveTo
 
-## `MoveTo(int x, int y)`
+Instantly moves the cursor to the given screen coordinates.
 
-**Scenario:** A screen-scrape step needs the cursor parked over a specific grid
+**In:** x, y
+
+**Example.** A screen-scrape step needs the cursor parked over a specific grid
 cell so a tooltip appears, which the automation then reads via UI Automation.
 
 ```csharp
@@ -45,13 +64,17 @@ mouse.MoveTo(842, 317, out _); // Column "Balance", row 4 of the account grid
 Thread.Sleep(300);             // give the tooltip time to render
 ```
 
-Windows moves an off-screen point to the nearest screen edge, and `MoveTo` still returns
-`true`. (This is also true for `SmoothMoveTo`.) The click, drag and scroll methods that
-take coordinates return `false` for such a point instead.
+**Limits**
 
-## `MoveBy(int deltaX, int deltaY)`
+- **A point that is on no monitor still returns `true`.** Windows moves the cursor to the nearest screen edge. The click, drag and scroll methods that take coordinates return `false` for such a point.
 
-**Scenario:** After clicking a button, the automation nudges the cursor away
+## MoveBy
+
+Moves the cursor by the given offsets relative to its current position.
+
+**In:** deltaX, deltaY
+
+**Example.** After clicking a button, the automation nudges the cursor away
 from the button so a hover-triggered tooltip doesn't obscure the next screenshot
 used for QA evidence capture.
 
@@ -60,12 +83,18 @@ mouse.LeftClickAt(500, 400, out _);
 mouse.MoveBy(0, 80, out _); // move down and off the button
 ```
 
-If the new position does not fit in an `int`, `MoveBy` returns `false` with a message and
-does not move the cursor.
+**Limits**
 
-## `SmoothMoveTo(int x, int y)`
+- A new position that is on no monitor still returns `true`. Windows moves the cursor to the nearest screen edge.
+- When the new position does not fit in an `int`, the result is `false` with a message, and the cursor does not move.
 
-**Scenario:** A legacy Citrix-published app only registers clicks on controls
+## SmoothMoveTo
+
+Moves the cursor to the point in small steps (25 steps of 5 ms, unless you set them).
+
+**In:** x, y [steps, delayMilliseconds]
+
+**Example.** A legacy Citrix-published app only registers clicks on controls
 that have first received a genuine `WM_MOUSEMOVE` sequence (a jump-move is
 ignored). Smoothly gliding the cursor over first makes the subsequent click land.
 
@@ -74,9 +103,7 @@ mouse.SmoothMoveTo(960, 540, out _); // 25 steps / 5 ms default, ~125 ms glide
 mouse.LeftClick(out _);
 ```
 
-## `SmoothMoveTo(int x, int y, int steps, int delayMilliseconds)`
-
-**Scenario:** The same Citrix app is being recorded for a training video, so the
+**Example with the optional inputs.** The same Citrix app is being recorded for a training video, so the
 automation slows the glide down to make the mouse path clearly visible to viewers.
 
 ```csharp
@@ -84,19 +111,20 @@ mouse.SmoothMoveTo(960, 540, steps: 60, delayMilliseconds: 15, out _); // ~900 m
 mouse.LeftClick(out _);
 ```
 
-`steps` must be at least 1 (and at most 100,000 on its own - see below),
-`delayMilliseconds` zero or positive, and their product (the total glide
-duration) is capped at 60 seconds - values outside these bounds return
-`false` with a message rather than silently clamping to 1 (the previous
-behavior for `steps`) or blocking for an excessive duration. The 100,000
-cap on `steps` alone exists because `delayMilliseconds: 0` makes that
-product zero regardless of how large `steps` is, so the product check alone
-can't catch an oversized step count - even at zero delay, issuing millions
-of move events still takes real, unbounded time.
+**Limits**
 
-## `JiggleMouse(int pixels = 1)`
+- `steps` must be 1 to 100,000. This is also true when `delayMilliseconds` is 0, because very many steps take a long time even without a delay.
+- `delayMilliseconds` must be 0 or more. The whole move, `steps * delayMilliseconds`, can be at most 60 seconds.
+- With other values the result is `false` with a message, and the cursor does not move.
+- A point that is on no monitor still returns `true`. Windows moves the cursor to the nearest screen edge.
 
-**Scenario:** An unattended overnight batch job runs for six hours against a
+## JiggleMouse
+
+Moves the cursor a little and back, so that the screensaver does not start.
+
+**In:** [pixels = 1]
+
+**Example.** An unattended overnight batch job runs for six hours against a
 VM whose group policy locks the screen after 10 minutes of no input. A
 Robot Studio loop calls `JiggleMouse` every few minutes between processing
 steps to keep the session alive without ever moving the cursor anywhere
@@ -115,4 +143,3 @@ if (!mouse.MoveTo(842, 317, out string message))
     Logger.Warn($"Cursor move failed: {message}");
 }
 ```
-

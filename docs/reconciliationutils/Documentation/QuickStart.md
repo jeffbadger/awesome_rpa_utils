@@ -39,11 +39,14 @@ string rightJson = """
 if (!recon.ReconcileJson(leftJson, rightJson, out int exceptionCount, out message))
 {
     // The run could not complete (bad JSON, a limit, no keys ...): log `message` and stop the flow.
-    // No results exist from this or any earlier run.
+    // No results exist from this or any earlier run, and exceptionCount is -1.
 }
 ```
 
-`True` means the run completed. `exceptionCount` is how many results need attention (0 = everything matched).
+`True` means the run completed. **Check it first.** `exceptionCount` is how many results need attention, and `-1` when the run failed.
+
+`0` means that no exception was found. That is also so when both inputs are empty, and a definition with no comparisons matches on the key alone. Before a robot
+releases a payment on a 0, let it also check the row counts: see [Before you trust a zero](ResultsAndCounts.md#before-you-trust-a-zero).
 
 ## 3. Read the summary
 

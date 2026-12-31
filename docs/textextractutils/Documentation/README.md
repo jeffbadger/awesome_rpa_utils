@@ -7,15 +7,17 @@ validated, normalized value, or a reason code saying why there is none. No regul
 | Page | What it covers |
 |---|---|
 | [QuickStart](QuickStart.md) | The smallest complete flow: define fields, extract, read each value, walk every field. |
+| [Template](Template.md) | The 9 methods that say what to look for: label fields, pattern fields, tables, a template as JSON, and the longest text. |
 | [Labels](Labels.md) | How labels are matched (case, spacing, separators, word boundaries, OCR slips) and where the value is taken from (`SameLine`, `NextLine`, `Below`). |
 | [Types](Types.md) | Each field type explained (what it is for, what it captures, what `value` looks like, what is refused) and how to choose one. |
-| [Results](Results.md) | Found values, `raw`, reason codes, line numbers, occurrence policies, the result JSON and what discards results. |
+| [Results](Results.md) | `ExtractFromText` and the 7 methods that read its results. Found values, `raw`, reason codes, line numbers, occurrence policies, the result JSON and what discards results. |
 | [Tables](Tables.md) | Fixed-width tables: rows under a header line, typed columns, page breaks, reading row by row with `TryReadNextRow` and `GetRowValue`. |
 | [Patterns](Patterns.md) | Pattern fields (a regular expression with a `value` group) for text with no stable label, and their limits. |
 | [Limits](Limits.md) | Every limit, and what happens when one is reached. |
 | [EmailIntake](EmailIntake.md) | A worked example: read an invoice email and queue it for processing with `LocalQueueUtils`. |
 
-The [component README](../README.md) holds the method reference. Conventions shared by every method:
+To find a method, use the [cross-reference](../../../CrossReference.md#textextractutils). The [component README](../README.md#methods) has the exact
+signatures. Conventions shared by every method:
 
 - Every method returns `bool` and ends with `out string message`. `False` plus a message means the call could not be done (bad input, a limit,
   no results, disposed). It never throws.

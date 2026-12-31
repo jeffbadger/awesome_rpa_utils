@@ -48,11 +48,13 @@ A common UI Automation control type, mapped internally to
 
 ### Find
 
+[Examples and limits](Documentation/Find.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `GetRootElement` | `AutomationElement GetRootElement()` | Gets the desktop root element. |
-| `FromWindowHandle` | `AutomationElement FromWindowHandle(IntPtr hWnd)` | Gets the UI Automation element for a window handle, or null if invalid. |
-| `FromPoint` | `AutomationElement FromPoint(int x, int y)` | Gets the UI Automation element at a screen point, or null on failure. |
+| `GetRootElement` | `AutomationElement GetRootElement()` | Gets the desktop root element, or null on failure; never throws. |
+| `FromWindowHandle` | `AutomationElement FromWindowHandle(IntPtr hWnd)` | Gets the UI Automation element for a window handle, or null on failure; never throws. |
+| `FromPoint` | `AutomationElement FromPoint(int x, int y)` | Gets the UI Automation element at a screen point, or null on failure; never throws. |
 | `FindByAutomationId` | `bool FindByAutomationId(AutomationElement parent, string automationId, out AutomationElement element, out string message, bool descendantsOnly = true)` | Finds a descendant (or child) element by its AutomationId. Returns True if found; never throws. |
 | `FindByName` | `bool FindByName(AutomationElement parent, string name, out AutomationElement element, out string message, bool exactMatch = true, bool descendantsOnly = true)` | Finds a descendant (or child) element by its Name (exact or substring match). Returns True if found; never throws. |
 | `FindByClassName` | `bool FindByClassName(AutomationElement parent, string className, out AutomationElement element, out string message, bool descendantsOnly = true)` | Finds a descendant (or child) element by its window class name. Returns True if found; never throws. |
@@ -64,11 +66,20 @@ A common UI Automation control type, mapped internally to
 | `GetChildrenSummaryJson` | `bool GetChildrenSummaryJson(AutomationElement parent, out string json, out string message)` | Same as `GetChildren`, summarized as a JSON array (name/automationId/className/controlType/bounds), for designers without an `AutomationElement` collection proxy. |
 | `GetDescendantsSummaryJson` | `bool GetDescendantsSummaryJson(AutomationElement parent, out string json, out bool truncated, out string message, int maxDepth = 5, int maxNodes = 500)` | Same as `GetChildrenSummaryJson`, but recurses into each child's own children too, nesting them under a `children` array - for discovering a control's full layout without knowing its structure or depth ahead of time. `maxDepth` (1-20) bounds how deep it recurses; `maxNodes` (1-20000, default 500) bounds the total elements included - this, not `maxDepth`, is what protects against a *wide* subtree. `truncated` reports whether `maxNodes` cut the result short. |
 
+`GetRootElement`, `FromWindowHandle` and `FromPoint` give `null` on failure, with no
+reason. Check for `null`. For `FromWindowHandle`, `null` can mean that the handle is
+invalid, or that UI Automation failed. If you need the reason, use a one-shot method
+such as `GetChildrenFromWindowHandle` or `InvokeByAutomationId`: its `message` says it.
+When two threads make the first UI Automation call of the process at the same time, one of
+them can get `null`. A later call works.
+
 `descendantsOnly = true` (the default) searches the full subtree
 (`TreeScope.Descendants`); `false` searches only immediate children
 (`TreeScope.Children`).
 
 ### One-Shot (Window-Handle-Scoped)
+
+[Examples and limits](Documentation/OneShot.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -90,6 +101,8 @@ A common UI Automation control type, mapped internally to
 
 ### Properties
 
+[Examples and limits](Documentation/Properties.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `GetName` | `bool GetName(AutomationElement element, out string name, out string message)` | Gets an element's Name property. Returns True on success; never throws. |
@@ -105,6 +118,8 @@ A common UI Automation control type, mapped internally to
 | `IsElementAvailable` | `bool IsElementAvailable(AutomationElement element)` | Returns True if the element is still available (its underlying UI hasn't gone away). |
 
 ### Actions
+
+[Examples and limits](Documentation/Actions.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -122,6 +137,8 @@ A common UI Automation control type, mapped internally to
 
 ### Wait
 
+[Examples and limits](Documentation/Wait.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `WaitForElementByAutomationIdSimple` | `bool WaitForElementByAutomationIdSimple(AutomationElement parent, string automationId, int timeoutMs, int pollIntervalMs, out AutomationElement element, out string message)` | Polls for a descendant element matching the given AutomationId until it appears or the timeout elapses. `message` is only set if a real argument error aborted the poll early. Never throws. |
@@ -131,65 +148,77 @@ A common UI Automation control type, mapped internally to
 
 ### Visual
 
+[Examples and limits](Documentation/Visual.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `HighlightElement` | `bool HighlightElement(AutomationElement element, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3, int colorRef = 0x0000FF)` | Flashes an inverting rectangle around an element to visually confirm which on-screen element it corresponds to. Returns True on success; never throws. |
 | `HighlightElement` | `bool HighlightElement(AutomationElement element, int red, int green, int blue, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3)` | Same, as RGB color components (0-255 each) instead of a packed colorRef. |
 | `HighlightElement` | `bool HighlightElement(AutomationElement element, Color color, out string message, int flashes = 3, int flashMs = 200, int lineWidth = 3)` | Same, taking a `System.Drawing.Color`. |
 
+## Safe use: other programs and web pages
+
+Another program chooses the names, IDs, number and answers of its elements. In a browser window, the web page does.
+
+- **The first match is used.** When more than one element has the name or ID, all methods that take a name or ID use the first one
+  in the window, without a warning. A web page or a program can put a second `Pay` button, or a second field with the same label, before
+  the real one. `SetValueByName` can then type a secret into the wrong field.
+  - With `exactMatch: false`, any element whose name contains the text can match: `Accept` also matches `Accept marketing mail`.
+  - Safer: use an exact name or an AutomationId, and search in a smaller part of the window. Find a parent element first
+    (`FindByAutomationId`), then use `FindByName` in it, then `Invoke` or `SetValue`. To see if there is more than one match, read
+    `GetDescendantsSummaryJson`.
+- **One last look before an action.** The one-shot methods read the element again directly before the action. When its name or ID does not
+  match any more, when it is disabled, or when it left the window, nothing happens and they return `false`. `Invoke`, `SetValue` and
+  the other methods that take an element do not know what you searched for, so they do not compare. A change after the last look is still
+  possible.
+- **Password fields.** `GetValue`, `GetValueByAutomationId` and `GetValueByName` return `false` and a message for a field that says it is
+  a password field. A program can leave that out or say something else: then the value is read. A page that shows the password
+  as plain text (`Show password`) is an ordinary field. You can still set the value of a password field.
+- **The name of a password box.** When a box gives UI Automation no name, Windows uses the text in it: then the name is the password, also a typed one.
+  That happens in programs with administrator rights, and in ordinary programs whose box has its own window class and no label that
+  Windows finds (such as `TEdit` of Delphi). `GetName` then gives `true` and an empty name, and the JSON of the summaries has `"name":""`. A real
+  label, such as `Secret`, is still given. A label that is the same as the text in the box is hidden too.
+  - Code that reads `Current.Name` of an `AutomationElement` itself still gets the password. Use `GetName`.
+  - A search by name still compares with what Windows gives, so a search for the password itself can match.
+  - Any other program can still read this text from Windows.
+- **`SetValue` returns `true` when the program accepted the call.** The field can still change or cut the text. When the exact text matters, read it
+  again with `GetValue`. In a browser, a read directly after `SetValue` can still give the old text, so wait a moment first. Reading again does
+  not work for a password field.
+- **Programs with administrator rights.** If Windows denies access to a window, a failed action or pattern read can mention
+  that the other program possibly runs as administrator. Check the rights of both programs and the name you searched for.
+  A failed find or a timeout can give this warning alone in `message`. A wait still polls for the full time and sets `timedOut` to `true`.
+  Searches from the desktop have no single target and give no such warning.
+  `FromPoint` and `FromWindowHandle` have no message. `GetChildren`, `FindAllByControlType` and the summaries
+  can succeed with only part of the window and give no warning. The names of elements can still be
+  read in part. They are then the texts in the controls, such as what somebody typed in an ordinary field: think before you log them.
+- **A window handle can be used again** by Windows for another window. Get the handle directly before you use it.
+- **JSON of the summary methods:** `<`, `>` and `&` in a name are escaped, and a name cannot end its quotes. When you decode the JSON, the
+  text is again what the other program chose: escape it before you put it in an HTML page, a command or a log.
+  UIAutomationUtils sets no length limit on names in results or in JSON. Check the JSON length before storing or logging it.
+
+### Limits
+
+`HighlightElement` accepts a schedule of exactly 60 seconds. Leave some time for drawing and for Windows
+to resume after each pause. Even an accepted schedule can return `false` if the deadline cuts a flash short.
+
+| What | Limit | At the limit |
+|---|---|---|
+| A search or a read, with everything that a one-shot method does before its action | 30 seconds | `false` and a message |
+| `Invoke`, `SetValue`, `Toggle`, `Select`, `Expand`, `Collapse` | The search before it has the limit. **The action itself has none**: `Invoke` can wait until a dialog that it opened is closed | |
+| One search of a `WaitForElement...` method | The time that is left of `timeoutMs`, but at least 5 seconds | `timedOut` is `true` |
+| Elements that `FindByName` with `exactMatch: false`, `FindAllByControlType` and `GetChildren` look at | 100,000 | `false` and a message, never a short list |
+| `GetDescendantsSummaryJson` | `maxNodes`, `maxDepth` and about 27 seconds | `truncated` is `true` |
+| `HighlightElement` (all overloads) | 60 seconds including pauses and 100 pixels for `lineWidth` | Both limits are inclusive. Exceeding either or cutting flashes short at the 60-second deadline returns `false` with a message |
+| Calls that still wait for a program after their method returned | 16 | A new search or read returns `false` at once |
+
+After the limit, the action never happens later: an action does not start before its search ended in time.
+
+For a window of the robot itself, get the element with `FromWindowHandle`, or use the one-shot methods. An element that was found through
+`GetRootElement` can make an action wait for a minute when the thread of that window runs it.
+
 ## Notes & Caveats
 
-- **Every method that could previously throw for a null element or unsupported pattern
-  now returns `bool` with an `out string message`** instead — a null `element`/`parent`,
-  an unsupported action pattern (e.g. calling `Toggle` on a plain button), and Win32
-  failures (`HighlightElement`'s `GetDC`) are all reported this way, with `message` set
-  to a human-readable reason whenever the method returns `false`.
-- **`FindBy*` methods overload the meaning of a `false` return**: it covers both a normal
-  "not found" outcome (`message == null`) and a real argument error that prevented the
-  search (`message` set) — check `message` to tell them apart. `FindAllByControlType`/
-  `GetChildren` don't have this ambiguity since an empty list is an unambiguous "no
-  results," so their `bool` means only "no argument error occurred."
-- **`IsEnabledSimple`/`IsOffscreenSimple`/`IsToggledSimple`/`IsSelectedSimple` keep
-  their original `bool` meaning** (the property's actual value) — a `false` return can
-  mean either the genuine state or a real error (null element, unsupported pattern);
-  check `message` to tell them apart, or use the `IsEnabled`/`IsOffscreen`/`IsToggled`/
-  `IsSelected` overload's `out bool querySucceeded` to avoid the null-message test.
-- **`IsElementAvailable` is the one method that accepts `null` without
-  needing an `out message`** (returning `false` instead) - its entire purpose is checking
-  whether a reference is still good, and a null reference is definitionally
-  not available. It was already never-throw and is unchanged.
-- **`WaitForElementByAutomationId`/`WaitForElementByName` have a `timedOut`-output**
-  that distinguishes a genuine timeout from a real argument error without a
-  null-message test; the message-only overloads (`WaitForElementByAutomationIdSimple`,
-  `WaitForElementByNameSimple`) remain.
-- **`GetChildren`/`FindAllByControlType` results feed `GetElementCount`/`GetElementAt`**
-  for designers who'd rather drive a counted loop by scalar index than iterate an
-  `AutomationElement` collection proxy directly. `GetChildrenSummaryJson` goes further,
-  summarizing an element's children (name/automationId/className/controlType/bounds) as
-  a single JSON string for designers without any element proxy at all.
-  `GetDescendantsSummaryJson` goes further still, recursing the entire subtree into the
-  same JSON shape with a nested `children` array per node - for discovering an
-  unfamiliar control's full layout in one call. `maxDepth` bounds path length only;
-  `maxNodes` bounds the total element count (what actually protects against a *wide*
-  subtree, e.g. a browser-hosted control with hundreds of children per level) and sets
-  `truncated` if it cuts the result short.
-- **The `UIAutomationUtils - One-Shot` methods** (`GetChildrenFromWindowHandle`,
-  `GetChildrenSummaryJsonFromWindowHandle`, `GetDescendantsSummaryJsonFromWindowHandle`,
-  `InvokeByAutomationId`, `SetValueByAutomationId`, `GetValueByAutomationId`,
-  `InvokeByName`, `SetValueByName`, `GetValueByName`, `SelectListItemByName`,
-  `ToggleByName`, `SelectByName`, `IsToggledByName`, `IsSelectedByName`,
-  `IsEnabledByName`) take a window handle directly and
-  do the `FromWindowHandle` → find/act step internally, for the common case where an
-  automation doesn't need to retain an intermediate `AutomationElement` proxy between
-  steps. They complement, not replace, the composable Find/Properties/Actions API. The
-  `ByName` variants exist alongside the `ByAutomationId` ones for the common case where
-  only a control's visible text, not an internal AutomationId, is known — see
-  [Documentation/CommonTasks.md](Documentation/CommonTasks.md) for the three most common
-  scenarios this way.
-- **`DrawHighlightBox`/`HighlightElement`-style `colorRef` parameters now also have RGB-
-  component and `System.Drawing.Color` overloads** (`HighlightElement`), alongside the
-  original packed `0xBBGGRR` `colorRef`, for designers who find hexadecimal entry
-  inconvenient or who have a `Color` proxy available.
+- Null elements, unsupported action patterns (such as toggling a plain button) and Win32 failures (such as `GetDC` during highlighting) return a human-readable reason through `message` on methods that expose it.
 - **An element reference can go stale at any time** (the underlying UI
   closed, its control was removed, etc.) - property/action/take-lookup
   calls on a stale element throw `ElementNotAvailableException`, so all
@@ -198,16 +227,16 @@ A common UI Automation control type, mapped internally to
   `IsElementAvailable` first) rather than caching a reference across a
   long-running automation step, the same caution `WindowUtils` already
   gives for raw window handles.
-- **`FindByControlType`/`FindAllByControlType` only cover the 26 control
-  types in `UiControlType`** (including `DataGrid`/`DataItem`/`Group`/
-  `Header`/`Slider`/`Spinner`/`ToolBar` for common business-application
-  controls) - advanced/rare UIA patterns (Grid, Table, Scroll, Text range,
-  MultipleView) are out of scope for this component; those elements can
-  still be found by `FindByAutomationId`/`FindByName`/`FindByClassName`.
 - **This component cannot be exercised without a real Windows desktop
   session and a real target application** - unlike some other components
   here, almost no part of this can be exercised on a non-Windows
   machine or without an actual UI to point it at. The `UIAutomation.Tests`
-  project covers only the platform-independent input guards and the
-  `UiControlType` mapping; live element behavior is covered by the Pega
-  Unit Test plan in the repo's TESTING.md.
+  project covers the input guards, and has tests with real windows that need
+  a signed-in Windows desktop.
+- **Methods with their own limits.** Read these before using the method.
+  - Find: [`GetRootElement`](Documentation/Find.md#getrootelement), [`FromWindowHandle`](Documentation/Find.md#fromwindowhandle), [`FromPoint`](Documentation/Find.md#frompoint), [`FindByAutomationId`](Documentation/Find.md#findbyautomationid), [`FindByName`](Documentation/Find.md#findbyname), [`FindByClassName`](Documentation/Find.md#findbyclassname), [`FindByControlType`](Documentation/Find.md#findbycontroltype), [`FindAllByControlType`](Documentation/Find.md#findallbycontroltype), [`GetChildren`](Documentation/Find.md#getchildren), [`GetChildrenSummaryJson`](Documentation/Find.md#getchildrensummaryjson), [`GetDescendantsSummaryJson`](Documentation/Find.md#getdescendantssummaryjson)
+  - One-Shot (Window-Handle-Scoped): [`GetChildrenFromWindowHandle`](Documentation/OneShot.md#getchildrenfromwindowhandle), [`GetChildrenSummaryJsonFromWindowHandle`](Documentation/OneShot.md#getchildrensummaryjsonfromwindowhandle), [`GetDescendantsSummaryJsonFromWindowHandle`](Documentation/OneShot.md#getdescendantssummaryjsonfromwindowhandle), [`InvokeByAutomationId`](Documentation/OneShot.md#invokebyautomationid), [`SetValueByAutomationId`](Documentation/OneShot.md#setvaluebyautomationid), [`GetValueByAutomationId`](Documentation/OneShot.md#getvaluebyautomationid), [`InvokeByName`](Documentation/OneShot.md#invokebyname), [`SetValueByName`](Documentation/OneShot.md#setvaluebyname), [`GetValueByName`](Documentation/OneShot.md#getvaluebyname), [`SelectListItemByName`](Documentation/OneShot.md#selectlistitembyname), [`ToggleByName`](Documentation/OneShot.md#togglebyname), [`SelectByName`](Documentation/OneShot.md#selectbyname), [`IsToggledByName`](Documentation/OneShot.md#istoggledbyname), [`IsSelectedByName`](Documentation/OneShot.md#isselectedbyname), [`IsEnabledByName`](Documentation/OneShot.md#isenabledbyname)
+  - Properties: [`GetName`](Documentation/Properties.md#getname), [`GetAutomationId`](Documentation/Properties.md#getautomationid), [`GetClassName`](Documentation/Properties.md#getclassname), [`GetControlTypeName`](Documentation/Properties.md#getcontroltypename), [`GetBoundingRectangleAsRectangle`](Documentation/Properties.md#getboundingrectangleasrectangle), [`GetBoundingRectangle`](Documentation/Properties.md#getboundingrectangle), [`IsEnabledSimple`](Documentation/Properties.md#isenabledsimple), [`IsEnabled`](Documentation/Properties.md#isenabled), [`IsOffscreenSimple`](Documentation/Properties.md#isoffscreensimple), [`IsOffscreen`](Documentation/Properties.md#isoffscreen), [`IsElementAvailable`](Documentation/Properties.md#iselementavailable)
+  - Actions: [`Invoke`](Documentation/Actions.md#invoke), [`SetValue`](Documentation/Actions.md#setvalue), [`GetValue`](Documentation/Actions.md#getvalue), [`Toggle`](Documentation/Actions.md#toggle), [`IsToggledSimple`](Documentation/Actions.md#istoggledsimple), [`IsToggled`](Documentation/Actions.md#istoggled), [`Expand`](Documentation/Actions.md#expand), [`Collapse`](Documentation/Actions.md#collapse), [`Select`](Documentation/Actions.md#select), [`IsSelectedSimple`](Documentation/Actions.md#isselectedsimple), [`IsSelected`](Documentation/Actions.md#isselected)
+  - Wait: [`WaitForElementByAutomationIdSimple`](Documentation/Wait.md#waitforelementbyautomationidsimple), [`WaitForElementByAutomationId`](Documentation/Wait.md#waitforelementbyautomationid), [`WaitForElementByNameSimple`](Documentation/Wait.md#waitforelementbynamesimple), [`WaitForElementByName`](Documentation/Wait.md#waitforelementbyname)
+  - Visual: [`HighlightElement`](Documentation/Visual.md#highlightelement)

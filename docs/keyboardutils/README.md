@@ -5,7 +5,7 @@ input — key presses, holds, combos, and typed text — using the Windows
 `SendInput` API, plus a clipboard-paste fallback and keyboard/modifier state
 queries via `GetAsyncKeyState`.
 
-- Target framework: `net10.0-windows`
+- Target frameworks: `net8.0-windows`, `net10.0-windows`
 - Namespace: `KeyboardAutomation`
 - Assembly: `KeyboardAutomation`
 
@@ -15,8 +15,13 @@ examples of every method.
 Designed to be used alongside MouseUtils
 (`MouseAutomation`): this component owns keyboard/text input, MouseUtils owns
 cursor/click input. Input injection requires an interactive, unlocked
-desktop; it is blocked on the lock screen / secure desktop and when the
-target application runs at a higher integrity level (UIPI).
+desktop; it is blocked on the lock screen / secure desktop. A target that runs
+with higher rights (as administrator) ignores the input, and **Windows does not
+report that**: the methods still return `true` (see [Notes & Caveats](#notes--caveats)).
+
+To find a method by what it does, start at the [cross-reference](../../CrossReference.md#keyboardutils).
+
+**Signatures:** [Core Press/Hold/Combo](#core-pressholdcombo) · [Text Typing](#text-typing) · [Clipboard-Paste Fallback](#clipboard-paste-fallback) · [State Query & Modifiers](#state-query--modifiers)
 
 ## Enums
 
@@ -41,33 +46,44 @@ Modifier keys combinable in `PressKeyWithModifiers` and reported by
 | `KeyboardUtils()` | Empty constructor required so Pega Robot Studio can create the component. |
 | `KeyboardUtils(IContainer container)` | Standard designer constructor; attaches the component to a container. |
 
+`Dispose` releases the keys that this component pressed and that are still down (see Notes & Caveats).
+
 ## Methods
 
 ### Core Press/Hold/Combo
 
+Examples and limits: [Press / Hold / Combo](Documentation/PressHoldCombo.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `KeyDown` | `bool KeyDown(VirtualKey key, out string message)` | Presses and holds a key. Pair with `KeyUp`, including on failure branches. Returns True on success; never throws. |
-| `KeyUp` | `bool KeyUp(VirtualKey key, out string message)` | Releases a key previously pressed with `KeyDown`. Returns True on success; never throws. |
-| `PressKey` | `bool PressKey(VirtualKey key, out string message)` | Presses and releases a key (~20 ms between down and up). Returns True on success; never throws. |
-| `PressKeyWithModifiers` | `bool PressKeyWithModifiers(VirtualKey key, ModifierKeys modifiers, out string message)` | Presses a key while holding modifier keys, injected as one atomic batch. Returns True on success; never throws. |
-| `PressKeyCombo` | `bool PressKeyCombo(out string message, params VirtualKey[] keys)` | Presses all keys down in order, then releases in reverse order, as one atomic batch (e.g. Ctrl+Shift+Esc). Returns True on success; never throws. |
-| `HoldKey` | `bool HoldKey(VirtualKey key, int holdMilliseconds, out string message)` | Holds a key down for the given duration, then releases it. Returns True on success; never throws. |
+| `KeyDown` | `bool KeyDown(VirtualKey key, out string message)` | Presses and holds a key. Pair with `KeyUp`, including on failure branches. `Dispose` releases a key that stays down. Returns True if Windows accepted the input; never throws. |
+| `KeyUp` | `bool KeyUp(VirtualKey key, out string message)` | Releases a key previously pressed with `KeyDown`. Returns True if Windows accepted the input; never throws. |
+| `PressKey` | `bool PressKey(VirtualKey key, out string message)` | Presses and releases a key (~20 ms between down and up). Returns True if Windows accepted the input; never throws. |
+| `PressKeyWithModifiers` | `bool PressKeyWithModifiers(VirtualKey key, ModifierKeys modifiers, out string message)` | Presses a key while holding modifier keys, injected as one atomic batch. Returns True if Windows accepted the input; never throws. |
+| `PressKeyCombo` | `bool PressKeyCombo(out string message, params VirtualKey[] keys)` | Presses all keys down in order, then releases in reverse order, as one atomic batch (e.g. Ctrl+Shift+Esc). Returns True if Windows accepted the input; never throws. |
+| `HoldKey` | `bool HoldKey(VirtualKey key, int holdMilliseconds, out string message)` | Holds a key down for the given duration, then releases it. Returns True if Windows accepted the input; never throws. |
 
 ### Text Typing
 
+Examples and limits: [Text Typing](Documentation/TextTyping.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `TypeText` | `bool TypeText(string text, out string message)` | Types a string via `KEYEVENTF_UNICODE` (default ~10 ms/character). Returns True on success; never throws. |
-| `TypeText` | `bool TypeText(string text, int delayMilliseconds, out string message)` | Types a string with a custom per-character delay; handles surrogate pairs for non-BMP characters (e.g. emoji). Returns True on success; never throws. |
+| `TypeText` | `bool TypeText(string text, out string message)` | Types a string via `KEYEVENTF_UNICODE` (default ~10 ms/character). Refuses a NUL and half a surrogate pair. Returns True if Windows accepted the input; never throws. |
+| `TypeText` | `bool TypeText(string text, int delayMilliseconds, out string message)` | Types a string with a custom per-character delay; handles surrogate pairs for non-BMP characters (e.g. emoji). Refuses a NUL and half a surrogate pair. Returns True if Windows accepted the input; never throws. |
+| `TypeTextToWindow` | `bool TypeTextToWindow(string text, long windowHandle, out string message, int delayMilliseconds = 10)` | Types a string only while the given window is in front: it looks before each character, and stops when another window comes to the front, or when Alt, Ctrl or the Windows key is held down. Refuses control characters (line breaks, tabs). **Use this for passwords.** Returns True if Windows accepted every character; never throws. |
 
 ### Clipboard-Paste Fallback
 
+Examples and limits: [Clipboard-Paste Fallback](Documentation/ClipboardPaste.md)
+
 | Method | Signature | Description |
 |---|---|---|
-| `PasteText` | `bool PasteText(string text, out string message, int postPasteDelayMilliseconds = 50)` | Saves the current clipboard text, sets the clipboard to `text`, sends Ctrl+V, waits `postPasteDelayMilliseconds`, then restores the original clipboard contents. **Destroys non-text clipboard content (images, files) permanently.** Returns True on success; never throws. To keep every format, use [`ClipboardUtils.PasteText`](../clipboardutils/README.md). |
+| `PasteText` | `bool PasteText(string text, out string message, int postPasteDelayMilliseconds = 50)` | Saves the current clipboard text, sets the clipboard to `text`, sends Ctrl+V, waits `postPasteDelayMilliseconds`, then puts the original text back. **Destroys non-text clipboard content (images, files) permanently**; the clipboard is then empty. Refuses a NUL and half a surrogate pair. Returns True if Windows accepted the input; never throws. To keep every format, use [`ClipboardUtils.PasteText`](../clipboardutils/README.md). |
 
 ### State Query & Modifiers
+
+Examples and limits: [State Query & Modifiers](Documentation/StateQuery.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -81,65 +97,31 @@ Modifier keys combinable in `PressKeyWithModifiers` and reported by
 
 ## Notes & Caveats
 
+These notes are about the whole component. The limits of one method are at that method.
+
 - **Every input-injecting method returns `bool` with an `out string message`** rather than
-  throwing — `SendInput`/clipboard failures (locked desktop, UAC/secure desktop, UIPI
-  blocking a higher-integrity target) and invalid arguments (e.g. a null `text`) are both
-  reported this way, with `message` set to a human-readable reason whenever the method
-  returns `false`. Only the State Query & Modifiers methods that can never fail
-  (`IsKeyDown`, `IsModifierDown`, `GetActiveModifiers`, and the lock-key queries) are plain
-  `bool`/enum returns with no `message` parameter; `GetKeyboardLayout` can fail, so it follows
-  the `bool` + `message` pattern.
-- **`PressKeyWithModifiers`/`PressKeyCombo`** inject their entire sequence as a single
-  `SendInput` batch, so real user input cannot interleave mid-sequence. If injection
-  fails partway through a batch, they send a best-effort release batch for every
-  requested key and modifier and report cleanup failure in `message`.
-- **`PressKey`/`HoldKey`** attempt key release from guaranteed cleanup after a
-  successful key-down. A failed release makes the method return `false`. Prefer these
-  over a manual `KeyDown`/`KeyUp` pair when the automation does not need to hold the key
-  across other steps. If you do use `KeyDown` directly, wire a failure connection from
-  every step between it and its matching `KeyUp` to a cleanup `KeyUp` step — otherwise a
-  later failure leaves the key held down for the rest of the session.
-- **`TypeText`** sends one `SendInput` call per UTF-16 code unit; characters outside the
-  Basic Multilingual Plane (many emoji, some CJK extension characters) are sent as two
-  code units (a surrogate pair) in the canonical order — high surrogate down, low
-  surrogate down, low surrogate up, high surrogate up — so both code units are held
-  before either is released and the target composes a single character.
-- **PasteText** uses raw Win32 clipboard calls directly (not System.Windows.Forms.Clipboard),
-  so it has no STA-thread requirement. `OpenClipboard` is retried every 25 ms for up to
-  ~250 ms, so a clipboard manager briefly holding the clipboard open usually does not
-  cause a failure. Restore semantics: a clipboard that was empty is restored empty and a
-  clipboard that held plain text — Unicode (`CF_UNICODETEXT`) or ANSI (`CF_TEXT`) — has
-  that text restored afterward. **Any other content (an image, files) is destroyed when
-  the paste text is set and cannot be restored** — the clipboard is left holding the
-  pasted text.
-- **Paste text briefly sits on the system clipboard**, so any process monitoring the
-  clipboard can observe it while the paste is in flight; prefer `TypeText` for sensitive
-  values.
-- **Paste delivery is asynchronous at the target's pace** — `PasteText` waits
-  `postPasteDelayMilliseconds` (default 50) after sending Ctrl+V before restoring the
-  original clipboard. If a target reads the clipboard slowly, it can race the restore
-  and receive the *original* text; raise the delay for such targets.
-- **`IsKeyDown`/`IsModifierDown`/`GetActiveModifiers`** are point-in-time polls of real
-  physical key state via `GetAsyncKeyState` — they do not distinguish real user input from
-  this component's own injected input. `IsModifierDown(ModifierKeys.None)` returns `false`
-  (no modifier is "held" when none is requested).
-- **`IsCapsLockOn`/`IsNumLockOn`/`IsScrollLockOn`** read a lock key's *toggle* state (on or
-  off), which is separate from `IsKeyDown` (whether the key is being pressed right now). The
-  state is system-wide and reflects injected presses too, so `PressKey(VirtualKey.CapsLock)`
-  flips it. Check it before key-by-key typing: Caps Lock inverts the case of letters typed with
-  `PressKey`, Num Lock off turns `Numpad` keys into navigation keys, and Scroll Lock on makes
-  arrow keys scroll rather than move the selection in Excel. `TypeText` sends characters
-  directly and is unaffected by Caps Lock. Like the other State Query methods these are plain
-  `bool` returns that cannot fail.
-- **`GetKeyboardLayout`** reads the layout of the *window's thread*, and the foreground window
-  by default, because Windows tracks the layout per window thread: it can differ from one
-  window to the next and from the layout shown as the machine default. It matters because a
-  key press names a physical key, so which character it types depends on the layout (the same
-  key differs between US and German, and on US-International a quote is a dead key that
-  combines with the next letter). The language alone cannot tell US from US-International (both
-  are `en-US`), so `layoutId` (`00000409` vs `00020409`) is reported too; `layoutName` is the
-  name Windows records for it, and is an empty string where Windows has none. It returns
-  `false` with a `message` when there is no foreground window (a locked workstation, for
-  example) or `hWnd` is not a valid window. `layoutId` is derived from the window's input locale
-  identifier; a per-user layout substitution configured in the registry (a legacy feature) is
-  not applied. `TypeText` sends characters directly and is not affected by the layout.
+  throwing — `SendInput`/clipboard failures (locked desktop, UAC/secure desktop) and invalid
+  arguments (e.g. a null `text`) are both reported this way, with `message` set to a human-readable reason whenever the method
+  returns `false`. The state queries `IsKeyDown`, `IsModifierDown`, `GetActiveModifiers` and the
+  three lock-key queries are plain `bool`/enum returns with no `message` parameter. They never
+  throw: when the state cannot be read, they return `false` or `None`, the same as for "not down"
+  or "off". `GetKeyboardLayout` follows the `bool` + `message` pattern.
+- **`true` means that Windows accepted the input**, not that the window reacted. A target that
+  runs with higher rights than the automation (as administrator) ignores the keys, and Windows
+  does not report that. When it matters, read the field back.
+- **Which method for passwords?** `TypeTextToWindow`. It does not use the clipboard, which every
+  program in the session can read, and it stops when another window comes to the front. `TypeText`
+  sends the rest of the text to that other window and returns `true`. `TypeTextToWindow` makes the
+  risk smaller but does not remove it: see [its limits](Documentation/TextTyping.md#typetexttowindow).
+- **`Dispose` releases the keys that this component left down**, the last one first: after a
+  `KeyDown` with no `KeyUp`, or after a release that failed. It tries one time and cannot report
+  a failure, so on a locked desktop a key can still stay down. When Alt or the Windows key is
+  released alone, a menu or Start can open. A process that is stopped by force releases nothing.
+- **Key numbers** from 1 to 254 work, also for a key that is not in `VirtualKey` (such as `0xBA`).
+  Another number, also 0, gives `false`, and nothing is sent. `HoldKey` has no limit for the time and
+  `PressKeyCombo` has none for the number of keys: check them when they come from data.
+- **Methods with their own limits.** Read them before you use the method:
+  - Core Press/Hold/Combo: [`KeyDown`](Documentation/PressHoldCombo.md#keydown-keyup), [`PressKey`](Documentation/PressHoldCombo.md#presskey), [`PressKeyWithModifiers`](Documentation/PressHoldCombo.md#presskeywithmodifiers), [`PressKeyCombo`](Documentation/PressHoldCombo.md#presskeycombo), [`HoldKey`](Documentation/PressHoldCombo.md#holdkey)
+  - Text Typing: [`TypeText`](Documentation/TextTyping.md#typetext), [`TypeTextToWindow`](Documentation/TextTyping.md#typetexttowindow)
+  - Clipboard-Paste Fallback: [`PasteText`](Documentation/ClipboardPaste.md#pastetext)
+  - State Query & Modifiers: [`IsKeyDown`](Documentation/StateQuery.md#iskeydown), [`IsModifierDown`](Documentation/StateQuery.md#ismodifierdown), [`GetActiveModifiers`](Documentation/StateQuery.md#getactivemodifiers), [`IsCapsLockOn`](Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon), [`IsNumLockOn`](Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon), [`IsScrollLockOn`](Documentation/StateQuery.md#iscapslockon-isnumlockon-isscrolllockon), [`GetKeyboardLayout`](Documentation/StateQuery.md#getkeyboardlayout)

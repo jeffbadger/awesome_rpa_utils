@@ -1,10 +1,16 @@
 # Comparison rules
 
-Every rule is evaluated for every matched pair; one mismatch never stops the others. Each rule gives one of:
+Every rule is evaluated for every pair of records that share a key; one mismatch never stops the others. Every rule is exact and independent of
+the machine's culture and time zone. Each rule gives one of:
 
 - **Equal**
 - **Different** (both sides usable, values unequal)
 - **Invalid** (a side cannot be compared under the rule)
+
+Different and Invalid come with a stable reason code and an explanation. The explanation never quotes a text value, but it can hold the difference between two numbers
+or dates.
+
+To add a rule, see [Definition](Definition.md).
 
 The pair's result is **InvalidComparison** if any rule is invalid (this outranks Different), **Different** if any is
 different, otherwise **Matched**. The details of every unequal or invalid rule are kept, in rule order.
@@ -34,6 +40,10 @@ value is a difference. Missing, null, empty text and zero are never treated as t
 
 ## Text
 
+With `ignoreCase`, characters are compared one by one without using the machine's culture. Some variants of a letter match,
+including `µ` (micro sign) and `μ` (Greek mu), or `σ` and `ς` (sigma and final sigma). No character outside ASCII matches
+an ASCII character. Leave `ignoreCase` off if these differences matter.
+
 Both sides must be JSON strings. Optional trimming (Unicode white space) and ordinal case-insensitive comparison. No
 locale collation, Unicode normalization or whitespace collapsing, and the outcome does not depend on the machine's
 culture (`I` and `i` match under Turkish settings; `İ` and `i` do not).
@@ -44,7 +54,8 @@ Each side is a JSON number, or a string of plain invariant numeric text (`-12.50
 or spaces in text; JSON numbers may use an exponent). The value is held exactly: more than 28 decimal places, more
 than about 29 significant digits or a magnitude above `79228162514264337593543950335` is `InvalidDecimal`, never
 rounded. Two values are equal when `|right - left|` is at most the absolute tolerance (inclusive, exact: `0.1` and
-`0.3` differ by exactly `0.2`). The delta (right minus left) is reported as exact text, normalized (`1.5`, not `1.50`).
+`0.3` differ by exactly `0.2`). The delta (right minus left) is reported as exact text, normalized (`1.5`, not `1.50`), even when it is
+larger than any decimal. The tolerance must itself be exactly representable.
 
 ## Boolean
 

@@ -74,12 +74,18 @@ An empty cell, an empty string, a zero and a missing column are four different t
   `InvalidDecimal` (never guessed at). If a sheet holds formatted text, convert the column to numbers in Excel or clean it before exporting.
 - What the cell *shows* is not what it *is*: a cell displayed as `1,234.50` with a number format holds the number 1234.5, which compares fine.
 - Comparison is exact within the tolerance you give (`"0.01"`); binary floating-point noise in a `double` (for example `0.1 + 0.2`) can exceed a tolerance of `0`.
+- Excel keeps 15 digits of a number. A longer account number or ID must be text in the sheet, or different numbers can become equal.
 
 ## Dates
 
 A date cell that the export returns as a `DateTime` is an **unsupported** value: a date rule reports it as `InvalidType`. Put dates in a **text** column in a format you
 choose (in Excel, `=TEXT(A2,"yyyy-mm-dd")`, or format the column as text) and use `AddCalendarDateComparison` with that format, or `AddInstantComparison` for ISO
 timestamps with an offset or `Z`. See [ComparisonRules](ComparisonRules.md).
+
+## Writing exceptions back to a worksheet
+
+A key or value that starts with `=`, `+`, `-` or `@` can run as a formula when the robot writes it to a cell, and one of the two sheets can come from outside. Write
+such values as text: see [Values from someone else](ResultsAndCounts.md#values-from-someone-else).
 
 ## Duplicates and limits
 

@@ -22,6 +22,10 @@ Windows blocks a click, drag or scroll because the target application is elevate
 it does not report the block, so the method can still return `true`. See
 [Notes & Caveats](#notes--caveats).
 
+To find a method by what it does, start at the [cross-reference](../../CrossReference.md#mouseutils).
+
+**Signatures:** [Position](#position) · [Clicks](#clicks) · [Drag & Drop](#drag--drop) · [Wheel / Scrolling](#wheel--scrolling) · [Cursor Appearance / Visibility / Confinement](#cursor-appearance--visibility--confinement) · [Button State / Screen Info](#button-state--screen-info) · [Input Blocking (Attended Sessions)](#input-blocking-attended-sessions) · [Background Clicks (PostMessage)](#background-clicks-postmessage) · [Window-Relative Targeting](#window-relative-targeting) · [DPI / Physical Coordinates](#dpi--physical-coordinates) · [Cursor Highlight](#cursor-highlight) · [Human-like Movement](#human-like-movement) · [Verification & Synchronization](#verification--synchronization)
+
 ## Enums
 
 ### `MouseButton`
@@ -54,6 +58,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### Position
 
+Examples and limits: [Position](Documentation/Position.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `GetX` | `bool GetX(out int x, out string message)` | Gets the current X coordinate of the cursor. |
@@ -67,6 +73,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `JiggleMouse` | `bool JiggleMouse(out string message, int pixels = 1)` | Nudges the cursor by a tiny amount and back, to reset idle/screensaver timers without disturbing its position. |
 
 ### Clicks
+
+Examples and limits: [Clicks](Documentation/Clicks.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -86,7 +94,7 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `LeftDoubleClickAt` | `bool LeftDoubleClickAt(int x, int y, out string message)` | Double left-clicks at the given screen coordinates. |
 | `RightDoubleClickAt` | `bool RightDoubleClickAt(int x, int y, out string message)` | Double right-clicks at the given screen coordinates. |
 | `MiddleDoubleClickAt` | `bool MiddleDoubleClickAt(int x, int y, out string message)` | Double middle-clicks at the given screen coordinates. |
-| `MouseDown` | `bool MouseDown(MouseButton button, out string message)` | Presses and holds the given mouse button. Pair with `MouseUp`; the one method here intentionally stateful across calls (see Notes & Caveats). |
+| `MouseDown` | `bool MouseDown(MouseButton button, out string message)` | Presses and holds the given mouse button. Pair with `MouseUp`; the one method here intentionally stateful across calls (see [its limits](Documentation/Clicks.md#mousedown-mouseup)). |
 | `MouseUp` | `bool MouseUp(MouseButton button, out string message)` | Releases the given mouse button. |
 | `ClickAndHold` | `bool ClickAndHold(MouseButton button, int holdMilliseconds, out string message)` | Holds the given button down for the specified time (max 60 seconds), then releases it. |
 | `ClickWithModifiers` | `bool ClickWithModifiers(MouseButton button, ModifierKeys modifiers, out string message)` | Clicks a button while holding modifier keys (Control/Shift/Alt, combinable), injected as two atomic batches (press, then release) with a brief press duration between them. |
@@ -95,6 +103,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `TripleClick` | `bool TripleClick(MouseButton button, out string message)` | Triple-clicks the given button at the current cursor position (select-line/paragraph gesture). |
 
 ### Drag & Drop
+
+Examples and limits: [Drag & Drop](Documentation/DragAndDrop.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -105,6 +115,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `DragAndHold` | `bool DragAndHold(int startX, int startY, int endX, int endY, int holdMilliseconds, out string message)` | Drags from start to end, then holds the button down at the destination (max 60 seconds) before releasing (for hover-to-expand drop targets). |
 
 ### Wheel / Scrolling
+
+Examples and limits: [Wheel & Scrolling](Documentation/Scrolling.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -123,6 +135,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### Cursor Appearance / Visibility / Confinement
 
+Examples and limits: [Cursor Appearance](Documentation/CursorAppearance.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `SetCursor` | `bool SetCursor(SystemCursorType cursor, out string message)` | Changes the normal arrow cursor to the given system cursor. Call `ResetSystemCursors` afterwards. |
@@ -138,6 +152,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `GetCursorClip` | `bool GetCursorClip(out int left, out int top, out int width, out int height, out string message)` | Same, as scalar outputs for designers without a `Rectangle` proxy. |
 
 ### Button State / Screen Info
+
+Examples and limits: [Button State & Screen Info](Documentation/ButtonStateAndScreenInfo.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -155,12 +171,16 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### Input Blocking (Attended Sessions)
 
+Examples and limits: [Input Blocking](Documentation/InputBlocking.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `BlockUserInput` | `bool BlockUserInput(out string message)` | Blocks all real keyboard/mouse input system-wide until `UnblockUserInput` (injected input still works). Must be paired with `UnblockUserInput` in a Finally block. |
 | `UnblockUserInput` | `void UnblockUserInput()` | Re-enables real keyboard/mouse input after `BlockUserInput`. Safe to call even when nothing is blocked. |
 
 ### Background Clicks (PostMessage)
+
+Examples and limits: [Background Clicks](Documentation/BackgroundClicks.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -170,6 +190,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 | `DoubleClickWindowAtClientPoint` | `bool DoubleClickWindowAtClientPoint(IntPtr hWnd, int clientX, int clientY, out string message)` | Posts a double-click sequence (DOWN/UP/DBLCLK/UP) to a window at client coordinates. |
 
 ### Window-Relative Targeting
+
+Examples and limits: [Window-Relative Targeting](Documentation/WindowRelativeTargeting.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -184,6 +206,8 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### DPI / Physical Coordinates
 
+Examples: [DPI & Physical Coordinates](Documentation/DpiAndPhysicalCoordinates.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `GetPhysicalCursorX` | `bool GetPhysicalCursorX(out int x, out string message)` | Gets the cursor X in physical pixels (unaffected by DPI scaling). |
@@ -192,11 +216,15 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### Cursor Highlight
 
+Examples and limits: [Cursor Highlight](Documentation/CursorHighlight.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `FlashCursorHighlight` | `bool FlashCursorHighlight(out string message, int radius = 30, int flashes = 3, int flashMs = 200, int ringWidth = 3, int colorRef = 0x0000FF)` | Flashes an inverting ring around the cursor for demos/recordings (`(2 * flashes - 1) * flashMs` capped at 60 seconds total). Erases itself exactly via XOR drawing. |
 
 ### Human-like Movement
+
+Examples and limits: [Human-like Movement](Documentation/HumanLikeMovement.md)
 
 | Method | Signature | Description |
 |---|---|---|
@@ -207,16 +235,20 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
 
 ### Verification & Synchronization
 
+Examples and limits: [Verification & Synchronization](Documentation/VerificationAndSynchronization.md)
+
 | Method | Signature | Description |
 |---|---|---|
 | `GetPixelColor` | `bool GetPixelColor(int x, int y, out int color, out string message)` | Reads the color of the screen pixel at the given coordinates, as a 0x00BBGGRR COLORREF value (same format as `FlashCursorHighlight`'s `colorRef`). |
 | `WaitForPixelColor` | `bool WaitForPixelColor(int x, int y, int expectedColorRef, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen pixel until it matches the expected COLORREF or the timeout elapses (`timeoutMs` capped at 30 minutes). `message` is only set if `timeoutMs` was invalid or a Win32 failure aborted the poll early. |
 | `WaitForPixelChange` | `bool WaitForPixelChange(int x, int y, int timeoutMs, int pollIntervalMs, out string message)` | Polls a screen pixel until its color changes from its value at call time, or the timeout elapses (`timeoutMs` capped at 30 minutes). `message` is only set if `timeoutMs` was invalid or a Win32 failure aborted the poll early. |
 | `IsBusyCursorActive` | `bool IsBusyCursorActive(out string message)` | Returns `true` if the current system cursor is the Wait or AppStarting busy indicator. `message` is only set if the underlying query failed. |
-| `GetCurrentCursorType` | `bool GetCurrentCursorType(out CurrentCursorType cursorType, out string message)` | Reports which cursor is currently on screen — arrow, I-beam, hand, resize, busy, `Hidden`, or `Unknown` for a non-standard cursor. Generalizes `IsBusyCursorActive`. `message` is set only if `GetCursorInfo` failed. Never throws. |
+| `GetCurrentCursorType` | `bool GetCurrentCursorType(out CurrentCursorType cursorType, out string message)` | Reports which cursor is currently on screen — arrow, I-beam, hand, resize, busy, `Hidden`, or `Unknown` for a non-standard cursor. Generalizes `IsBusyCursorActive`. `message` is set only if `GetCursorInfo` failed. |
 | `WaitForIdleCursor` | `bool WaitForIdleCursor(int timeoutMs, int pollIntervalMs, out string message)` | Waits until the busy cursor (Wait/AppStarting) clears, or the timeout elapses (`timeoutMs` capped at 30 minutes). `message` is only set if `timeoutMs` was invalid or a Win32 failure aborted the poll early. |
 
 ## Notes & Caveats
+
+These notes are about the whole component. The limits of one method are at that method.
 
 - **Every method that could previously throw now returns `bool` with an `out string message`**
   instead — bad arguments, an undefined `MouseButton`, and Win32/input-injection failures
@@ -248,30 +280,6 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
     and a click there is refused.
   - `MoveTo`, `SmoothMoveTo` and `MoveMouseBezier` are not changed: Windows still clamps a plain
     move. `MoveBy` returns `false` when the result does not fit in an `int`.
-- **`ClickAtClientPoint`/`ClickAtRelativePosition`** return `false` for a hidden window, a
-  minimized window, and a control inside a minimized window. `ClickAtClientPoint` accepts a point
-  outside the client area (the title bar, for example) when it is on a monitor. For
-  `ClickAtRelativePosition`, the fraction `1.0` is the last pixel of the client area.
-- **`WaitForPixelColor`/`WaitForPixelChange`/`IsBusyCursorActive`/`WaitForIdleCursor`** keep
-  their original `bool` meaning (matched/idle vs. not), so a `false` return alone doesn't
-  distinguish "genuinely timed out" from "aborted early due to a Win32 failure" — check
-  whether `message` is non-null to tell those two cases apart.
-- **Cursor changes are system-wide** (all applications) for the current session and persist
-  until `ResetSystemCursors` is called — always restore them (ideally in a `Finally` block).
-  Disposing this component also restores each individual slot it touched (to what was there
-  immediately before, not necessarily the Windows default) as a backstop, but that should not
-  be relied on as the primary cleanup path. That backstop restore also checks, right before
-  restoring, whether the slot's active cursor is still the one this instance itself last
-  installed — the same narrowing (not eliminating) protection `ClipCursor` has, described
-  below. If this instance can't capture a slot's original cursor in the first place, the
-  replacement itself now fails rather than proceeding without one to restore later.
-- **`ClipCursor`/`ReleaseCursorClip`** now restore the exact clip (or lack of one) that was in
-  effect immediately before `ClipCursor` was called, rather than always clearing to "no clip".
-  `ReleaseCursorClip` (and `Dispose` as a backstop) also check, right before restoring, whether
-  the active clip still matches what this instance itself last applied — if another app or
-  another `ClipCursor` call has since taken over the clip, the newer clip is left alone instead
-  of being overwritten with a now-stale rectangle. This check only covers the instant it runs,
-  so it narrows but does not eliminate the window for stomping another actor's clip.
 - **`Dispose` cleans up component-owned state left behind by an automation that exits (or
   throws) before its own matching cleanup runs**: a button still held via `MouseDown`, a
   `BlockUserInput` block or `HideCursor` hide (each only when disposing on the same thread
@@ -303,57 +311,15 @@ Modifier keys combinable in `ClickWithModifiers`: `None`, `Control`, `Shift`, `A
   `ModifierKeys` bits all return `false` with a message instead of being clamped to a nearby
   valid value - a previous version of several of these methods coerced instead, which could
   hide a caller-side wiring bug behind a plausible-looking result.
-- **`ClickWithModifiers`** injects the modifier presses and the button down as one atomic
-  `SendInput` batch, then the button up and modifier releases as a second, so real user input
-  cannot interleave mid-sequence. If that second batch fails, it's retried once as a whole
-  batch, then - if that also fails - falls back to releasing each event individually
-  (best-effort) so one bad event can't strand the rest; the return value still reflects the
-  original batch attempt's outcome, not the fallback's. Alt+Click can activate the menu bar in
-  some classic Win32 applications.
-- **`BlockUserInput`** blocks real input but not input injected by this component. Only the
-  blocking thread can unblock; Ctrl+Alt+Del always breaks the block as a safety hatch.
-  Disposing this component on that same thread also attempts an unblock as a backstop (see
-  the Dispose bullet below), but that should not be relied on as the primary cleanup path.
-- **Background clicks (`ClickWindow*`)** are blocked by UIPI against higher-integrity
-  (elevated) targets, and are often ignored by browsers, DirectX games, and frameworks that
-  read raw input directly. Target the raw child control handle, not the top-level window.
-- **`FlashCursorHighlight`** does not draw over exclusive fullscreen (DirectX) applications,
-  and a window repaint while the ring is visible can leave artifacts the XOR erase can't clean up.
-- **`MoveMouseBezier`** varies its curve, timing, and jitter on every call (useful for making
-  automation less detectable/robotic), but always lands exactly on the requested endpoint.
-- **`SafeClickAt`** compares the window under the point (and its root ancestor) against
-  `expectedWindowHandle`; pass the top-level/root window handle you expect to own that screen
-  region, not necessarily the exact child control. `expectedWindowHandle` must not be
-  `IntPtr.Zero` - a zero handle is rejected outright, rather than potentially matching a point
-  over empty desktop (where the window-under-the-point lookup also returns zero) and
-  authorizing a click on nothing.
-  - It checks the window before the cursor moves, again after the move as the last step before
-    the click, and before the button up. The last move and the button down are one atomic
-    `SendInput` batch. It also returns `false` when the cursor is not at the point after the move.
-  - **A very short gap remains:** another window can still appear between the last check and the
-    batch. Windows has no call that checks and clicks in one step.
-  - If the window changes while the button is down, the button is released and the method returns
-    `false`. The `message` says that the button down was already sent. The click possibly worked (a
-    target that closes its window on button *down* gives this result), so check the result before
-    you retry: a retry can click twice.
-  - A popup that opens on hover over the point causes a refusal. Monitors with different scales can
-    also cause one in a DPI-unaware process.
-- **`ClickAtRelativePosition`** rejects `NaN`/infinity for `xFraction`/`yFraction` explicitly,
-  in addition to the `[0.0, 1.0]` range check - every comparison against `NaN` is `false` in
-  C#, so the range check alone cannot catch it.
-- **`IsBusyCursorActive`/`WaitForIdleCursor`** are heuristics based on which system cursor is
-  currently showing — an app can be busy without changing the cursor, so treat a "not busy"
-  result as a hint, not a guarantee the app finished processing.
-- **`GetPixelColor`/`WaitForPixelColor`/`WaitForPixelChange`** require exact color matches;
-  they don't do fuzzy/tolerance-based comparison, so anti-aliased or gradient pixels may need
-  a slightly different sample point.
-- **`GetCurrentCursorType`** names a system cursor *slot*, so a slot given a different image
-  (by `SetCursor`, `ReplaceSystemCursor`, or a cursor scheme) is still reported by its own name
-  — a crosshair image installed into the arrow slot reports `Arrow`. Applications that draw or
-  load their own cursor images (many browsers and games do, even for shapes that look standard)
-  report `Unknown`, so treat a match as reliable but a mismatch as "not sure". `Hidden` means
-  the cursor is hidden over the window it is on: an application hiding its own cursor shows
-  up, but `MouseUtils.HideCursor` called from a different thread than the one owning the
-  window under the pointer does not (the Win32 hide counter is per-thread — see the
-  `HideCursor` note). It is a snapshot of the instant of the call; read it after the pointer
-  has stopped moving, since the cursor changes as the pointer crosses controls.
+- **Methods with their own limits.** Read them before you use the method:
+  - Position: [`MoveTo`](Documentation/Position.md#moveto), [`MoveBy`](Documentation/Position.md#moveby), [`SmoothMoveTo`](Documentation/Position.md#smoothmoveto)
+  - Clicks: [`MouseDown`](Documentation/Clicks.md#mousedown-mouseup), [`ClickAndHold`](Documentation/Clicks.md#clickandhold), [`ClickWithModifiers`](Documentation/Clicks.md#clickwithmodifiers), [`ClickWithRetry`](Documentation/Clicks.md#clickwithretry)
+  - Drag & Drop: [`DragAndDrop`](Documentation/DragAndDrop.md#draganddrop), [`RubberBandSelect`](Documentation/DragAndDrop.md#rubberbandselect), [`DragAndHold`](Documentation/DragAndDrop.md#dragandhold)
+  - Cursor Appearance / Visibility / Confinement: [`SetCursor`](Documentation/CursorAppearance.md#setcursor), [`ReplaceSystemCursor`](Documentation/CursorAppearance.md#replacesystemcursor), [`SetCursorFromFile`](Documentation/CursorAppearance.md#setcursorfromfile), [`HideCursor`](Documentation/CursorAppearance.md#hidecursor-showcursor-iscursorvisible), [`ShowCursor`](Documentation/CursorAppearance.md#hidecursor-showcursor-iscursorvisible), [`ClipCursor`](Documentation/CursorAppearance.md#clipcursor), [`ReleaseCursorClip`](Documentation/CursorAppearance.md#releasecursorclip)
+  - Button State / Screen Info: [`IsPointOnScreen`](Documentation/ButtonStateAndScreenInfo.md#ispointonscreen), [`ClampToScreenX`](Documentation/ButtonStateAndScreenInfo.md#clamptoscreenx-clamptoscreeny), [`ClampToScreenY`](Documentation/ButtonStateAndScreenInfo.md#clamptoscreenx-clamptoscreeny)
+  - Input Blocking (Attended Sessions): [`BlockUserInput`](Documentation/InputBlocking.md#blockuserinput-unblockuserinput), [`UnblockUserInput`](Documentation/InputBlocking.md#blockuserinput-unblockuserinput)
+  - Background Clicks (PostMessage): [`ClickWindow`](Documentation/BackgroundClicks.md#clickwindow), [`ClickWindowAtPoint`](Documentation/BackgroundClicks.md#clickwindowatpoint), [`ClickWindowAtClientPoint`](Documentation/BackgroundClicks.md#clickwindowatclientpoint), [`DoubleClickWindowAtClientPoint`](Documentation/BackgroundClicks.md#doubleclickwindowatclientpoint)
+  - Window-Relative Targeting: [`ClickAtClientPoint`](Documentation/WindowRelativeTargeting.md#clickatclientpoint), [`ClickAtRelativePosition`](Documentation/WindowRelativeTargeting.md#clickatrelativeposition), [`SafeClickAt`](Documentation/WindowRelativeTargeting.md#safeclickat)
+  - Cursor Highlight: [`FlashCursorHighlight`](Documentation/CursorHighlight.md#flashcursorhighlight)
+  - Human-like Movement: [`MoveMouseBezier`](Documentation/HumanLikeMovement.md#movemousebezier), [`BezierClickAt`](Documentation/HumanLikeMovement.md#bezierclickat), [`BezierDoubleClickAt`](Documentation/HumanLikeMovement.md#bezierdoubleclickat), [`BezierDragAndDrop`](Documentation/HumanLikeMovement.md#bezierdraganddrop)
+  - Verification & Synchronization: [`GetPixelColor`](Documentation/VerificationAndSynchronization.md#getpixelcolor), [`WaitForPixelColor`](Documentation/VerificationAndSynchronization.md#waitforpixelcolor), [`WaitForPixelChange`](Documentation/VerificationAndSynchronization.md#waitforpixelchange), [`IsBusyCursorActive`](Documentation/VerificationAndSynchronization.md#isbusycursoractive), [`GetCurrentCursorType`](Documentation/VerificationAndSynchronization.md#getcurrentcursortype), [`WaitForIdleCursor`](Documentation/VerificationAndSynchronization.md#waitforidlecursor)

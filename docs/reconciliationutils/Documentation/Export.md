@@ -41,6 +41,8 @@ else
 The report contains **your data** (key parts and the values of the compared fields). Nothing is logged and nothing is written to disk by the
 component: the text goes only to the output port, so decide where it may be stored.
 
+The values in it are not made safe for HTML or for Excel: see [Values from someone else](ResultsAndCounts.md#values-from-someone-else).
+
 ## Deterministic
 
 The same inputs, the same definition and the same label always give the same text, byte for byte. Nothing is added that varies: no timestamp,
@@ -54,7 +56,7 @@ with an unpaired surrogate character is refused. The label is supplied here and 
 
 ## The output limit
 
-`ConfigureOutputLimit(maximumOutputCharacters)` bounds the report, in characters:
+`ConfigureOutputLimit(maximumOutputCharacters)` bounds the report, in characters. The same limit applies to each text that `GetResultJson` returns:
 
 | Limit | Default | Maximum |
 |---|---|---|
@@ -62,7 +64,8 @@ with an unpaired surrogate character is refused. The label is supplied here and 
 
 A report over the limit is **refused whole**: `False`, a message naming the limit, and no report. Nothing is truncated. The results stay intact, and
 changing this limit does **not** discard them (unlike a change to the definition), so the usual response is to raise the limit and export again, or to
-read the results with the cursors and `GetResultJson` instead. The check is made while the report is written, which stops early rather than building an
+read the results one at a time with the cursors and `GetResultJson` instead, where the limit applies to each result. One result that is itself over the maximum of
+64,000,000 characters can be read in full by neither call; the cursor still gives its kind and key. The check is made while the report is written, which stops early rather than building an
 oversized text first: a value that cannot fit is refused before it is written, so the report buffer never holds more than the limit (at most three bytes per allowed
 character, because a character can take up to three bytes in UTF-8) plus the encoded size of one value.
 

@@ -20,5 +20,6 @@ locks.GetLockStatus(LockScope.Machine, "Portal-Sessions", out bool held, out str
 - **Every caller must give the same capacity.** While the pool is held, a call with another capacity fails with a message; so does using the
   same name as a single lock. Once nothing holds it, the capacity can change. If two robots start the two different uses at the same instant this
   is not always caught, so give each use its own name.
-- `AcquireSlot` waits like `AcquireLock`, up to `waitMilliseconds`.
+- `AcquireSlot` waits like `AcquireLock`, up to `waitMilliseconds`. For all limits, see [`TryAcquireSlot`](Acquire.md#tryacquireslot) and
+  [`AcquireSlot`](Acquire.md#acquireslot).
 - Holders cannot contain `|`, which separates them in `GetLockStatus`.

@@ -14,17 +14,19 @@ Get the newest version from the [Releases](https://github.com/jeffbadger/awesome
 | `AwesomeRpaUtils-net8.0-vX.Y.Z.zip` | Robot Runtime or an app on .NET 8 |
 | `AwesomeRpaUtils-net10.0-vX.Y.Z.zip` | Robot Runtime or an app on .NET 10 |
 | `AwesomeRpaUtils.*.nupkg` | A .NET project: one NuGet package for each component |
-| `AwesomeRpaUtils-Documentation-vX.Y.Z.zip` | This documentation, to read offline |
+| `AwesomeRpaUtils-Documentation-vX.Y.Z.zip` | This documentation, to read offline: the same content as the folder `Help` |
 | `SHA256SUMS.txt` | To check the files that you downloaded |
 
 Each of the two .NET zips also has the libraries that some components need, the Component Browser, the REST code generator and
-the documentation.
+the documentation as web pages: extract the zip once, and open `Help\index.html`. Next to each DLL is an `.xml` file with short
+descriptions, which code editors such as Visual Studio show.
 
 The files are not signed. After the download, right-click the zip, select **Properties**, tick **Unblock**, and then extract it.
 To check a file, compare its line in `SHA256SUMS.txt` with the output of `Get-FileHash FILE`.
 
 ## Use it
 
+- **Read the help:** extract the zip, and open `Help\index.html` in a browser. It needs no internet.
 - **Robot Studio:** extract the zip for your .NET version, add the DLLs that you need to the Toolbox, and drag a component onto
   an automation. If a component needs a library, take it from `AwesomeRpaUtils-SupportLibraries.zip`.
 - **.NET project:** put the `.nupkg` files in one folder, add that folder as a package source in `nuget.config`, and run
@@ -40,7 +42,7 @@ The [cross-reference](CrossReference.md) lists every property, method and event 
 | Component | Assembly | Description |
 |---|---|---|
 | [archiveutils](docs/archiveutils/README.md) | `ArchiveAutomation` | Creates, extracts, inspects, and validates ZIP archives, with zip-slip and zip-bomb protection and independent CRC-32 verification built in. |
-| [browserinterruptutils](docs/browserinterruptutils/README.md) | `BrowserInterruptAutomation` | Watches for known popups inside a web browser on background threads and dismisses them while the automation is busy: JavaScript `alert`/`confirm`/`prompt`/`beforeunload` dialogs and in-page overlays such as cookie banners, via UI Automation (headless browsers unsupported; not yet verified on a real browser). |
+| [browserinterruptutils](docs/browserinterruptutils/README.md) | `BrowserInterruptAutomation` | Watches for known popups inside a web browser on background threads and dismisses them while the automation is busy: JavaScript `alert`/`confirm`/`prompt`/`beforeunload` dialogs and in-page overlays such as cookie banners, via UI Automation (headless browsers unsupported; partly verified in Edge, Chrome and Firefox). |
 | [clipboardutils](docs/clipboardutils/README.md) | `ClipboardAutomation` | Saves and restores everything on the clipboard (every format, not just text), pastes text without destroying what was there, waits for the clipboard to change, reads or sets a list of files, and keeps a searchable history of the last N copies. |
 | [commandlineutils](docs/commandlineutils/README.md) | `CommandLineAutomation` | Runs external commands/processes and captures their exit code, stdout, and stderr, including elevated and fire-and-forget launches. |
 | [datacontractutils](docs/datacontractutils/README.md) | `DataContractAutomation` | Defines a typed named-value contract during initialization, then provides strict scalar getters/setters and atomic JSON/DataTable updates at runtime. |
